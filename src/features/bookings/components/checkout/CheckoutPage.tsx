@@ -39,6 +39,7 @@ import { CommissionTier } from '@/lib/commission';
 import { useAuth } from '@/features/auth/hooks/AuthContext';
 import { UserProfile } from '@/features/auth/types';
 import { getExchangeRates, HIDE_BCV_PRICES } from '@/services/exchange-service';
+import { trackEvent } from '@/shared/hooks/useAnalytics';
 import { db, storage } from '@/lib/firebase';
 import {
   doc,
@@ -147,6 +148,22 @@ const CheckoutPage: React.FC = () => {
   // (Firestore doc: config/venestay_payments — SPEC-CHECKOUT-PAY-001 v2.0)
   const [hostPaymentMethods, setHostPaymentMethods] = useState<PaymentMethod[]>([]);
   const [rates, setRates] = useState<ExchangeRates | null>(null);
+
+  // Log GA begin_checkout event when listing and booking are loaded
+  const hasTrackedBeginCheckout = useRef(false);
+  useEffect(() => {
+    if (listing?.id && booking && !hasTrackedBeginCheckout.current) {
+      hasTrackedBeginCheckout.current = true;
+      trackEvent('begin_checkout', {
+        item_id: listing.id,
+        item_name: listing.title,
+        price: listing.pricePerNight,
+        value: booking.totalAmount,
+        currency: 'USD',
+        agreed_percentage: 20,
+      });
+    }
+  }, [listing?.id, booking]);
 
   // SPEC-CHECKOUT-PAY-001 v2.0: Siempre métodos corporativos de VeneStay, nunca del anfitrión
   const { methods: availablePaymentMethods, loading: loadingPaymentMethods } = useVenestayPayments();
@@ -549,6 +566,15 @@ const CheckoutPage: React.FC = () => {
 
       const docRef = await addDoc(collection(db, 'bookings'), bookingData);
       setBooking({ id: docRef.id, ...bookingData, isDraft: false } as Booking);
+      
+      trackEvent('purchase', {
+        transaction_id: docRef.id,
+        value: booking.totalAmount,
+        currency: 'USD',
+        item_id: listing.id,
+        item_name: listing.title,
+      });
+
       navigate(`/checkout/${docRef.id}`, { replace: true });
       return docRef.id;
     } catch (err) {

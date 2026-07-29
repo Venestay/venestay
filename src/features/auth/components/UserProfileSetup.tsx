@@ -54,7 +54,11 @@ const UserProfileSetup: React.FC = () => {
 
   useEffect(() => {
     if (profileData) {
-      setEditingProfile({ ...profileData });
+      setEditingProfile({
+        ...profileData,
+        about: profileData.about || profileData.bio || '',
+        bio: profileData.bio || profileData.about || '',
+      });
     }
   }, [profileData]);
 
@@ -117,10 +121,20 @@ const UserProfileSetup: React.FC = () => {
 
     setIsSaving(true);
     try {
-      await updateDoc(doc(db, 'users', user.uid), {
-        ...editingProfile,
+      const bioContent = editingProfile.about || editingProfile.bio || '';
+      const allowedPayload = {
+        displayName: editingProfile.displayName || '',
+        about: bioContent,
+        bio: bioContent,
+        phoneNumber: editingProfile.phoneNumber || '',
+        interests: editingProfile.interests || '',
+        languages: Array.isArray(editingProfile.languages) ? editingProfile.languages : [],
+        location: editingProfile.location || '',
+        photoURL: editingProfile.photoURL || '',
         updatedAt: new Date().toISOString(),
-      });
+      };
+
+      await updateDoc(doc(db, 'users', user.uid), allowedPayload);
       await refreshProfile();
       toast.success('Perfil actualizado con éxito');
     } catch (error) {

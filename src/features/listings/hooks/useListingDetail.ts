@@ -9,6 +9,7 @@ import { Listing, BookingDetails, UserProfile } from '@/types';
 import * as reviewService from '@/services/review-service';
 import * as listingService from '@/services/listing-service';
 import { useBookingPanelCollapse } from './useBookingPanelCollapse';
+import { trackEvent } from '@/shared/hooks/useAnalytics';
 
 interface UseListingDetailProps {
   listing?: Listing;
@@ -87,10 +88,19 @@ export function useListingDetail({
     };
   }, [id, listing]);
 
-  // Set initial active image when listing changes
+  // Set initial active image when listing changes & log GA view_item
   useEffect(() => {
     if (currentListing?.images?.length) {
       setActiveImage(currentListing.images[0]);
+    }
+    if (currentListing?.id) {
+      trackEvent('view_item', {
+        item_id: currentListing.id,
+        item_name: currentListing.title,
+        price: currentListing.pricePerNight,
+        currency: 'USD',
+        location: currentListing.location,
+      });
     }
   }, [currentListing]);
 

@@ -33,10 +33,10 @@ Frontend implementado y compilando sin errores. Queda **1 tarea técnica** y **1
 
 ```text
 SPRINT    : S05 — Admin Tools & Maintenance
-QA_GATE   : PASS (12/12 gates passed) | tsc OK (0 errores) | lint OK (0 errores, 34 warnings) | G9 Security Scan PASS | 2026-07-25
+QA_GATE   : PASS (12/13 gates passed, 1 skipped) | tsc OK (0 errores) | lint OK (0 errores) | G9 Security Scan PASS | 2026-07-28
 BLOQUEANTE: ninguno
 RAMA_LOCAL: main
-TURNO_REANCLA: 7
+TURNO_REANCLA: 0
 ```
 
 ---
@@ -76,6 +76,7 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 
 | Módulo                                          | Archivo Objetivo                                     | Estado                            |
 | :---------------------------------------------- | :--------------------------------------------------- | :-------------------------------- |
+| **Integración Google Analytics (SPEC-ANALYTICS-FIREBASE-001) (P1)** | docs/specs/spec_analytics_firebase_001.md, firebase.ts, useAnalytics.ts, CheckoutPage.tsx, useListingDetail.ts, Home.tsx, ProfileSettings.tsx | **COMPLETADO (PASS)** |
 | **Exportar Usuarios CSV (SPEC-ADMIN-EXPORT-USERS-001) (P2)** | auth.functions.ts, KYCAuditPanel.tsx | **COMPLETADO (PASS)** |
 | **Dominio Custom Autenticación & SSL Proxy (SPEC-AUTH-DOMAIN-001) (P0)** | vercel.json, VITE_FIREBASE_AUTH_DOMAIN | **COMPLETADO (PASS EN PROD)** |
 | **Páginas Legales Soft KYC & Enlaces UI (SPEC-LEGAL-PAGES-001) (P1)** | PrivacyPolicyPage.tsx, TermsPage.tsx, App.tsx, AuthModal.tsx, Home.tsx | **COMPLETADO (PASS)** |
@@ -114,6 +115,8 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
 | Fecha | Módulo | Estado | QA Gate | Próxima acción |
+| 2026-07-28 | Parche Biografía Anfitrión (SPEC-HOST-CARD-BIO-PATCH-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`tsc` 0 errores, `lint` 0 errores). Añadido soporte bivalente `bio`/`about`, biografía fallback de respaldo para propiedades sin perfil y formateo de idiomas con comas en `HostContactCard.tsx`. |
+| 2026-07-28 | Guardado Perfil de Usuario (SPEC-AUTH-PROFILE-SAVE-FIX-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`tsc` 0 errores, `lint` 0 errores). Removida sobreescritura forzada de `displayName` en `AuthContext.tsx`, sanitizado payload de `updateDoc` en `UserProfileSetup.tsx` omitiendo llaves protegidas de Firestore e igualados campos `bio` y `about`. |
 | 2026-07-27 | Meta Pixel Integration (SPEC-META-PIXEL-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`tsc` 0 errores, `lint` 0 errores). Script y tag de Meta Pixel (`ID: 1334924345232150`) añadidos a `index.html`. |
 | 2026-07-26 | Contraste & Hover Reseña Mis Viajes (SPEC-UI-MYTRIPS-POLISH-002) | COMPLETADO | PASS | Módulo cerrado y verificado (`detect.mjs` 0 hallazgos, `tsc` 0 errores, `lint` 0 errores). Corregido contraste de badge "Estadía Finalizada" a dorado oscuro (#8a6d29), mejorada visibilidad de REF, fechas y totales, e implementada animación hover de estrella dorada rellena en botón "Dejar Reseña". |
 | 2026-07-26 | Polish UI & Accesibilidad Mis Viajes (SPEC-UI-MYTRIPS-POLISH-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`detect.mjs` 0 hallazgos, `tsc` 0 errores, `lint` 0 errores). Reemplazado color hexadecimal quemado por `text-brand-gold`/`text-amber-600`, añadido `aria-label` y foco visible en botón header, y garantizado touch target ≥44px en tarjetas móviles. |

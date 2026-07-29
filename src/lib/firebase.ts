@@ -56,12 +56,25 @@ console.log(
 );
 
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
+import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
 
 export const storage = getStorage(app);
 storage.maxUploadRetryTime = 120000;
 storage.maxOperationRetryTime = 120000;
 export const googleProvider = new GoogleAuthProvider();
 export const functions = getFunctions(app);
+
+export let analytics: Analytics | null = null;
+if (typeof window !== 'undefined') {
+  isSupported().then((supported) => {
+    if (supported) {
+      analytics = getAnalytics(app);
+      console.log('[Firebase] Analytics initialized successfully');
+    }
+  }).catch((err) => {
+    console.warn('[Firebase] Analytics not supported in current environment:', err);
+  });
+}
 
 // --- Conexión a emuladores ---
 // Flag global: previene doble llamada en hot-reload (Vite HMR)

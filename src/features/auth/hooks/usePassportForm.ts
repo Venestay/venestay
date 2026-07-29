@@ -336,6 +336,7 @@ export const usePassportForm = (): UsePassportFormReturn => {
     await updateProfile({
       displayName,
       bio,
+      about: bio,
       currency,
       selectedInterests,
       languages,

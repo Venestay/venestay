@@ -24,6 +24,7 @@ import { SecuritySection } from './passport/SecuritySection';
 import { PublicProfile } from './passport/PublicProfile';
 import { TravelerDNA } from './passport/TravelerDNA';
 import { NotificationChannels } from './passport/NotificationChannels';
+import { trackEvent } from '@/shared/hooks/useAnalytics';
 import { toast } from 'sonner';
 
 import { getAuth } from 'firebase/auth';
@@ -89,6 +90,17 @@ const ProfileSettings: React.FC = () => {
     };
     fetchPendingBookings();
   }, [profile?.uid]);
+
+  // Log GA passport_view event
+  React.useEffect(() => {
+    if (profile?.uid) {
+      trackEvent('passport_view', {
+        trust_score: trustScore,
+        kyc_phase: profile.kycPhase || 1,
+        can_book: profile.canBook || false,
+      });
+    }
+  }, [profile?.uid, trustScore, profile?.kycPhase, profile?.canBook]);
 
   // Interceptar la recarga/cierre de la pestaña si el formulario tiene cambios
   React.useEffect(() => {

@@ -8,6 +8,7 @@ import AuthModal from '@/features/auth/components/AuthModal';
 import InfoModal, { InfoKey } from '@/components/ui/InfoModal';
 import PasswordReset from '@/features/auth/components/PasswordReset';
 import { CONTACT_CONFIG } from '@/shared/config/contact';
+import { trackEvent } from '@/shared/hooks/useAnalytics';
 
 // 🚀 CODE SPLITTING: Lazy Load de componentes pesados que no son la vista principal
 const ListingDetail = lazy(
@@ -51,6 +52,14 @@ const Home: React.FC = () => {
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [resetCode, setResetCode] = useState<string | null>(null);
   const [connectionError, setConnectionError] = useState(false);
+
+  // Log GA page_view_home event
+  useEffect(() => {
+    trackEvent('page_view_home', {
+      page_title: 'Home VeneStay',
+      page_location: window.location.href,
+    });
+  }, []);
 
   // Handle URL Parameters (Admin access, Password Reset)
   useEffect(() => {

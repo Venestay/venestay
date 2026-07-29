@@ -16,6 +16,17 @@ export const HostContactCard: React.FC<HostContactCardProps> = ({
   hostAvatar,
   loadingHost,
 }) => {
+  const bioText =
+    hostProfile?.about ||
+    hostProfile?.bio ||
+    hostProfile?.profile?.bio ||
+    'Anfitrión verificado en VeneStay, enfocado en brindar estadías excepcionales, seguras y confiables en Lechería y Venezuela.';
+
+  const rawLanguages = hostProfile?.languages;
+  const formattedLanguages = Array.isArray(rawLanguages)
+    ? rawLanguages.join(', ')
+    : (rawLanguages || 'Español');
+
   return (
     <div className="group relative border-y border-gray-100/60 py-10 md:py-12">
       {/* Background decoration */}
@@ -82,28 +93,24 @@ export const HostContactCard: React.FC<HostContactCardProps> = ({
                 </div>
               </div>
 
-              {hostProfile?.about && (
-                <p className="line-clamp-3 text-sm leading-relaxed font-medium text-gray-500 italic md:line-clamp-none">
-                  "{hostProfile.about}"
-                </p>
-              )}
+              <p className="line-clamp-3 text-sm leading-relaxed font-medium text-gray-500 italic md:line-clamp-none">
+                "{bioText}"
+              </p>
             </>
           )}
 
           <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2">
-            {hostProfile?.languages && (
-              <div className="flex items-center gap-3 rounded-2xl border border-white bg-white/60 p-3">
-                <Languages className="text-brand-500 h-4 w-4" />
-                <div>
-                  <p className="mb-1 text-[8px] leading-none font-black tracking-widest text-gray-400 uppercase">
-                    Idiomas
-                  </p>
-                  <p className="text-brand-navy text-xs leading-none font-bold">
-                    {hostProfile.languages}
-                  </p>
-                </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white bg-white/60 p-3">
+              <Languages className="text-brand-500 h-4 w-4" />
+              <div>
+                <p className="mb-1 text-[8px] leading-none font-black tracking-widest text-gray-400 uppercase">
+                  Idiomas
+                </p>
+                <p className="text-brand-navy text-xs leading-none font-bold">
+                  {formattedLanguages}
+                </p>
               </div>
-            )}
+            </div>
             {hostProfile?.location && (
               <div className="flex items-center gap-3 rounded-2xl border border-white bg-white/60 p-3">
                 <MapPin className="text-brand-500 h-4 w-4" />
