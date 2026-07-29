@@ -115,6 +115,7 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
 | Fecha | Módulo | Estado | QA Gate | Próxima acción |
+| 2026-07-29 | Integración Google Analytics (SPEC-ANALYTICS-FIREBASE-001) & Auditoría QA | COMPLETADO | PASS | Push exitoso a `cerz30/qa` (`55c3693`). Omitidos del commit los scripts auxiliares de prueba (`list_users.js`, `test_booking.js`, `patch_complete_bookings.js`, `analytics.spec.ts`). Validado `tsc` (0 errores) y `lint` (0 errores). |
 | 2026-07-28 | Parche Biografía Anfitrión (SPEC-HOST-CARD-BIO-PATCH-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`tsc` 0 errores, `lint` 0 errores). Añadido soporte bivalente `bio`/`about`, biografía fallback de respaldo para propiedades sin perfil y formateo de idiomas con comas en `HostContactCard.tsx`. |
 | 2026-07-28 | Guardado Perfil de Usuario (SPEC-AUTH-PROFILE-SAVE-FIX-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`tsc` 0 errores, `lint` 0 errores). Removida sobreescritura forzada de `displayName` en `AuthContext.tsx`, sanitizado payload de `updateDoc` en `UserProfileSetup.tsx` omitiendo llaves protegidas de Firestore e igualados campos `bio` y `about`. |
 | 2026-07-27 | Meta Pixel Integration (SPEC-META-PIXEL-001) | COMPLETADO | PASS | Módulo cerrado y verificado (`tsc` 0 errores, `lint` 0 errores). Script y tag de Meta Pixel (`ID: 1334924345232150`) añadidos a `index.html`. |
