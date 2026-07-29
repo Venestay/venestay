@@ -12,6 +12,8 @@ export const trackEvent = (eventName: string, eventParams?: Record<string, unkno
       if (import.meta.env.DEV) {
         console.log(`[Firebase Analytics] Event recorded: ${eventName}`, eventParams || {});
       }
+    } else if (import.meta.env.DEV) {
+      console.log(`[DEV Mock Analytics] Event: ${eventName}`, eventParams || {});
     }
   } catch (error) {
     console.warn(`[Firebase Analytics] Failed to log event ${eventName}:`, error);

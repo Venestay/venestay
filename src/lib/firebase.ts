@@ -66,14 +66,19 @@ export const functions = getFunctions(app);
 
 export let analytics: Analytics | null = null;
 if (typeof window !== 'undefined') {
-  isSupported().then((supported) => {
-    if (supported) {
-      analytics = getAnalytics(app);
-      console.log('[Firebase] Analytics initialized successfully');
-    }
-  }).catch((err) => {
-    console.warn('[Firebase] Analytics not supported in current environment:', err);
-  });
+  const isLocalDomain = ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname);
+  if (!isLocalDomain) {
+    isSupported().then((supported) => {
+      if (supported) {
+        analytics = getAnalytics(app);
+        console.log('[Firebase] Analytics initialized successfully (PROD)');
+      }
+    }).catch((err) => {
+      console.warn('[Firebase] Analytics not supported in current environment:', err);
+    });
+  } else {
+    console.info('[Firebase] Analytics disabled on local environment (localhost)');
+  }
 }
 
 // --- Conexión a emuladores ---
