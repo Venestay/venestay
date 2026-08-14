@@ -12,6 +12,11 @@ export const CONTACT_CONFIG = {
       display: import.meta.env.VITE_SUPPORT_PHONE_DISPLAY ?? '+58 424-868-0233',
       ariaLabel: 'Registrar mi propiedad en VeneStay por WhatsApp (abre WhatsApp)',
     },
+    inquiries: {
+      url: import.meta.env.VITE_INQUIRIES_WA_URL ?? 'https://wa.me/584248680233?text=%C2%A1Hola%21%20Me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20asistencia%20para%20reservar%20una%20propiedad%20en%20VeneStay.',
+      display: import.meta.env.VITE_SUPPORT_PHONE_DISPLAY ?? '+58 424-868-0233',
+      ariaLabel: 'Consultas o reservas en VeneStay por WhatsApp (abre WhatsApp)',
+    },
   },
   policy: {
     effectiveDate: 'Julio 2025',

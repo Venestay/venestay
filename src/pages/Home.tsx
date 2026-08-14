@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth/hooks/AuthContext';
 import AuthModal from '@/features/auth/components/AuthModal';
 import InfoModal, { InfoKey } from '@/components/ui/InfoModal';
 import PasswordReset from '@/features/auth/components/PasswordReset';
+import FloatingWhatsAppButton from '@/components/ui/FloatingWhatsAppButton';
 import { CONTACT_CONFIG } from '@/shared/config/contact';
 import { trackEvent } from '@/shared/hooks/useAnalytics';
 
@@ -34,6 +35,7 @@ const Home: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAdmin, loading } = useAuth();
   const isPropertyView = searchParams.has('listingId');
+  const showHeroBanner = false; // Desactivado para vista limpia directa a los alojamientos
   const [isLoadingListings, setIsLoadingListings] = useState(true);
   const [activeCity, setActiveCity] = useState<City>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -220,7 +222,8 @@ const Home: React.FC = () => {
         <div className="animate-fade-in">
           <main className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:px-8">
             {/* Hero Section */}
-            {!isPropertyView &&
+            {showHeroBanner &&
+              !isPropertyView &&
               !isLoadingListings &&
               activeCity === 'All' &&
               searchQuery === '' && (
@@ -610,6 +613,9 @@ const Home: React.FC = () => {
           }}
         />
       )}
+
+      {/* Botón flotante CTA de WhatsApp */}
+      <FloatingWhatsAppButton />
     </div>
   );
 };
