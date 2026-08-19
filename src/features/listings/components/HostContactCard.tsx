@@ -41,8 +41,8 @@ export const HostContactCard: React.FC<HostContactCardProps> = ({
               <Skeleton className="h-full w-full rounded-none" />
             ) : (
               <img
-                src={hostProfile?.photoURL || hostAvatar}
-                alt={hostProfile?.displayName || hostName}
+                src={hostProfile?.photoURL || hostAvatar || '/placeholder-avatar.svg'}
+                alt={hostProfile?.displayName || hostName || 'Anfitrión'}
                 className="h-full w-full object-cover"
               />
             )}
@@ -66,7 +66,7 @@ export const HostContactCard: React.FC<HostContactCardProps> = ({
               <div>
                 <div className="mb-2 flex flex-wrap items-center justify-center gap-3 md:justify-start">
                   <h3 className="text-brand-navy text-3xl font-black tracking-tight">
-                    Conoce a {hostProfile?.displayName?.split(' ')[0] || hostName.split(' ')[0]}
+                    Conoce a {hostProfile?.displayName?.split(' ')[0] || (hostName && hostName !== 'Admin' ? hostName.split(' ')[0] : 'tu Anfitrión')}
                   </h3>
                   <div className="flex gap-2">
                     <span className="bg-brand-navy text-brand-500 border-brand-navy rounded-lg border px-3 py-1 text-[9px] font-black tracking-widest uppercase">

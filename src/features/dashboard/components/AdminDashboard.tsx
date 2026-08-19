@@ -111,8 +111,8 @@ const AdminDashboard: React.FC = () => {
         reviewsCount: 0,
         isVerified: true,
         hostId: user?.uid || '',
-        hostName: user?.displayName || '',
-        hostAvatar: user?.photoURL || '',
+        hostName: profileData?.displayName || user?.displayName || '',
+        hostAvatar: profileData?.photoURL || user?.photoURL || '',
         images: [],
         environmentPhotos: {},
         maxGuests: 1,
@@ -644,6 +644,7 @@ const AdminDashboard: React.FC = () => {
                     if (listing) setListingToDelete(listing);
                   }}
                   user={user}
+                  profileData={profileData}
                 />
               </motion.div>
             ) : activeTab === 'kyc_audit' ? (

@@ -9,6 +9,8 @@ interface ListingListProps {
   handleDeleteListing: (id: string) => Promise<void>;
   handleImageUpload?: (e: React.ChangeEvent<HTMLInputElement> | { files: FileList }, environmentId?: string) => Promise<void>;
   user: { uid?: string; displayName?: string; photoURL?: string } | null;
+  /** profileData from AuthContext — Firestore profile, takes priority over Firebase Auth user object */
+  profileData?: { displayName?: string | null; photoURL?: string | null } | null;
 }
 
 const ListingList: React.FC<ListingListProps> = ({
@@ -16,6 +18,7 @@ const ListingList: React.FC<ListingListProps> = ({
   setEditingListing,
   handleDeleteListing,
   user,
+  profileData,
 }) => {
   const [now] = useState(() => Date.now());
   const [calendarListing, setCalendarListing] = useState<Listing | null>(null);
@@ -126,11 +129,13 @@ const ListingList: React.FC<ListingListProps> = ({
             bedrooms: 1,
             beds: 1,
             baths: 1,
-            hostName: user?.displayName || 'Admin',
+            hostName: profileData?.displayName || user?.displayName || 'Anfitrión',
             hostAvatar:
-              (user?.photoURL && !user.photoURL.includes('pravatar.cc')
-                ? user.photoURL
-                : '') || '',
+              (profileData?.photoURL && !profileData.photoURL.includes('pravatar.cc')
+                ? profileData.photoURL
+                : user?.photoURL && !user.photoURL.includes('pravatar.cc')
+                  ? user.photoURL
+                  : '') || '',
             hostId: user?.uid || 'admin',
             blockedDates: [],
             paymentInstructions: '',
