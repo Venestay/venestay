@@ -1,0 +1,1 @@
+const admin = require('firebase-admin'); admin.initializeApp({ projectId: 'gen-lang-client-0727178605' }); const db = admin.firestore(); async function go() { const snap = await db.collection('bookings').get(); snap.forEach(d => { const dt = d.data(); if(JSON.stringify(dt).includes('YZYBONHZ')) console.log(d.id, JSON.stringify(dt, null, 2)); }); } go();

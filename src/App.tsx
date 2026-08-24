@@ -29,6 +29,7 @@ const MyTrips = lazy(() => import('@/features/bookings/components/MyTrips'));
 const AuthAction = lazy(() => import('@/pages/AuthAction'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('@/pages/TermsPage'));
+const HostCalendarPage = lazy(() => import('@/pages/HostCalendarPage'));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -122,6 +123,7 @@ const App: React.FC = () => {
             }
           />
           <Route path="/auth/action" element={<AuthAction />} />
+          <Route path="/anfitrion/calendario/:id" element={<HostCalendarPage />} />
         </Routes>
       </Suspense>
       <Toaster position="top-right" richColors />

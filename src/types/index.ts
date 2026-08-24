@@ -33,4 +33,8 @@ export interface Message {
 }
 
 
-
+export interface UpdateCalendarByTokenPayload {
+  listingId: string;
+  token: string;
+  blockedDates: string[]; // Formato ISO: 'YYYY-MM-DD'
+}

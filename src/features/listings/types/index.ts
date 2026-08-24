@@ -33,6 +33,7 @@ export interface Listing {
   hostId: string;
   isVerified: boolean;
   isPetFriendly: boolean;
+  calendarAccessToken?: string;
   blockedDates?: string[];
   paymentInstructions?: string;
   createdAt?: string | Date;

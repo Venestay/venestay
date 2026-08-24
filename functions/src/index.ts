@@ -10,3 +10,4 @@ export * from './previewTestBookings';
 export * from './purgeTestBookings';
 export * from './auth/customEmails.functions';
 export * from './auth/onEmailVerified.functions';
+export * from './calendar.functions';

@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { MapPin, Edit2, Trash2, Plus, CalendarDays } from 'lucide-react';
+import { MapPin, Edit2, Trash2, Plus, CalendarDays, Link2 } from 'lucide-react';
 import { Listing } from '@/types';
 import HostCalendarManager from './HostCalendarManager';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { toast } from 'sonner';
 
 interface ListingListProps {
   listings: Listing[];
@@ -22,6 +25,27 @@ const ListingList: React.FC<ListingListProps> = ({
 }) => {
   const [now] = useState(() => Date.now());
   const [calendarListing, setCalendarListing] = useState<Listing | null>(null);
+  const [isGeneratingToken, setIsGeneratingToken] = useState<string | null>(null);
+
+  const handleCopyHostLink = async (listing: Listing) => {
+    setIsGeneratingToken(listing.id);
+    try {
+      let token = listing.calendarAccessToken;
+      if (!token) {
+        token = crypto.randomUUID();
+        const docRef = doc(db, 'listings', listing.id);
+        await updateDoc(docRef, { calendarAccessToken: token });
+      }
+      const url = `${window.location.origin}/anfitrion/calendario/${listing.id}?token=${token}`;
+      await navigator.clipboard.writeText(url);
+      toast.success(`✅ Enlace copiado para ${listing.title}`);
+    } catch (err) {
+      console.error('Error generating token', err);
+      toast.error('Error al generar el enlace');
+    } finally {
+      setIsGeneratingToken(null);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -86,6 +110,15 @@ const ListingList: React.FC<ListingListProps> = ({
                   aria-label={`Editar propiedad ${listing.title}`}
                 >
                   <Edit2 className="h-3 w-3" /> Editar
+                </button>
+                <button
+                  onClick={() => handleCopyHostLink(listing)}
+                  disabled={isGeneratingToken === listing.id}
+                  className="flex items-center justify-center rounded-xl bg-gray-50 p-2.5 text-brand-navy transition-colors hover:bg-gray-100 disabled:opacity-50"
+                  title="Copiar enlace del anfitrión"
+                  aria-label={`Copiar enlace del anfitrión para ${listing.title}`}
+                >
+                  <Link2 className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDeleteListing(listing.id)}
