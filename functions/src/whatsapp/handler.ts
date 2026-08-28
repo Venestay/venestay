@@ -149,7 +149,7 @@ export function getStepMessage(
     case 'MAIN_MENU':
       return (
         `👋 ¡Hola${session.senderName ? ` ${session.senderName}` : ''}! Bienvenido al asistente oficial de *VeneStay*.\n\n` +
-        `📍 Actualmente contamos con inventario disponible y verificado en *Lechería, Anzoátegui*.\n\n` +
+        `📍 Actualmente contamos con propiedades disponibles y verificadas en *Lechería, Anzoátegui*.\n\n` +
         `¿En qué podemos ayudarte el día de hoy?\n\n` +
         `1️⃣ 🏖️ *Consultar Disponibilidad (Lechería)*\n` +
         `2️⃣ 📅 *Consultar Estado de Mi Reserva*\n` +
