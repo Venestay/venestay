@@ -30,7 +30,7 @@ _Sprint: S05 — Admin Tools & Maintenance · Actualizado: 2026-07-08_
 SPRINT    : S05 — Admin Tools & Maintenance
 QA_GATE   : PASS (12/12 gates passed) | tsc OK (0 errores) | lint OK (0 errores) | Bot WhatsApp Live en Prod | 2026-08-28
 BLOQUEANTE: ninguno
-RAMA_LOCAL: qa
+RAMA_LOCAL: main
 TURNO_REANCLA: 0
 ```
 
