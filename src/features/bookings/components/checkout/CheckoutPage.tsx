@@ -38,6 +38,7 @@ import {
 import { CommissionTier } from '@/lib/commission';
 import { useAuth } from '@/features/auth/hooks/AuthContext';
 import { UserProfile } from '@/features/auth/types';
+import { getListingReviewSummary } from '@/features/listings/utils/reviews';
 import { getExchangeRates, HIDE_BCV_PRICES } from '@/services/exchange-service';
 import { trackEvent } from '@/shared/hooks/useAnalytics';
 import { db, storage } from '@/lib/firebase';
@@ -1173,8 +1174,8 @@ const CheckoutPage: React.FC = () => {
                       </span>
                       <span className="text-gray-300">|</span>
                       <div className="text-brand-navy flex items-center text-[10px] font-black">
-                        <Star className="text-brand-500 fill-brand-500 mr-1 h-3 w-3" />
-                        {listing.rating}
+                        <Star className="text-brand-500 fill-brand-500 mr-1 h-3 w-3 shrink-0" />
+                        {getListingReviewSummary(listing).panelRatingText}
                       </div>
                     </div>
                     <h3 className="text-brand-navy text-2xl leading-tight font-black">

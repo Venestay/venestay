@@ -3,6 +3,7 @@ import { Star, MessageCircle } from 'lucide-react';
 import ReviewCard from '@/features/reviews/components/ReviewCard';
 import ReviewForm from '@/features/reviews/components/ReviewForm';
 import * as reviewService from '@/services/review-service';
+import { getListingReviewSummary } from '../utils/reviews';
 
 import { User as FirebaseUser } from 'firebase/auth';
 import { UserProfile } from '@/types';
@@ -32,6 +33,8 @@ export const ListingReviews: React.FC<ListingReviewsProps> = ({
   profileData,
   onReviewSubmitted,
 }) => {
+  const reviewSummary = getListingReviewSummary({ rating, reviewsCount }, reviews);
+
   return (
     <div className="space-y-10 border-t border-gray-100 pt-12">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -44,11 +47,15 @@ export const ListingReviews: React.FC<ListingReviewsProps> = ({
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2">
-            <Star className="text-brand-500 fill-brand-500 h-4 w-4" />
-            <span className="text-sm font-black text-brand-navy">{rating}</span>
+            <Star className="text-brand-500 fill-brand-500 h-4 w-4 shrink-0" />
+            <span className="text-sm font-black text-brand-navy">
+              {reviewSummary.hasReviews ? reviewSummary.formattedRating : reviewSummary.panelRatingText}
+            </span>
           </div>
           <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-            {reviews.length || reviewsCount} Reseñas Totales
+            {reviewSummary.hasReviews
+              ? `${reviewSummary.reviewsCount} ${reviewSummary.reviewsCount === 1 ? 'Reseña Total' : 'Reseñas Totales'}`
+              : '0 Reseñas Totales'}
           </span>
         </div>
       </div>

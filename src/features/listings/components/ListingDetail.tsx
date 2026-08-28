@@ -27,6 +27,7 @@ import { ListingReviews } from './ListingReviews';
 import { BookingPanel } from './BookingPanel';
 import { Listing, BookingDetails } from '@/types';
 import { CancellationPolicyType } from '../types';
+import { getListingReviewSummary } from '../utils/reviews';
 import * as reviewService from '@/services/review-service';
 import { toast } from 'sonner';
 import { clearListingCalendar } from '@/services/listing-service';
@@ -242,54 +243,67 @@ export const ListingDetail: React.FC<ListingDetailProps> = (props) => {
                   <div className="grow space-y-10">
                     <div>
                       {/* Reviews & Status Bar */}
-                      <div className="mb-6 flex flex-wrap items-center gap-3">
-                        <div className="bg-brand-navy group flex items-center overflow-hidden rounded-2xl border border-white/10 px-4 py-2 text-white shadow-lg">
-                          <Star className="text-brand-500 fill-brand-500 mr-2 h-4 w-4" />
-                          <span className="text-sm font-black tracking-tight">
-                            {currentListing.rating}
-                          </span>
-                          <div className="mx-2 h-4 w-px bg-white/20" />
-                          <span className="text-[11px] font-black tracking-wider text-white/70 uppercase">
-                            {currentListing.reviewsCount} reseñas
-                          </span>
-                        </div>
-                        {currentListing.isVerified && (
-                          <span className="text-brand-navy bg-brand-500/10 border-brand-500/20 flex items-center rounded-2xl border px-4 py-2 text-[10px] leading-none font-black tracking-widest uppercase">
-                            <CheckCircle2 className="text-brand-500 mr-2 h-4 w-4" />{' '}
-                            Publicación Verificada
-                          </span>
-                        )}
-                        {currentListing.isPetFriendly && (
-                          <span className="flex items-center rounded-2xl border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[10px] font-black tracking-wider text-emerald-700 uppercase">
-                            <PawPrint className="mr-1.5 h-3.5 w-3.5" /> Pet-friendly
-                          </span>
-                        )}
-                        {profileData?.role === 'admin' && (
-                          <div className="flex items-center gap-2">
-                            <button
-                              id="admin-clear-calendar-btn"
-                              onClick={handleClearCalendar}
-                              disabled={isClearing}
-                              aria-label="Limpiar fechas bloqueadas del calendario (solo admin)"
-                              className="flex items-center gap-2 rounded-2xl border border-red-900/20 bg-red-950/10 px-4 py-2 text-[10px] font-black tracking-widest text-red-800 uppercase transition-all hover:bg-red-950/20 active:scale-95 disabled:opacity-50"
-                            >
-                              {isClearing ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      {(() => {
+                        const reviewSummary = getListingReviewSummary(currentListing, reviews);
+                        return (
+                          <div className="mb-6 flex flex-wrap items-center gap-3">
+                            <div className="bg-brand-navy group flex items-center overflow-hidden rounded-2xl border border-white/10 px-4 py-2 text-white shadow-lg">
+                              <Star className="text-brand-500 fill-brand-500 mr-2 h-4 w-4 shrink-0" />
+                              {reviewSummary.hasReviews ? (
+                                <>
+                                  <span className="text-sm font-black tracking-tight">
+                                    {reviewSummary.formattedRating}
+                                  </span>
+                                  <div className="mx-2 h-4 w-px bg-white/20" />
+                                  <span className="text-[11px] font-black tracking-wider text-white/70 uppercase">
+                                    {reviewSummary.badgeText}
+                                  </span>
+                                </>
                               ) : (
-                                <CalendarDays className="h-3.5 w-3.5" />
+                                <span className="text-[11px] font-black tracking-wider text-white/90 uppercase">
+                                  {reviewSummary.badgeText}
+                                </span>
                               )}
-                              {isClearing ? 'Limpiando...' : 'Limpiar Calendario'}
-                            </button>
-                            <button
-                              id="admin-purge-test-bookings-btn"
-                              onClick={() => setIsPurgeModalOpen(true)}
-                              className="flex items-center gap-2 rounded-2xl border border-orange-900/20 bg-orange-950/10 px-4 py-2 text-[10px] font-black tracking-widest text-orange-800 uppercase transition-all hover:bg-orange-950/20 active:scale-95"
-                            >
-                              Purgar Pruebas
-                            </button>
+                            </div>
+                            {currentListing.isVerified && (
+                              <span className="text-brand-navy bg-brand-500/10 border-brand-500/20 flex items-center rounded-2xl border px-4 py-2 text-[10px] leading-none font-black tracking-widest uppercase">
+                                <CheckCircle2 className="text-brand-500 mr-2 h-4 w-4" />{' '}
+                                Publicación Verificada
+                              </span>
+                            )}
+                            {currentListing.isPetFriendly && (
+                              <span className="flex items-center rounded-2xl border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[10px] font-black tracking-wider text-emerald-700 uppercase">
+                                <PawPrint className="mr-1.5 h-3.5 w-3.5" /> Pet-friendly
+                              </span>
+                            )}
+                            {profileData?.role === 'admin' && (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  id="admin-clear-calendar-btn"
+                                  onClick={handleClearCalendar}
+                                  disabled={isClearing}
+                                  aria-label="Limpiar fechas bloqueadas del calendario (solo admin)"
+                                  className="flex items-center gap-2 rounded-2xl border border-red-900/20 bg-red-950/10 px-4 py-2 text-[10px] font-black tracking-widest text-red-800 uppercase transition-all hover:bg-red-950/20 active:scale-95 disabled:opacity-50"
+                                >
+                                  {isClearing ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <CalendarDays className="h-3.5 w-3.5" />
+                                  )}
+                                  {isClearing ? 'Limpiando...' : 'Limpiar Calendario'}
+                                </button>
+                                <button
+                                  id="admin-purge-test-bookings-btn"
+                                  onClick={() => setIsPurgeModalOpen(true)}
+                                  className="flex items-center gap-2 rounded-2xl border border-orange-900/20 bg-orange-950/10 px-4 py-2 text-[10px] font-black tracking-widest text-orange-800 uppercase transition-all hover:bg-orange-950/20 active:scale-95"
+                                >
+                                  Purgar Pruebas
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
+                        );
+                      })()}
                       <h1 className="text-brand-navy mb-4 text-3xl leading-[1.1] font-black tracking-tight md:text-5xl">
                         {currentListing.title}
                       </h1>

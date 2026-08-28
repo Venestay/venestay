@@ -553,15 +553,19 @@
         </div>
         <div class="step-item" id="track-step1">
           <div class="step-badge">1</div>
-          <div><strong>Paso 1: Capacidad</strong> (1-2 / 3-4 / 5-8 personas)</div>
+          <div><strong>Paso 1: Fechas & Calendario</strong> (Disponibilidad)</div>
         </div>
         <div class="step-item" id="track-step2">
           <div class="step-badge">2</div>
-          <div><strong>Paso 2: Rango de Precios</strong> (Filtro por presupuesto)</div>
+          <div><strong>Paso 2: Capacidad</strong> (1-2 / 3-4 / 5-8 personas)</div>
         </div>
         <div class="step-item" id="track-step3">
           <div class="step-badge">3</div>
-          <div><strong>Paso 3: Ficha en BD y Entrega de URL</strong></div>
+          <div><strong>Paso 3: Rango de Precios</strong> (Filtro presupuesto)</div>
+        </div>
+        <div class="step-item" id="track-step4">
+          <div class="step-badge">4</div>
+          <div><strong>Paso 4: Propiedad Recomendada</strong></div>
         </div>
       </div>
 
@@ -584,14 +588,14 @@
         <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="stepMainMenu()">
           🏠 Ir al Menú Principal
         </button>
-        <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('1-2', 0)">
-          👤 Probar: 1 a 2 Personas ($40-$55 Studio)
+        <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('this_weekend', '1-2', 0)">
+          🏖️ Probar: Fin de Semana (1-2 Personas Studio $40-$55)
         </button>
-        <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('3-4', 0)">
-          👨‍👩‍👧 Probar: 3 a 4 Personas ($75-$95 Puerto Bahía)
+        <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('next_week', '3-4', 0)">
+          👨‍👩‍👧 Probar: Próxima Semana (3-4 Personas Bahía $75-$95)
         </button>
-        <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('5-8', 0)">
-          ⛵ Probar: 5 a 8 Personas ($130-$160 Townhouse Muelle)
+        <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('flexible', '5-8', 0)">
+          ⛵ Probar: Fechas Flexibles (5-8 Personas Muelle $130-$160)
         </button>
       </div>
     </div>
@@ -729,6 +733,8 @@
     let session = {
       city: 'Lechería',
       step: 'MAIN_MENU',
+      dateKey: null,
+      dateLabel: null,
       capacityKey: null,
       selectedPriceOption: null,
       selectedListing: null
@@ -738,13 +744,14 @@
       sessionDataPreview.textContent = JSON.stringify({
         city: 'Lechería',
         currentStep: session.step,
+        selectedDates: session.dateLabel || null,
         selectedCapacity: session.capacityKey ? database[session.capacityKey].label : null,
         selectedPriceRange: session.selectedPriceOption ? session.selectedPriceOption.label : null,
         listingMatched: session.selectedListing ? session.selectedListing.id : null,
         lastUpdate: new Date().toLocaleTimeString()
       }, null, 2);
 
-      const steps = ['menu', 'step1', 'step2', 'step3'];
+      const steps = ['menu', 'step1', 'step2', 'step3', 'step4'];
       steps.forEach(s => {
         const el = document.getElementById(`track-${s}`);
         if (el) el.className = 'step-item';
@@ -752,18 +759,24 @@
 
       if (session.step === 'MAIN_MENU') {
         document.getElementById('track-menu').className = 'step-item active';
-      } else if (session.step === 'STEP_1_CAPACITY') {
+      } else if (session.step === 'STEP_1_DATES') {
         document.getElementById('track-menu').className = 'step-item completed';
         document.getElementById('track-step1').className = 'step-item active';
-      } else if (session.step === 'STEP_2_PRICE') {
+      } else if (session.step === 'STEP_2_CAPACITY') {
         document.getElementById('track-menu').className = 'step-item completed';
         document.getElementById('track-step1').className = 'step-item completed';
         document.getElementById('track-step2').className = 'step-item active';
-      } else if (session.step === 'STEP_3_RESULT_AND_URL') {
+      } else if (session.step === 'STEP_3_PRICE') {
         document.getElementById('track-menu').className = 'step-item completed';
         document.getElementById('track-step1').className = 'step-item completed';
         document.getElementById('track-step2').className = 'step-item completed';
         document.getElementById('track-step3').className = 'step-item active';
+      } else if (session.step === 'STEP_4_RESULT_AND_URL') {
+        document.getElementById('track-menu').className = 'step-item completed';
+        document.getElementById('track-step1').className = 'step-item completed';
+        document.getElementById('track-step2').className = 'step-item completed';
+        document.getElementById('track-step3').className = 'step-item completed';
+        document.getElementById('track-step4').className = 'step-item active';
       }
     }
 
@@ -836,6 +849,8 @@
     // ==========================================
     function stepMainMenu() {
       session.step = 'MAIN_MENU';
+      session.dateKey = null;
+      session.dateLabel = null;
       session.capacityKey = null;
       session.selectedPriceOption = null;
       session.selectedListing = null;
@@ -849,7 +864,7 @@
             [
               { label: '🏖️ 1. Consultar Disponibilidad (Lechería)', handler: () => startAvailabilityFlow() },
               { label: '📅 2. Consultar Estado de Mi Reserva', handler: () => showBookingLookup() },
-              { label: '👤 3. Hablar con un Asesor Humano', handler: () => showAdvisor() }
+              { label: '👤 3. Hablar con un Asesor', handler: () => showAdvisor() }
             ]
           );
         }, 150);
@@ -858,19 +873,46 @@
 
     function startAvailabilityFlow() {
       addOutgoing('🏖️ 1. Consultar Disponibilidad (Lechería)');
-      step1Capacity();
+      step1Dates();
     }
 
     // ==========================================
-    // PASO 1: CAPACIDAD (Filtro 1)
+    // PASO 1: FECHAS Y CONSULTA DE CALENDARIO
     // ==========================================
-    function step1Capacity() {
-      session.step = 'STEP_1_CAPACITY';
+    function step1Dates() {
+      session.step = 'STEP_1_DATES';
       updateSessionInspector();
 
       showTyping(() => {
         addInteractiveCard(
-          '👥 <strong>Paso 1 de 2: Capacidad del Apartamento</strong><br>¿Para cuántas personas buscas alojamiento en Lechería?',
+          '📅 <strong>Paso 1 de 3: Fechas de Estadía</strong><br>¿Para qué fechas buscas alojamiento en Lechería?',
+          [
+            { label: '🏖️ 1. Este fin de semana (Próximos días)', handler: () => chooseDates('this_weekend', 'Este fin de semana') },
+            { label: '🗓️ 2. Próxima semana (3 a 5 noches)', handler: () => chooseDates('next_week', 'Próxima semana') },
+            { label: '🌴 3. Próximo mes / Fechas flexibles', handler: () => chooseDates('flexible', 'Fechas flexibles') },
+            { label: '✍️ 4. Fechas específicas (ej: 15/09 al 20/09)', handler: () => chooseDates('custom', 'Fechas específicas') }
+          ]
+        );
+      });
+    }
+
+    function chooseDates(dateKey, dateLabel) {
+      session.dateKey = dateKey;
+      session.dateLabel = dateLabel;
+      addOutgoing(`Fechas: ${dateLabel}`);
+      step2Capacity();
+    }
+
+    // ==========================================
+    // PASO 2: CAPACIDAD (Filtro de Personas)
+    // ==========================================
+    function step2Capacity() {
+      session.step = 'STEP_2_CAPACITY';
+      updateSessionInspector();
+
+      showTyping(() => {
+        addInteractiveCard(
+          '👥 <strong>Paso 2 de 3: Capacidad del Apartamento</strong><br>¿Para cuántas personas buscas alojamiento en Lechería?',
           [
             { label: '👤 1. De 1 a 2 Personas (Pareja / Individual)', handler: () => chooseCapacity("1-2") },
             { label: '👨‍👩‍👧 2. De 3 a 4 Personas (Familia pequeña)', handler: () => chooseCapacity("3-4") },
@@ -881,11 +923,11 @@
     }
 
     // ==========================================
-    // PASO 2: RANGO DE PRECIOS SEGÚN BD (Filtro 2)
+    // PASO 3: RANGO DE PRECIOS SEGÚN BD
     // ==========================================
     function chooseCapacity(key) {
       session.capacityKey = key;
-      session.step = 'STEP_2_PRICE';
+      session.step = 'STEP_3_PRICE';
       const capData = database[key];
       addOutgoing(`Capacidad: ${capData.label}`);
       updateSessionInspector();
@@ -897,14 +939,14 @@
         }));
 
         addInteractiveCard(
-          `✅ <strong>Capacidad: ${capData.label}</strong> en Lechería.<br><br>💵 <strong>Paso 2 de 2: Rango de Precios</strong><br>Elige el presupuesto por noche que más se ajuste a tu viaje:`,
+          `✅ <strong>Capacidad: ${capData.label}</strong> en Lechería.<br><br>💵 <strong>Paso 3 de 3: Rango de Precios</strong><br>Elige el presupuesto por noche que más se ajuste a tu viaje:`,
           buttons
         );
       });
     }
 
     // ==========================================
-    // PASO 3: COINCIDENCIA EN BD Y ENTREGA DE URL
+    // PASO 4: COINCIDENCIA EN BD Y ENTREGA DE URL (LIMPIO)
     // ==========================================
     function choosePriceRange(key, priceIndex) {
       const priceOption = database[key].priceOptions[priceIndex];
@@ -912,15 +954,15 @@
 
       session.selectedPriceOption = priceOption;
       session.selectedListing = match;
-      session.step = 'STEP_3_RESULT_AND_URL';
+      session.step = 'STEP_4_RESULT_AND_URL';
       addOutgoing(`Rango elegido: ${priceOption.label}`);
       updateSessionInspector();
 
       showTyping(() => {
-        addIncoming('🔎 <em>Consultando la base de datos de VeneStay en tiempo real...</em>');
+        addIncoming('🔎 <em>Verificando disponibilidad en calendario de VeneStay...</em>');
 
         showTyping(() => {
-          addIncoming(`🎯 <strong>Paso 3: Ficha en BD y Entrega de URL</strong><br>Esta es la propiedad disponible que coincide con tus filtros:`);
+          addIncoming(`🎯 <strong>Esta es la propiedad disponible que coincide con tu búsqueda:</strong>`);
 
           const card = document.createElement('div');
           card.className = 'interactive-card';
@@ -932,6 +974,7 @@
                 <div class="listing-price">$${match.priceUsd} USD / noche <span style="font-weight:400; font-size:11px; color:#8696a0;">(Tasa Oficial BCV)</span></div>
                 <div class="listing-meta">
                   📍 <strong>Sector:</strong> ${match.zone}<br>
+                  📅 <strong>Fechas:</strong> ${session.dateLabel || 'Disponibilidad inmediata'}<br>
                   👥 <strong>Capacidad:</strong> ${match.capacity}<br>
                   ⚡ <strong>Servicios:</strong> ${match.features}<br>
                   ⭐ ${match.rating}
@@ -1014,7 +1057,7 @@
     }
 
     function showAdvisor() {
-      addOutgoing('👤 3. Hablar con un Asesor Humano');
+      addOutgoing('👤 3. Hablar con un Asesor');
       session.step = 'HUMAN_AGENT';
       updateSessionInspector();
 
@@ -1066,12 +1109,13 @@
       });
     }
 
-    function quickRun(capKey, priceIdx = 0) {
+    function quickRun(dateKey = 'this_weekend', capKey = '1-2', priceIdx = 0) {
       messagesContainer.innerHTML = '<div class="date-badge">Hoy</div>';
       stepMainMenu();
       setTimeout(() => startAvailabilityFlow(), 400);
-      setTimeout(() => chooseCapacity(capKey), 900);
-      setTimeout(() => choosePriceRange(capKey, priceIdx), 1500);
+      setTimeout(() => chooseDates(dateKey, dateKey === 'this_weekend' ? 'Este fin de semana' : dateKey === 'next_week' ? 'Próxima semana' : 'Fechas flexibles'), 800);
+      setTimeout(() => chooseCapacity(capKey), 1300);
+      setTimeout(() => choosePriceRange(capKey, priceIdx), 1900);
     }
 
     function restartSimulation() {

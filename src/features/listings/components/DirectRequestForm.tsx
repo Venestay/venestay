@@ -18,6 +18,7 @@ import { requestBookingDirectly } from '@/services/booking-service';
 import { Listing } from '@/types';
 import { cn, calculatePaymentBreakdown } from '@/lib/utils';
 import { directRequestSchema } from '../schemas/directRequest.schema';
+import { getListingReviewSummary } from '../utils/reviews';
 import { User } from 'firebase/auth';
 
 interface DirectRequestFormProps {
@@ -157,7 +158,7 @@ export const DirectRequestForm: React.FC<DirectRequestFormProps> = ({
           <div className="flex items-center gap-1 bg-brand-navy/2 border border-brand-navy/6 rounded-xl px-2.5 py-1.5 shrink-0 select-none">
             <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
             <span className="text-brand-navy text-[11px] font-extrabold">
-              {listing.rating}
+              {getListingReviewSummary(listing).panelRatingText}
             </span>
           </div>
         </div>

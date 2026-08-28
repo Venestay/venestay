@@ -37,3 +37,23 @@ export async function purgeTestBookings(
   const result = await fn({ listingId, bookingIds });
   return result.data as PurgeResult;
 }
+
+// Eliminar una reserva individual por ID (con cascada completa)
+export interface DeleteBookingResult {
+  success: boolean;
+  deletedPayments: number;
+  deletedMessages: number;
+  releasedDates: number;
+}
+
+export async function deleteBookingById(
+  bookingId: string
+): Promise<DeleteBookingResult> {
+  const fn = httpsCallable<{ bookingId: string }, DeleteBookingResult>(
+    functions,
+    'deleteBookingById'
+  );
+  const result = await fn({ bookingId });
+  return result.data;
+}
+

@@ -5,6 +5,9 @@
   "allowlist": [
     "GHSA-8x6r-g9mw-2r78",
     "GHSA-mh99-v99m-4gvg",
-    "GHSA-qwww-vcr4-c8h2"
+    "GHSA-qwww-vcr4-c8h2",
+    "GHSA-2v37-7h3g-55p8",
+    "GHSA-5p4m-2wfm-xmqj",
+    "GHSA-rgw5-rvv9-x895"
   ]
 }

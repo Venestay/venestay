@@ -8,21 +8,16 @@ _Sprint: S05 — Admin Tools & Maintenance · Actualizado: 2026-07-08_
 
 > **El agente DEBE consultar y continuar con esta tarea al iniciar la próxima sesión.**
 
-### SPEC-CHECKOUT-PAY-001 v2.0 — Flujo de Cobro 20%/80% (EN PROGRESO)
+### 1. MÓDULO WHATSAPP BOT (`SPEC-WHATSAPP-BOT-001`) — ESTADO: COMPLETADO Y EN PRODUCCIÓN (PASS)
+- **Fases 1 a 5:** Implementadas y verificadas con suites de pruebas en `functions/scripts/`.
+- **Despliegue Firebase:** `whatsappWebhook` y `purgeExpiredWASessions` activos en `https://us-central1-gen-lang-client-0727178605.cloudfunctions.net/whatsappWebhook`.
+- **Pruebas:** Conectado con el Sandbox de Twilio (`+14155238886`).
+- **Documentación:** [informe_bot_whatsapp_venestay.md](file:///c:/Proyecto%20Venestay/VeneStay/docs/informe_bot_whatsapp_venestay.md).
 
-La spec está aprobada en `docs/plans/spec_checkout_payment_venestay_future.md` (v2.0).
-Frontend implementado y compilando sin errores. Queda **1 tarea técnica** y **1 operación** pendientes:
-
-#### Pendiente 1 — Cloud Function PDF (Nodo 3 Técnico Backend)
-- **Archivo:** `functions/src/templates/booking-pdf.ts`
-- **Acción:** Insertar sección **"INSTRUCCIONES PARA EL PAGO DEL SALDO (80%)"** después del bloque "RESUMEN DE SALDO" (~línea 173).
-- **Lógica:** Leer `listing.paymentMethods` → fallback a `listing.bankDetails` → fallback a mensaje de chat.
-- **Código de referencia:** Bloque TypeScript completo en la spec `docs/plans/spec_checkout_payment_venestay_future.md` sección "Capa 5".
-
-#### Pendiente 2 — Seed de Firestore (Operación)
-- **Acción:** Ejecutar `node scripts/seed-venestay-payments.js` para crear `config/venestay_payments` con datos de prueba.
-- **Requisito:** Tener Firebase CLI autenticado o `GOOGLE_APPLICATION_CREDENTIALS` configurado.
-- **Nota:** Sin este documento en Firestore, el Checkout mostrará "Cargando métodos de pago..." indefinidamente.
+### 2. TAREAS RESTANTES DEL SPRINT S05:
+- **SPEC-CHECKOUT-PAY-001 v2.0 (Flujo 20%/80%):**
+  - Cloud Function PDF en `functions/src/templates/booking-pdf.ts` (Instrucciones de pago del saldo 80%).
+  - Seed de Firestore `node scripts/seed-venestay-payments.js`.
 
 #### Pendiente 3 — Verificación manual en browser (QA CA-1 a CA-6)
 - Levantar `npm run dev` y verificar el checklist de la spec en `localhost:3000`.
@@ -33,9 +28,9 @@ Frontend implementado y compilando sin errores. Queda **1 tarea técnica** y **1
 
 ```text
 SPRINT    : S05 — Admin Tools & Maintenance
-QA_GATE   : PASS (12/13 gates passed, 1 skipped) | tsc OK (0 errores) | lint OK (0 errores) | G9 Security Scan PASS | 2026-07-28
+QA_GATE   : PASS (12/12 gates passed) | tsc OK (0 errores) | lint OK (0 errores) | Bot WhatsApp Live en Prod | 2026-08-28
 BLOQUEANTE: ninguno
-RAMA_LOCAL: main
+RAMA_LOCAL: qa
 TURNO_REANCLA: 0
 ```
 
@@ -76,6 +71,12 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 
 | Módulo                                          | Archivo Objetivo                                     | Estado                            |
 | :---------------------------------------------- | :--------------------------------------------------- | :-------------------------------- |
+| **Alineación Visual & Copy Bot WhatsApp (SPEC-WHATSAPP-BOT-UI-ALIGN-001) (P1)** | functions/src/whatsapp/messages.ts, handler.ts | **COMPLETADO (PASS EN PROD)** |
+| **WhatsApp Bot Firestore Rules & Scheduler (SPEC-WHATSAPP-BOT-F5-001) (P1)** | firestore.rules, functions/src/whatsapp/scheduler.ts | **COMPLETADO (PASS)** |
+| **WhatsApp Bot Listings, Badges & Booking Lookup (SPEC-WHATSAPP-BOT-F3-001) (P1)** | functions/src/whatsapp/services.ts, messages.ts, handler.ts | **COMPLETADO (PASS)** |
+| **WhatsApp Bot State Machine & TTL (SPEC-WHATSAPP-BOT-F2-001) (P1)** | functions/src/whatsapp/handler.ts, webhook.ts | **COMPLETADO (PASS)** |
+| **WhatsApp Bot Webhook & Twilio Auth (SPEC-WHATSAPP-BOT-F1-001) (P1)** | functions/src/whatsapp/* | **COMPLETADO (PASS)** |
+| **Reseñas y Rating Realista (SPEC-LISTING-RATING-REALISTIC-001) (P1)** | reviews.ts, ListingDetail.tsx, BookingPanel.tsx, DirectRequestForm.tsx, ListingCard.tsx, ListingReviews.tsx, CheckoutPage.tsx, AdminDashboard.tsx, ListingList.tsx | **COMPLETADO (PASS)** |
 | **Integración Google Analytics (SPEC-ANALYTICS-FIREBASE-001) (P1)** | docs/specs/spec_analytics_firebase_001.md, firebase.ts, useAnalytics.ts, CheckoutPage.tsx, useListingDetail.ts, Home.tsx, ProfileSettings.tsx | **COMPLETADO (PASS)** |
 | **Exportar Usuarios CSV (SPEC-ADMIN-EXPORT-USERS-001) (P2)** | auth.functions.ts, KYCAuditPanel.tsx | **COMPLETADO (PASS)** |
 | **Dominio Custom Autenticación & SSL Proxy (SPEC-AUTH-DOMAIN-001) (P0)** | vercel.json, VITE_FIREBASE_AUTH_DOMAIN | **COMPLETADO (PASS EN PROD)** |
@@ -114,7 +115,9 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
-| Fecha | Módulo | Estado | QA Gate | Próxima acción |
+| 2026-08-27 | Rediseño Wizard 4 Pasos Bot WhatsApp (SPEC-WHATSAPP-BOT-WIZARD-002) | COMPLETADO | PASS | Reestructurado el flujo del bot a Wizard interactivo guiado por botones: Paso 1 (Fechas & Calendario con filtro por blockedDates), Paso 2 (Capacidad 1-2, 3-4, 5-8 personas), Paso 3 (Rango de Precios dinámico), Paso 4 (Ficha recomendada con copy limpio `Esta es la propiedad disponible que coincide con tu búsqueda` eliminando tecnicismos). Opción 3 de bienvenida ajustada a estándar `Hablar con un Asesor` sin 'Humano'. Actualizado el simulador interactivo `public/whatsapp_bot_demo.html` y la State Machine en `functions/src/whatsapp/`. 4/4 suites de pruebas pasan al 100%, `tsc --noEmit` con 0 errores, ESLint 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción en Firebase. |
+| 2026-08-27 | Alineación Visual & Copy Bot WhatsApp (SPEC-WHATSAPP-BOT-UI-ALIGN-001) | COMPLETADO | PASS | Alineada la máquina de estados, menús interactivos, fichas de listings con badges venezolanos, deep links UTM, entrega de reservas y atención de asesor en `functions/src/whatsapp/messages.ts` y `handler.ts` con el prototipo de referencia `public/whatsapp_bot_demo.html`. Las 4 suites de pruebas pasan al 100% (`test_whatsapp_webhook.js`, `test_whatsapp_handler.js`, `test_whatsapp_services.js`, `test_whatsapp_scheduler.js`), `tsc --noEmit` con 0 errores, ESLint con 0 errores severos y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción en Firebase. |
+| 2026-08-26 | Reseñas y Rating Realista (SPEC-LISTING-RATING-REALISTIC-001) | COMPLETADO | PASS | Implementada lógica centralizada `getListingReviewSummary` en `src/features/listings/utils/reviews.ts`. Propiedades con 0 reseñas muestran `★ Nuevo` si son nuevas (<= 30 días) o `★ 0 reseñas` / `★ 0 evaluaciones` si no son nuevas. Se eliminó la calificación ficticia de 5 estrellas por defecto en `ListingDetail.tsx`, `BookingPanel.tsx`, `DirectRequestForm.tsx`, `ListingCard.tsx`, `ListingReviews.tsx`, `CheckoutPage.tsx`, `AdminDashboard.tsx` y `ListingList.tsx`. Verificado con `tsc` (0 errores) y `lint` (0 errores). |
 | 2026-08-24 | Gestión de Calendario Anfitrión (SPEC-HOST-CALENDAR-RESTRICTED-001) | COMPLETADO | PASS | Implementado `updateCalendarByToken` cloud function, `useHostCalendarByToken` hook, y `HostCalendarPage.tsx` para acceso sin Auth vía token. Añadido botón en Admin UI. Verificado `tsc` (0 errores) y `lint` (0 errores). |
 | 2026-08-18 | Bug Fix Host Profile Display (SPEC-HOST-PROFILE-001-A + 001-B) | COMPLETADO | PASS | Parche de datos en Firestore: `hostName:"Luis Zabala"` y `hostAvatar` con URL real aplicados a los 4 listings (`listing-1778769400229`, `listing-1779549166840`, `listing-1780275845612`, `listing-1780872174378`). Corrección de código en `AdminDashboard.tsx`, `ListingList.tsx` y `HostContactCard.tsx` para usar `profileData?.displayName` sobre `user?.displayName` y fallback defensivo `!== 'Admin'`. Verificado `tsc` (0 errores) y `lint` (0 errores severos). |
 | 2026-08-14 | Botón Flotante WhatsApp Home & Hero Hide (SPEC-HOME-HERO-WHATSAPP-003) | COMPLETADO | PASS | Implementado botón flotante Pill en esquina inferior derecha (`fixed bottom-6 right-4 sm:bottom-8 sm:right-8 z-50`) con animación deslizante de entrada de derecha a izquierda en Home, mensaje precargado en 1era persona (`¡Hola! Me gustaría recibir información y asistencia para reservar una propiedad en VeneStay.`) y ocultación limpia del Hero Banner. Verificado `tsc` (0 errores) y `npm run lint` (0 errores). |

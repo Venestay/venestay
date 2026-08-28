@@ -1,0 +1,305 @@
+import * as functions from 'firebase-functions';
+import { db } from '../config/db';
+import {
+  WhatsAppCapacityKey,
+  ListingSearchResult,
+  BookingLookupResult,
+  PriceRangeConfig,
+} from './types';
+
+export const PRICE_RANGES_CONFIG: Record<string, PriceRangeConfig> = {
+  price_1_eco: {
+    id: 'price_1_eco',
+    capacityKey: '1-2',
+    label: '$40-55 / noche (Casco Central)',
+    minPrice: 40,
+    maxPrice: 55,
+    zone: 'Casco Central / Playa Mansa',
+  },
+  price_1_mid: {
+    id: 'price_1_mid',
+    capacityKey: '1-2',
+    label: '$60-80 / noche (Vista al Mar)',
+    minPrice: 56,
+    maxPrice: 80,
+    zone: 'Vista al Mar / Complejo Turístico',
+  },
+  price_2_mid: {
+    id: 'price_2_mid',
+    capacityKey: '3-4',
+    label: '$75-95 / noche (Puerto Bahía)',
+    minPrice: 75,
+    maxPrice: 95,
+    zone: 'Puerto Bahía / Morro I',
+  },
+  price_2_lux: {
+    id: 'price_2_lux',
+    capacityKey: '3-4',
+    label: '$100-130 / noche (El Morro Luxury)',
+    minPrice: 96,
+    maxPrice: 130,
+    zone: 'El Morro Luxury / Muelle',
+  },
+  price_3_mid: {
+    id: 'price_3_mid',
+    capacityKey: '5-8',
+    label: '$130-165 / noche (Muelle Privado)',
+    minPrice: 130,
+    maxPrice: 165,
+    zone: 'Muelle Privado / Villa',
+  },
+  price_3_high: {
+    id: 'price_3_high',
+    capacityKey: '5-8',
+    label: '$166-260 / noche (Penthouse Luxury)',
+    minPrice: 166,
+    maxPrice: 260,
+    zone: 'Penthouse Luxury / Marina',
+  },
+};
+
+/**
+ * Genera un enlace deep link con todos los parámetros UTM para atribución en GA4.
+ */
+export function buildDeepLink(
+  listingId: string,
+  _slug: string,
+  capacityKey: string,
+  priceRangeId: string
+): string {
+  return `https://www.venestay.com/listing/${encodeURIComponent(listingId)}?utm_source=whatsapp&utm_medium=bot&utm_campaign=lecheria-bot&utm_content=${encodeURIComponent(
+    capacityKey
+  )}-${encodeURIComponent(priceRangeId)}`;
+}
+
+
+/**
+ * Normaliza un número telefónico eliminando caracteres no numéricos excepto el signo '+'.
+ */
+function normalizePhone(phone: string): string {
+  return phone.replace(/[^\d+]/g, '');
+}
+
+/**
+ * Consulta dinámica de propiedades activas en Lechería según fechas, capacidad y precio.
+ */
+export async function searchListingsService(
+  capacityKey: WhatsAppCapacityKey,
+  priceRangeId: string,
+  _dateRangeKey?: string,
+  customDates?: { checkIn: string; checkOut: string }
+): Promise<ListingSearchResult | null> {
+  const range = PRICE_RANGES_CONFIG[priceRangeId] || {
+    id: priceRangeId,
+    capacityKey,
+    label: 'Rango Estándar',
+    minPrice: 40,
+    maxPrice: 300,
+    zone: 'Lechería',
+  };
+
+  const minGuests = capacityKey === '1-2' ? 1 : capacityKey === '3-4' ? 3 : 5;
+
+  try {
+    // 1. Obtener todas las propiedades de la colección listings
+    const snapshot = await db.collection('listings').get();
+
+    if (snapshot.empty) {
+      functions.logger.warn('La colección listings de Firestore está vacía');
+      return null;
+    }
+
+    const allListings = snapshot.docs
+      .map((doc) => {
+        const d = doc.data();
+        const cityStr = String(d.city || '').toLowerCase();
+        const locationStr = String(d.location || d.sector || d.manualAddress || '').toLowerCase();
+        const titleStr = String(d.title || '').toLowerCase();
+
+        const isLecheria =
+          cityStr.includes('lecheria') ||
+          cityStr.includes('lechería') ||
+          locationStr.includes('lecheria') ||
+          locationStr.includes('lechería') ||
+          locationStr.includes('morro') ||
+          titleStr.includes('lecheria') ||
+          titleStr.includes('lechería');
+
+        const isActive =
+          d.status === undefined ||
+          d.status === null ||
+          d.status === 'active' ||
+          d.status === 'ACTIVE' ||
+          d.isPublishedFromDashboard === true;
+
+        const imagesArray: string[] =
+          Array.isArray(d.images) && d.images.length > 0
+            ? d.images
+            : typeof d.imageUrl === 'string' && d.imageUrl
+              ? [d.imageUrl]
+              : typeof d.photoURL === 'string' && d.photoURL
+                ? [d.photoURL]
+                : [];
+
+        const blockedDates: string[] = Array.isArray(d.blockedDates) ? d.blockedDates : [];
+
+        // Verificar disponibilidad en fechas si se especificaron
+        let isDateAvailable = true;
+        if (customDates && customDates.checkIn && customDates.checkOut) {
+          const checkIn = new Date(customDates.checkIn);
+          const checkOut = new Date(customDates.checkOut);
+          isDateAvailable = !blockedDates.some((dateStr) => {
+            const bDate = new Date(dateStr);
+            return bDate >= checkIn && bDate <= checkOut;
+          });
+        }
+
+        return {
+          id: doc.id,
+          slug: (d.slug || d.title || doc.id).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          title: d.title || 'Alojamiento Exclusivo en Lechería',
+          description: d.description || '',
+          pricePerNight: typeof d.pricePerNight === 'number' ? d.pricePerNight : 50,
+          city: d.city || 'Lechería',
+          location: d.location || d.sector || d.manualAddress || 'Lechería',
+          rating: typeof d.rating === 'number' ? d.rating : 4.9,
+          reviewsCount: typeof d.reviewsCount === 'number' ? d.reviewsCount : 12,
+          images: imagesArray,
+          amenities: Array.isArray(d.amenities) ? d.amenities : [],
+          maxGuests: typeof d.maxGuests === 'number' ? d.maxGuests : 2,
+          isLecheria,
+          isActive,
+          isDateAvailable,
+        };
+      })
+      .filter((item) => item.isActive !== false);
+
+    if (allListings.length === 0) {
+      functions.logger.warn('No se encontraron listings activos tras el filtrado');
+      return null;
+    }
+
+    // Filtrar prioritariamente por Lechería (si existen), sino usar todo el inventario activo
+    const lecheriaListings = allListings.filter((item) => item.isLecheria);
+    const candidateListings = lecheriaListings.length > 0 ? lecheriaListings : allListings;
+
+    // 2. Coincidencia exacta de disponibilidad, capacidad y rango de precio
+    const exactMatches = candidateListings.filter(
+      (item) =>
+        item.isDateAvailable &&
+        item.maxGuests >= minGuests &&
+        item.pricePerNight >= range.minPrice &&
+        item.pricePerNight <= range.maxPrice
+    );
+
+    if (exactMatches.length > 0) {
+      exactMatches.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      const bestMatch = exactMatches[0];
+
+      return {
+        ...bestMatch,
+        url: buildDeepLink(bestMatch.id, bestMatch.slug, capacityKey, range.id),
+        isFallback: false,
+      };
+    }
+
+    // 3. Fallback inteligente: mejor opción para esa capacidad
+    const capacityMatches = candidateListings.filter((item) => item.maxGuests >= minGuests);
+    if (capacityMatches.length > 0) {
+      capacityMatches.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      const fallbackMatch = capacityMatches[0];
+
+      return {
+        ...fallbackMatch,
+        url: buildDeepLink(fallbackMatch.id, fallbackMatch.slug, capacityKey, range.id),
+        isFallback: true,
+      };
+    }
+
+    // 4. Fallback global: listing con mayor rating general
+    candidateListings.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    const defaultMatch = candidateListings[0];
+
+    return {
+      ...defaultMatch,
+      url: buildDeepLink(defaultMatch.id, defaultMatch.slug, capacityKey, range.id),
+      isFallback: true,
+    };
+  } catch (error) {
+    functions.logger.error('Error al consultar listings en Firestore', error);
+    return null;
+  }
+}
+
+/**
+ * Consulta de reservas existentes con verificación estricta de identidad por número de teléfono.
+ * (Regla Absoluta 4: El bot solo efectúa lecturas y verifica que guestPhone coincida).
+ */
+export async function lookupBookingByPhoneService(
+  phoneNumber: string,
+  bookingCodeInput: string
+): Promise<BookingLookupResult> {
+  const cleanPhone = normalizePhone(phoneNumber);
+  const cleanCode = bookingCodeInput.replace(/[#\s]/g, '').toUpperCase();
+
+  try {
+    // 1. Consultar reservas donde guestPhone coincida con el número verificado del chat
+    const snapshot = await db
+      .collection('bookings')
+      .where('guestPhone', '==', phoneNumber)
+      .get();
+
+    let matchingDoc = snapshot.docs.find((doc) => {
+      const d = doc.data();
+      const idMatch = doc.id.toUpperCase().includes(cleanCode);
+      const codeMatch = typeof d.bookingCode === 'string' && d.bookingCode.toUpperCase().includes(cleanCode);
+      return idMatch || codeMatch;
+    });
+
+    // Si no encontró con el formato exacto, intentar con el teléfono normalizado sin signo +
+    if (!matchingDoc && snapshot.empty) {
+      const fallbackSnapshot = await db
+        .collection('bookings')
+        .where('guestPhone', '==', cleanPhone)
+        .get();
+
+      matchingDoc = fallbackSnapshot.docs.find((doc) => {
+        const d = doc.data();
+        const idMatch = doc.id.toUpperCase().includes(cleanCode);
+        const codeMatch = typeof d.bookingCode === 'string' && d.bookingCode.toUpperCase().includes(cleanCode);
+        return idMatch || codeMatch;
+      });
+    }
+
+    if (!matchingDoc) {
+      return {
+        found: false,
+        message: `No se encontró ninguna reserva asociada al código *#${cleanCode}* para el número *${phoneNumber}*.`,
+      };
+    }
+
+    const data = matchingDoc.data();
+
+    return {
+      found: true,
+      bookingId: matchingDoc.id,
+      displayCode: data.bookingCode || `#VEN-${matchingDoc.id.slice(-4).toUpperCase()}`,
+      status: data.status || 'CONFIRMED',
+      listingTitle: data.listingTitle || 'Alojamiento VeneStay Lechería',
+      startDate: data.startDate || 'Pendiente',
+      endDate: data.endDate || 'Pendiente',
+      hostName: data.ownerName || data.hostName || 'Anfitrión VeneStay Verificado',
+      hostPhone: data.ownerPhone || data.hostPhone || '+58 414-VENESTAY',
+      locationUrl: data.locationUrl || 'https://maps.google.com/?q=Lecheria+Anzoategui',
+      totalAmount: data.totalAmount || 0,
+      paidAmount: data.paidAmount || (data.totalAmount ? data.totalAmount * 0.2 : 0),
+      remainingAmount: data.remainingAmount || (data.totalAmount ? data.totalAmount * 0.8 : 0),
+    };
+  } catch (error) {
+    functions.logger.error('Error al consultar bookings en Firestore', error);
+    return {
+      found: false,
+      message: 'Ocurrió un error temporal al consultar el sistema de reservas. Intenta nuevamente más tarde.',
+    };
+  }
+}

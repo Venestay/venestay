@@ -30,9 +30,15 @@ export function useListingDetail({
   initialEndDate = null,
   onDatesChange,
 }: UseListingDetailProps) {
-  const { id } = useParams<{ id: string }>();
+  const { id: routeId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Cascada de resolución de ID:
+  // Nivel 1: ?id=listing-... (URLs generadas por el bot de WhatsApp con parámetro UTM)
+  // Nivel 2: :id del route param (navegación directa /listing/:id o /listings/:slug)
+  const queryId = searchParams.get('id') || undefined;
+  const id = queryId || routeId;
   
   const [currentListing, setCurrentListing] = useState<Listing | null>(listing || null);
   const [isLoadingListing, setIsLoadingListing] = useState(!listing);
@@ -86,7 +92,7 @@ export function useListingDetail({
     return () => {
       isMounted = false;
     };
-  }, [id, listing]);
+  }, [id, queryId, routeId, listing]);
 
   // Set initial active image when listing changes & log GA view_item
   useEffect(() => {

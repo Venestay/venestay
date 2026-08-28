@@ -20,6 +20,7 @@ import { DirectRequestForm } from './DirectRequestForm';
 import { Listing } from '@/types';
 import { CancellationPolicyType } from '../types';
 import { CANCELLATION_POLICIES } from '../utils/cancellationPolicies';
+import { getListingReviewSummary } from '../utils/reviews';
 
 interface BookingPanelProps {
   listing: Listing;
@@ -74,6 +75,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
 }) => {
   const isRequestMode = (listing.bookingMode as string) === 'request';
   const SHOW_CANCELLATION_POLICY_DETAIL = true;
+  const reviewSummary = getListingReviewSummary(listing);
 
   return (
     <>
@@ -254,7 +256,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                       <div className="flex items-center gap-1 bg-brand-navy/2 border border-brand-navy/6 rounded-xl px-2.5 py-1.5 shrink-0 select-none">
                         <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
                         <span className="text-brand-navy text-[11px] font-extrabold">
-                          {listing.rating}
+                          {reviewSummary.panelRatingText}
                         </span>
                       </div>
 
@@ -541,7 +543,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                 <div className="flex items-center gap-1 select-none">
                   <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
                   <span className="text-brand-navy text-[12px] font-extrabold">
-                    {listing.rating}
+                    {reviewSummary.panelRatingText}
                   </span>
                 </div>
 

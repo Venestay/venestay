@@ -9,6 +9,7 @@ import {
   Users,
   Hash,
   Filter,
+  Trash2,
 } from 'lucide-react';
 import { format, parseISO, isWithinInterval, startOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -20,6 +21,7 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PromptDialog } from '@/components/ui/PromptDialog';
 import { useChatNotifications } from '@/features/bookings/hooks/useChatNotifications';
+import { deleteBookingById } from '@/services/admin-service';
 
 // Emails de QA/admin que saltan el flujo KYC en reservas de prueba
 const QA_ADMIN_EMAILS = [
@@ -76,6 +78,8 @@ interface BookingListProps {
   setActiveChatBooking: (booking: Booking | null) => void;
   tier: CommissionTier;
   onVerifyRequest: (booking: Booking) => void;
+  isAdmin?: boolean;
+  onBookingDeleted?: (bookingId: string) => void;
 }
 
 const BookingList: React.FC<BookingListProps> = ({
@@ -86,12 +90,32 @@ const BookingList: React.FC<BookingListProps> = ({
   setActiveChatBooking,
   tier,
   onVerifyRequest,
+  isAdmin = false,
+  onBookingDeleted,
 }) => {
   const [bookingToReject, setBookingToReject] = useState<Booking | null>(null);
   const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null);
   const [bookingToConfirmPayment, setBookingToConfirmPayment] = useState<Booking | null>(null);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+  const [bookingToDelete, setBookingToDelete] = useState<Booking | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { unreadPerBooking } = useChatNotifications();
+
+  const handleDeleteBooking = async () => {
+    if (!bookingToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteBookingById(bookingToDelete.id);
+      toast.success(`Reserva ${bookingToDelete.id.slice(0, 8).toUpperCase()} eliminada correctamente.`);
+      onBookingDeleted?.(bookingToDelete.id);
+    } catch (err) {
+      console.error('Error al eliminar reserva:', err);
+      toast.error('No se pudo eliminar la reserva. Intenta de nuevo.');
+    } finally {
+      setIsDeleting(false);
+      setBookingToDelete(null);
+    }
+  };
 
   const getSafeDate = (dateVal: Date | string | { seconds: number } | null | undefined | unknown): Date | null => {
     if (!dateVal) return null;
@@ -234,6 +258,16 @@ const BookingList: React.FC<BookingListProps> = ({
               <span className="shrink-0 text-[10px] font-black text-gray-300 uppercase">
                 REF: {booking.id.slice(0, 8)}
               </span>
+              {isAdmin && (
+                <button
+                  onClick={() => setBookingToDelete(booking)}
+                  title={`Eliminar reserva ${booking.id.slice(0, 8).toUpperCase()}`}
+                  aria-label={`Eliminar reserva ${booking.id.slice(0, 8).toUpperCase()}`}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-400 transition-all hover:bg-red-100 hover:text-red-600 active:scale-95"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -533,6 +567,18 @@ const BookingList: React.FC<BookingListProps> = ({
         title="Forzar Cancelación"
         message="¿Deseas cancelar esta reserva por falta de pago? Esta acción no se puede deshacer."
         confirmText="Sí, Cancelar"
+        isDestructive
+      />
+
+      {/* ── Modal de Eliminación Permanente ── */}
+      <ConfirmDialog
+        isOpen={!!bookingToDelete}
+        onClose={() => { if (!isDeleting) setBookingToDelete(null); }}
+        onConfirm={handleDeleteBooking}
+        title="Eliminar Reserva Permanentemente"
+        message={`¿Estás seguro de que deseas eliminar de forma permanente la reserva REF: ${bookingToDelete?.id.slice(0, 8).toUpperCase() ?? ''}?\n\nSe eliminarán en cascada los pagos, mensajes y sesiones de reseña asociados, y se liberarán las fechas del calendario. Esta acción es irreversible.`}
+        confirmText={isDeleting ? 'Eliminando...' : 'Sí, Eliminar Permanentemente'}
+        cancelText="Cancelar"
         isDestructive
       />
     </div>

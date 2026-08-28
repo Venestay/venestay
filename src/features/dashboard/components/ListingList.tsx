@@ -152,7 +152,7 @@ const ListingList: React.FC<ListingListProps> = ({
             city: 'Caracas',
             location: '',
             pricePerNight: 0,
-            rating: 5,
+            rating: 0,
             reviewsCount: 0,
             isVerified: true,
             isPetFriendly: false,

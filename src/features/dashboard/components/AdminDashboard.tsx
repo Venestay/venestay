@@ -107,7 +107,7 @@ const AdminDashboard: React.FC = () => {
         city: 'Caracas',
         location: '',
         pricePerNight: 0,
-        rating: 5,
+        rating: 0,
         reviewsCount: 0,
         isVerified: true,
         hostId: user?.uid || '',
@@ -625,6 +625,7 @@ const AdminDashboard: React.FC = () => {
                   setActiveChatBooking={setActiveChatBooking}
                   tier={currentTier}
                   onVerifyRequest={setSelectedBookingForVerification}
+                  isAdmin={isAdmin}
                 />
                 
               </motion.div>

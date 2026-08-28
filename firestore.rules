@@ -289,5 +289,12 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow write: if isAdmin();
     }
+
+    // whatsapp_sessions: solo Admin SDK puede leer y escribir.
+    // Ningún cliente tiene acceso directo (SPEC-WHATSAPP-BOT-001).
+    match /whatsapp_sessions/{phoneNumber} {
+      allow read, write: if false;
+    }
   }
 }
+

@@ -2,6 +2,7 @@ import React from 'react';
 import { Listing } from '@/types';
 import { Star, Heart, CheckCircle2, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getListingReviewSummary } from '../utils/reviews';
 
 interface ListingCardProps {
   listing: Listing;
@@ -30,6 +31,8 @@ const isHighlyDemanded = (blockedDates?: string[]): boolean => {
 };
 
 const ListingCard: React.FC<ListingCardProps> = ({ listing, onClick }) => {
+  const reviewSummary = getListingReviewSummary(listing);
+
   return (
     <Link
       to={`/listing/${listing.id}`}
@@ -102,10 +105,9 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onClick }) => {
 
         <div className="flex flex-col space-y-1">
           <div className="flex items-center text-sm font-medium text-gray-600">
-            <Star className="text-brand-500 fill-brand-500 mr-1 h-4 w-4" />
+            <Star className="text-brand-500 fill-brand-500 mr-1 h-4 w-4 shrink-0" />
             <span>
-              {listing.rating} ({listing.reviewsCount}{' '}
-              evaluaciones)
+              {reviewSummary.cardRatingText}
             </span>
           </div>
           <div className="mt-1 flex items-center text-[10px] font-bold tracking-widest text-gray-400 uppercase">
