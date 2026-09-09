@@ -149,7 +149,7 @@ export function getStepMessage(
     case 'MAIN_MENU':
       return (
         `👋 ¡Hola${session.senderName ? ` ${session.senderName}` : ''}! Bienvenido al asistente oficial de *VeneStay*.\n\n` +
-        `📍 Actualmente contamos con inventario disponible y verificado en *Lechería, Anzoátegui*.\n\n` +
+        `📍 Actualmente contamos con propiedades disponibles y verificadas en *Lechería, Anzoátegui*.\n\n` +
         `¿En qué podemos ayudarte el día de hoy?\n\n` +
         `1️⃣ 🏖️ *Consultar Disponibilidad (Lechería)*\n` +
         `2️⃣ 📅 *Consultar Estado de Mi Reserva*\n` +
@@ -396,7 +396,7 @@ export async function processWhatsAppMessage(
       } else if (rawClean === '3' || rawClean.includes('flexible') || rawClean.includes('mes') || rawClean === 'date_flexible') {
         dateKey = 'flexible';
         dateLabel = 'Próximo mes / Fechas flexibles';
-      } else if (rawClean === '4' || /\d{1,2}[/-]\d{1,2}/.test(rawClean)) {
+      } else if (rawClean === '4' || rawClean === 'date_custom' || /\d{1,2}[/-]\d{1,2}/.test(rawClean)) {
         dateKey = 'custom';
         dateLabel = body.trim();
       } else if (!['1', '2', '3', '4'].includes(rawClean)) {
@@ -426,11 +426,39 @@ export async function processWhatsAppMessage(
     case 'STEP_2_CAPACITY': {
       let selectedCap: WhatsAppCapacityKey | null = null;
 
-      if (rawClean === '1' || ['cap_1_2', 'pareja', '1-2', '1 persona', '2 personas', 'individual'].includes(rawClean)) {
+      if (
+        rawClean === '1' ||
+        rawClean === 'cap_1_2' ||
+        rawClean.includes('1 a 2') ||
+        rawClean.includes('1-2') ||
+        rawClean.includes('1 persona') ||
+        rawClean.includes('2 personas') ||
+        rawClean.includes('pareja') ||
+        rawClean.includes('individual')
+      ) {
         selectedCap = '1-2';
-      } else if (rawClean === '2' || ['cap_3_4', 'familia', '3-4', '3 personas', '4 personas'].includes(rawClean)) {
+      } else if (
+        rawClean === '2' ||
+        rawClean === 'cap_3_4' ||
+        rawClean.includes('3 a 4') ||
+        rawClean.includes('3-4') ||
+        rawClean.includes('3 personas') ||
+        rawClean.includes('4 personas') ||
+        rawClean.includes('familia')
+      ) {
         selectedCap = '3-4';
-      } else if (rawClean === '3' || ['cap_5_8', 'grupo', '5-8', '5 personas', '6 personas', '7 personas', '8 personas', '5', '6', '7', '8'].includes(rawClean)) {
+      } else if (
+        rawClean === '3' ||
+        rawClean === 'cap_5_8' ||
+        rawClean.includes('5 a 8') ||
+        rawClean.includes('5-8') ||
+        rawClean.includes('5 personas') ||
+        rawClean.includes('6 personas') ||
+        rawClean.includes('7 personas') ||
+        rawClean.includes('8 personas') ||
+        rawClean.includes('grupo') ||
+        ['5', '6', '7', '8'].includes(rawClean)
+      ) {
         selectedCap = '5-8';
       }
 
@@ -459,21 +487,62 @@ export async function processWhatsAppMessage(
       let selectedRange = '';
 
       if (cap === '1-2') {
-        if (rawClean === '1' || rawClean === 'price_1_eco' || rawClean.includes('40') || rawClean.includes('casco') || rawClean.includes('economico')) {
+        if (
+          rawClean === '1' ||
+          rawClean === 'price_1_eco' ||
+          rawClean.includes('40') ||
+          rawClean.includes('casco') ||
+          rawClean.includes('central') ||
+          rawClean.includes('economico')
+        ) {
           selectedRange = 'price_1_eco';
-        } else if (rawClean === '2' || rawClean === 'price_1_mid' || rawClean.includes('60') || rawClean.includes('mar') || rawClean.includes('mansa')) {
+        } else if (
+          rawClean === '2' ||
+          rawClean === 'price_1_mid' ||
+          rawClean.includes('60') ||
+          rawClean.includes('mar') ||
+          rawClean.includes('mansa') ||
+          rawClean.includes('frente')
+        ) {
           selectedRange = 'price_1_mid';
         }
       } else if (cap === '3-4') {
-        if (rawClean === '1' || rawClean === 'price_2_mid' || rawClean.includes('75') || rawClean.includes('bahia') || rawClean.includes('puerto')) {
+        if (
+          rawClean === '1' ||
+          rawClean === 'price_2_mid' ||
+          rawClean.includes('75') ||
+          rawClean.includes('bahia') ||
+          rawClean.includes('puerto')
+        ) {
           selectedRange = 'price_2_mid';
-        } else if (rawClean === '2' || rawClean === 'price_2_lux' || rawClean.includes('100') || rawClean.includes('morro') || rawClean.includes('lujo')) {
+        } else if (
+          rawClean === '2' ||
+          rawClean === 'price_2_lux' ||
+          rawClean.includes('100') ||
+          rawClean.includes('morro') ||
+          rawClean.includes('lux') ||
+          rawClean.includes('lujo')
+        ) {
           selectedRange = 'price_2_lux';
         }
       } else {
-        if (rawClean === '1' || rawClean === 'price_3_mid' || rawClean.includes('130') || rawClean.includes('muelle') || rawClean.includes('canales')) {
+        if (
+          rawClean === '1' ||
+          rawClean === 'price_3_mid' ||
+          rawClean.includes('130') ||
+          rawClean.includes('muelle') ||
+          rawClean.includes('canales') ||
+          rawClean.includes('privado')
+        ) {
           selectedRange = 'price_3_mid';
-        } else if (rawClean === '2' || rawClean === 'price_3_high' || rawClean.includes('180') || rawClean.includes('penthouse') || rawClean.includes('piscina')) {
+        } else if (
+          rawClean === '2' ||
+          rawClean === 'price_3_high' ||
+          rawClean.includes('180') ||
+          rawClean.includes('penthouse') ||
+          rawClean.includes('luxury') ||
+          rawClean.includes('piscina')
+        ) {
           selectedRange = 'price_3_high';
         }
       }
