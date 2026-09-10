@@ -95,11 +95,6 @@ export function buildStep1DatesInteractive(): BotInteractiveConfig | undefined {
             title: '🌴 Próximo mes / Fechas flexibles',
             description: 'Sin fecha fija por ahora',
           },
-          {
-            id: 'date_custom',
-            title: '✍️ Ingresar fechas específicas',
-            description: 'Ej: 15/09 al 20/09',
-          },
         ],
       },
     ],

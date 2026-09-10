@@ -163,9 +163,8 @@ export function getStepMessage(
         `¿Para qué fechas buscas alojamiento en Lechería?\n\n` +
         `1️⃣ 🏖️ *Este fin de semana* (Próximos días)\n` +
         `2️⃣ 🗓️ *Próxima semana* (3 a 5 noches)\n` +
-        `3️⃣ 🌴 *Próximo mes / Fechas flexibles*\n` +
-        `4️⃣ ✍️ *Ingresar fechas específicas* (ej: 15/09 al 20/09)\n\n` +
-        `_Selecciona una opción (1, 2, 3 o 4) o escribe 0 para Menú_`
+        `3️⃣ 🌴 *Próximo mes / Fechas flexibles*\n\n` +
+        `_Selecciona una opción (1, 2 o 3) o escribe 0 para Menú_`
       );
 
     case 'STEP_2_CAPACITY':
@@ -397,14 +396,16 @@ export async function processWhatsAppMessage(
         dateKey = 'flexible';
         dateLabel = 'Próximo mes / Fechas flexibles';
       } else if (rawClean === '4' || rawClean === 'date_custom' || /\d{1,2}[/-]\d{1,2}/.test(rawClean)) {
-        dateKey = 'custom';
-        dateLabel = body.trim();
-      } else if (!['1', '2', '3', '4'].includes(rawClean)) {
+        // Compatibilidad defensiva: mapear a fechas flexibles para clientes con plantilla en caché
+        dateKey = 'flexible';
+        dateLabel = 'Próximo mes / Fechas flexibles';
+      } else {
         return {
           nextStep: 'STEP_1_DATES',
           textMessage:
             `❓ ¿Para qué fechas buscas hospedaje?\n\n` +
             getStepMessage('STEP_1_DATES', session),
+          interactive: buildStep1DatesInteractive(),
         };
       }
 

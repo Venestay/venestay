@@ -1,4 +1,4 @@
-﻿# Guia de Registro - Plantillas Interactivas Twilio Content Builder
+# Guia de Registro - Plantillas Interactivas Twilio Content Builder
 SPEC-WHATSAPP-BOT-INTERACTIVE-003 - VeneStay WhatsApp Bot
 
 URL: https://console.twilio.com/us1/develop/sms/content-template-builder
@@ -57,12 +57,11 @@ Ver opciones de fecha
 SECTION TITLE (titulo de la seccion del menu):
 Selecciona tu periodo de estadia
 
-FILAS / ROWS (agregar 4 en este orden):
+FILAS / ROWS (agregar 3 en este orden):
 | # | Row title (max 24 chars)    | Row description (max 72 chars) | Row ID          |
 | 1 | Este fin de semana          | Proximos dias                  | date_weekend    |
 | 2 | Proxima semana              | 3 a 5 noches                   | date_next_week  |
 | 3 | Proximo mes / Flexibles     | Sin fecha fija por ahora       | date_flexible   |
-| 4 | Ingresar fechas exactas     | Ej: 15/09 al 20/09             | date_custom     |
 
 ---
 
