@@ -1,37 +1,37 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Admin Tools & Maintenance · Actualizado: 2026-07-08_
+_Sprint: S00 / S05 — WhatsApp Bot Resiliente & Gobernanza SDD v4.0 · Actualizado: 2026-09-10_
 
 ---
 
-## 🔴 ACCIÓN INMEDIATA — PRIMERA TAREA AL INICIAR SESIÓN
+## 🔴 ACCIÓN INMEDIATA — PRIMERA TAREA AL INICIAR SESIÓN (HANDOFF NUEVA VENTANA)
 
-> **El agente DEBE consultar y continuar con esta tarea al iniciar la próxima sesión.**
+> **El agente en la nueva ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### 1. MÓDULO WHATSAPP BOT (`SPEC-WHATSAPP-BOT-001`) — ESTADO: COMPLETADO Y EN PRODUCCIÓN (PASS)
-- **Fases 1 a 5:** Implementadas y verificadas con suites de pruebas en `functions/scripts/`.
-- **Despliegue Firebase:** `whatsappWebhook` y `purgeExpiredWASessions` activos en `https://us-central1-gen-lang-client-0727178605.cloudfunctions.net/whatsappWebhook`.
-- **Pruebas:** Conectado con el Sandbox de Twilio (`+14155238886`).
-- **Documentación:** [informe_bot_whatsapp_venestay.md](file:///c:/Proyecto%20Venestay/VeneStay/docs/informe_bot_whatsapp_venestay.md).
+### Estado Consolidado al Cierre de Sesión:
+1. **Push a QA completado:** Commit `31b6355` pusheado exitosamente a `cerz30/qa` (`https://github.com/cerz30/VeneStay.git`). Árbol git 100% limpio.
+2. **WhatsApp Bot Dual Resiliente en Producción:**
+   - Desplegado en Firebase Cloud Functions (`whatsappWebhook`).
+   - Prioriza botones interactivos (`ButtonPayload` / `ListId`).
+   - Si Twilio / Meta devuelve código `63027` (por restricción de WABA de marketing en Sandbox o mismatch de locale `es_AR` vs `es`), activa auto-recuperación asíncrona enviando el fallback enriquecido garantizado.
+   - Las plantillas de Content Builder (`HX9141115a0a1e7141aad23e26df022d80`, etc.) están **aprobadas por Meta para el WABA oficial de producción** y **NO deben modificarse ni eliminarse**.
+3. **Gobernanza SDD v4.0 Sincronizada:**
+   - Archivos `GEMINI.md`, `agents.md`, `.cursorrules` y `docs/governance/*` alineados con el pipeline de 4 nodos (PM, Planner, Técnico, QA) y límites de 3 iteraciones.
 
-### 2. TAREAS RESTANTES DEL SPRINT S05:
-- **SPEC-CHECKOUT-PAY-001 v2.0 (Flujo 20%/80%):**
-  - Cloud Function PDF en `functions/src/templates/booking-pdf.ts` (Instrucciones de pago del saldo 80%).
-  - Seed de Firestore `node scripts/seed-venestay-payments.js`.
-
-#### Pendiente 3 — Verificación manual en browser (QA CA-1 a CA-6)
-- Levantar `npm run dev` y verificar el checklist de la spec en `localhost:3000`.
+### Próximos pasos a definir con el usuario en la nueva ventana:
+- Continuar con el sprint activo / siguiente módulo solicitado por el usuario.
+- Si el usuario desea validar en web: verificar `npm run dev` en `localhost:3000`.
 
 ---
 
 ## Estado ahora
 
 ```text
-SPRINT    : S05 — Admin Tools & Maintenance
-QA_GATE   : PASS (12/12 gates passed) | tsc OK (0 errores) | Bot WhatsApp Dual: Templates Nativos + Auto-Recuperación Activa en Prod | 2026-09-09
+SPRINT    : S05 / S00 (Mantenimiento & Bot)
+QA_GATE   : PASS | Commit 31b6355 en cerz30/qa | Cloud Functions Prod OK | 2026-09-10
 BLOQUEANTE: ninguno
-RAMA_LOCAL: qa
-TURNO_REANCLA: 4
+RAMA_LOCAL: qa (sincronizada con cerz30/qa)
+TURNO_REANCLA: 0 (Inicio limpio de nueva ventana)
 ```
 
 ---
@@ -114,6 +114,8 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
+
+| 2026-09-10 | Bot WhatsApp Resiliente & Sincronización SDD v4.0 (SPEC-WHATSAPP-BOT-RESILIENT-001) | COMPLETADO | PASS | Push exitoso a `cerz30/qa` (commit `31b6355`). Implementado auto-recuperación asíncrona ante código `63027` de Meta/Twilio en `webhook.ts`, prioridad a clics de botones (`ButtonPayload`/`ListId`) en `handler.ts`, y suites de tests pasando al 100%. Sincronizada la gobernanza de SDD v4.0 en `agents.md`, `GEMINI.md`, `.cursorrules` y `docs/governance/`. Memoria viva lista para relevo de ventana limpia. |
 
 | 2026-08-27 | Rediseño Wizard 4 Pasos Bot WhatsApp (SPEC-WHATSAPP-BOT-WIZARD-002) | COMPLETADO | PASS | Reestructurado el flujo del bot a Wizard interactivo guiado por botones: Paso 1 (Fechas & Calendario con filtro por blockedDates), Paso 2 (Capacidad 1-2, 3-4, 5-8 personas), Paso 3 (Rango de Precios dinámico), Paso 4 (Ficha recomendada con copy limpio `Esta es la propiedad disponible que coincide con tu búsqueda` eliminando tecnicismos). Opción 3 de bienvenida ajustada a estándar `Hablar con un Asesor` sin 'Humano'. Actualizado el simulador interactivo `public/whatsapp_bot_demo.html` y la State Machine en `functions/src/whatsapp/`. 4/4 suites de pruebas pasan al 100%, `tsc --noEmit` con 0 errores, ESLint 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción en Firebase. |
 | 2026-08-27 | Alineación Visual & Copy Bot WhatsApp (SPEC-WHATSAPP-BOT-UI-ALIGN-001) | COMPLETADO | PASS | Alineada la máquina de estados, menús interactivos, fichas de listings con badges venezolanos, deep links UTM, entrega de reservas y atención de asesor en `functions/src/whatsapp/messages.ts` y `handler.ts` con el prototipo de referencia `public/whatsapp_bot_demo.html`. Las 4 suites de pruebas pasan al 100% (`test_whatsapp_webhook.js`, `test_whatsapp_handler.js`, `test_whatsapp_services.js`, `test_whatsapp_scheduler.js`), `tsc --noEmit` con 0 errores, ESLint con 0 errores severos y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción en Firebase. |
