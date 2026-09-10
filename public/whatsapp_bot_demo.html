@@ -785,7 +785,7 @@
             ⛵ Probar: Fechas Flexibles • 5-8 Huéspedes • Muelle Privado ($170-$180)
           </button>
           <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="showBookingLookup()">
-            📅 Probar: Consulta de Reserva Existente (#VEN-9204)
+            📅 Probar: Consulta de Reserva Existente (REF: cKIWPiVZ)
           </button>
         </div>
       </div>
@@ -1426,9 +1426,9 @@
       showTyping(() => {
         addIncoming(
           `📄 <strong>Consulta de Reserva VeneStay</strong><br><br>` +
-          `• <strong>Código:</strong> #VEN-9204<br>` +
+          `• <strong>Código:</strong> REF: cKIWPiVZ<br>` +
           `• <strong>Estado:</strong> 🟢 Confirmada (Anticipo 20% en Custodia)<br>` +
-          `• <strong>Alojamiento:</strong> Exclusivo apartamento en Lechería<br>` +
+          `• <strong>Alojamiento:</strong> Confortable apartamento con vista y acceso al mar en Lechería<br>` +
           `• <strong>Fechas:</strong> 15/09/2026 ➔ 20/09/2026<br>` +
           `• <strong>Anfitrión:</strong> Luis Zabala (+58 412-555-8899)<br>` +
           `• 📍 <strong>Ubicación GPS:</strong> <a href="#" style="color:#38bdf8;">https://maps.app.goo.gl/venestay-lecheria</a><br><br>` +
@@ -1482,7 +1482,7 @@
         const lower = text.toLowerCase();
         if (lower.includes('menu') || lower.includes('hola') || lower.includes('inicio') || lower === '0') {
           stepMainMenu();
-        } else if (lower.includes('reserva') || lower.includes('ven-')) {
+        } else if (lower.includes('reserva') || lower.includes('ref') || lower.includes('ckiw') || lower.includes('ven-')) {
           showBookingLookup();
         } else if (lower.includes('asesor') || lower.includes('humano')) {
           showAdvisor();

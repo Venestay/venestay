@@ -229,7 +229,7 @@ export function getStepMessage(
     case 'LOOKUP_BOOKING':
       return (
         `📅 *Consulta de Estado de Reserva*\n\n` +
-        `${customParam || 'Por favor ingresa tu código de reserva (ej: *#VEN-1024* o *VEN-1024*):'}\n\n` +
+        `${customParam || 'Por favor ingresa tu código de referencia de reserva (ej: *REF: cKIWPiVZ* o *cKIWPiVZ*):'}\n\n` +
         `_O escribe 0 para volver al Menú Principal._`
       );
 
@@ -289,15 +289,21 @@ export async function processWhatsAppMessage(
   if (
     rawClean === 'btn_booking' ||
     rawClean.includes('reserva') ||
+    rawClean.includes('ref:') ||
+    rawClean.startsWith('ref') ||
     rawClean.includes('#ven') ||
     rawClean.includes('ven-')
   ) {
-    const codeMatch =
-      rawClean.match(/(?:ven-?|#ven-?)(\d{3,8}|[a-z0-9]{4,8})/i) ||
-      rawClean.match(/#([a-z0-9]{4,8})/i);
+    const isJustBookingCommand =
+      ['reserva', 'mi reserva', 'consultar reserva', 'ver reserva', 'btn_booking'].includes(rawClean);
+
+    const codeMatch = !isJustBookingCommand
+      ? (rawClean.match(/(?:ref:?\s*|#\s*)([a-zA-Z0-9]{4,20})/i) ||
+         rawClean.match(/(?:ven-?|#ven-?)(\d{3,8}|[a-z0-9]{4,8})/i))
+      : null;
 
     if (codeMatch && codeMatch[1]) {
-      const bookingCode = `VEN-${codeMatch[1].toUpperCase()}`;
+      const bookingCode = codeMatch[1];
       const bookingResult = await lookupBookingByPhoneService(phoneNumber, bookingCode);
       return buildBookingCardResponse(bookingResult);
     }
@@ -649,9 +655,11 @@ export async function processWhatsAppMessage(
         };
       }
 
-      const codeMatch = rawClean.match(/(?:ven-?|#ven-?)?([a-z0-9]{4,8})/i);
-      if (codeMatch) {
-        const bookingCode = `VEN-${codeMatch[1].toUpperCase()}`;
+      const codeMatch =
+        rawClean.match(/(?:ref:?\s*|#\s*)?([a-zA-Z0-9]{6,20})/i) ||
+        rawClean.match(/(?:ven-?|#ven-?)?([a-z0-9]{4,8})/i);
+      if (codeMatch && codeMatch[1]) {
+        const bookingCode = codeMatch[1];
         const bookingResult = await lookupBookingByPhoneService(phoneNumber, bookingCode);
         return buildBookingCardResponse(bookingResult);
       }

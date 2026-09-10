@@ -242,7 +242,7 @@ export async function lookupBookingByPhoneService(
   bookingCodeInput: string
 ): Promise<BookingLookupResult> {
   const cleanPhone = normalizePhone(phoneNumber);
-  const cleanCode = bookingCodeInput.replace(/[#\s]/g, '').toUpperCase();
+  const cleanCode = bookingCodeInput.replace(/^(?:ref:?\s*|#\s*)/i, '').trim();
 
   try {
     // 1. Consultar reservas donde guestPhone coincida con el número verificado del chat
@@ -251,12 +251,15 @@ export async function lookupBookingByPhoneService(
       .where('guestPhone', '==', phoneNumber)
       .get();
 
-    let matchingDoc = snapshot.docs.find((doc) => {
-      const d = doc.data();
-      const idMatch = doc.id.toUpperCase().includes(cleanCode);
-      const codeMatch = typeof d.bookingCode === 'string' && d.bookingCode.toUpperCase().includes(cleanCode);
-      return idMatch || codeMatch;
-    });
+    const isMatch = (docId: string, d: Record<string, any>) => {
+      const lowerCode = cleanCode.toLowerCase();
+      const idMatch = docId.toLowerCase().includes(lowerCode) || lowerCode.includes(docId.slice(0, 8).toLowerCase());
+      const codeMatch = typeof d.bookingCode === 'string' && d.bookingCode.toLowerCase().includes(lowerCode);
+      const refMatch = typeof d.paymentReference === 'string' && d.paymentReference.toLowerCase().includes(lowerCode);
+      return idMatch || codeMatch || refMatch;
+    };
+
+    let matchingDoc = snapshot.docs.find((doc) => isMatch(doc.id, doc.data()));
 
     // Si no encontró con el formato exacto, intentar con el teléfono normalizado sin signo +
     if (!matchingDoc && snapshot.empty) {
@@ -265,27 +268,25 @@ export async function lookupBookingByPhoneService(
         .where('guestPhone', '==', cleanPhone)
         .get();
 
-      matchingDoc = fallbackSnapshot.docs.find((doc) => {
-        const d = doc.data();
-        const idMatch = doc.id.toUpperCase().includes(cleanCode);
-        const codeMatch = typeof d.bookingCode === 'string' && d.bookingCode.toUpperCase().includes(cleanCode);
-        return idMatch || codeMatch;
-      });
+      matchingDoc = fallbackSnapshot.docs.find((doc) => isMatch(doc.id, doc.data()));
     }
 
     if (!matchingDoc) {
       return {
         found: false,
-        message: `No se encontró ninguna reserva asociada al código *#${cleanCode}* para el número *${phoneNumber}*.`,
+        message: `No se encontró ninguna reserva asociada a la referencia *REF: ${cleanCode}* para el número *${phoneNumber}*.`,
       };
     }
 
     const data = matchingDoc.data();
+    const formattedRef = data.bookingCode
+      ? (String(data.bookingCode).startsWith('REF:') ? String(data.bookingCode) : `REF: ${data.bookingCode}`)
+      : `REF: ${matchingDoc.id.slice(0, 8)}`;
 
     return {
       found: true,
       bookingId: matchingDoc.id,
-      displayCode: data.bookingCode || `#VEN-${matchingDoc.id.slice(-4).toUpperCase()}`,
+      displayCode: formattedRef,
       status: data.status || 'CONFIRMED',
       listingTitle: data.listingTitle || 'Alojamiento VeneStay Lechería',
       startDate: data.startDate || 'Pendiente',
