@@ -192,6 +192,11 @@ export const whatsappWebhook = functions
           await new Promise(r => setTimeout(r, 1500));
           const checked = await twilioClient.messages(sentMsg.sid).fetch();
 
+          // Si mediaUrl ya fue enviado con la ficha, el fallback solo debe enviar las opciones de cierre (sin repetir la ficha ni la foto)
+          const fallbackText = botResponse.mediaUrl
+            ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta*\n2️⃣ 🏠 *Menú Principal*\n\n_Responde 1 o 2_`
+            : botResponse.textMessage;
+
           if (checked.status === 'failed' || checked.status === 'undelivered') {
             functions.logger.warn('[Interactive] Template interactivo rechazado asíncronamente por Meta/Twilio. Activando fallback automático garantizado...', {
               errorCode: checked.errorCode,
@@ -202,8 +207,7 @@ export const whatsappWebhook = functions
             await twilioClient.messages.create({
               from: fromNumber,
               to: toNumber,
-              body: botResponse.textMessage,
-              ...(botResponse.mediaUrl ? { mediaUrl: [botResponse.mediaUrl] } : {}),
+              body: fallbackText,
             });
           } else {
             functions.logger.info('[Interactive] Mensaje interactivo entregado OK', {
@@ -222,12 +226,15 @@ export const whatsappWebhook = functions
           });
 
           try {
+            const fallbackText = botResponse.mediaUrl
+              ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta*\n2️⃣ 🏠 *Menú Principal*\n\n_Responde 1 o 2_`
+              : botResponse.textMessage;
+
             const twilioClient = twilio(accountSid, authToken);
             await twilioClient.messages.create({
               from: fromNumber,
               to: toNumber,
-              body: botResponse.textMessage,
-              ...(botResponse.mediaUrl ? { mediaUrl: [botResponse.mediaUrl] } : {}),
+              body: fallbackText,
             });
           } catch (fallbackError: unknown) {
             const fbMsg = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);

@@ -167,6 +167,8 @@ export async function searchListingsService(
           images: imagesArray,
           amenities: Array.isArray(d.amenities) ? d.amenities : [],
           maxGuests: typeof d.maxGuests === 'number' ? d.maxGuests : 2,
+          bedrooms: typeof d.bedrooms === 'number' ? d.bedrooms : typeof d.bedrooms === 'string' && !isNaN(Number(d.bedrooms)) ? Number(d.bedrooms) : undefined,
+          baths: typeof d.baths === 'number' ? d.baths : typeof d.baths === 'string' && !isNaN(Number(d.baths)) ? Number(d.baths) : undefined,
           isLecheria,
           isActive,
           isDateAvailable,
