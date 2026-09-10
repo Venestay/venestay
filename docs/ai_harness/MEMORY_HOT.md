@@ -72,6 +72,7 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 
 | Módulo                                          | Archivo Objetivo                                     | Estado                            |
 | :---------------------------------------------- | :--------------------------------------------------- | :-------------------------------- |
+| **Referencia Real de Reserva REF: (SPEC-WHATSAPP-BOT-REF-FORMAT-001) (P1)** | functions/src/whatsapp/services.ts, handler.ts, whatsapp_bot_demo.html | **COMPLETADO (PASS)** |
 | **Alineación Visual & Copy Bot WhatsApp (SPEC-WHATSAPP-BOT-UI-ALIGN-001) (P1)** | functions/src/whatsapp/messages.ts, handler.ts | **COMPLETADO (PASS EN PROD)** |
 | **WhatsApp Bot Firestore Rules & Scheduler (SPEC-WHATSAPP-BOT-F5-001) (P1)** | firestore.rules, functions/src/whatsapp/scheduler.ts | **COMPLETADO (PASS)** |
 | **WhatsApp Bot Listings, Badges & Booking Lookup (SPEC-WHATSAPP-BOT-F3-001) (P1)** | functions/src/whatsapp/services.ts, messages.ts, handler.ts | **COMPLETADO (PASS)** |
