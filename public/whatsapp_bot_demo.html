@@ -1455,11 +1455,18 @@
       updateSessionInspector();
 
       showTyping(() => {
-        addIncoming('🛎️ Hemos transferido tu conversación al equipo de <strong>Atención al Cliente VeneStay en Lechería</strong>.<br><br>Un asesor se comunicará contigo por este chat en menos de 5 minutos.');
+        addIncoming(
+          `🛎️ <strong>Atención Personalizada VeneStay en Lechería</strong><br><br>` +
+          `Nuestro equipo de soporte humano está listo para atenderte directamente:<br><br>` +
+          `• 👤 <strong>Asesor de Guardia:</strong> Equipo VeneStay Lechería<br>` +
+          `• 📱 <strong>WhatsApp:</strong> +58 424-8680233<br><br>` +
+          `👉 <a href="https://wa.me/584248680233?text=Hola%2C%20vengo%20del%20asistente%20VeneStay%20en%20Lecher%C3%ADa%20y%20deseo%20atenci%C3%B3n%20con%20un%20asesor" target="_blank" style="color:#38bdf8; font-weight:700; text-decoration:underline;">Toca aquí para abrir chat directo con el Asesor</a>`
+        );
         setTimeout(() => {
           renderStepInteractive(
             'Opciones disponibles:',
             [
+              { label: '💬 Abrir WhatsApp con Asesor (+58 424-8680233)', isAccent: true, handler: () => { window.open('https://wa.me/584248680233?text=Hola%2C%20vengo%20del%20asistente%20VeneStay%20en%20Lecher%C3%ADa%20y%20deseo%20atenci%C3%B3n%20con%20un%20asesor', '_blank'); } },
               { label: '🏠 Volver al Menú Principal', handler: () => stepMainMenu() }
             ]
           );

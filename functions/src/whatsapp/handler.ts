@@ -235,8 +235,12 @@ export function getStepMessage(
 
     case 'HUMAN_AGENT':
       return (
-        `🛎️ Hemos transferido tu conversación al equipo de *Soporte VeneStay en Lechería*.\n\n` +
-        `Un asesor se comunicará contigo por este chat en menos de 5 minutos. Puedes escribir tus preguntas aquí abajo.\n\n` +
+        `🛎️ *Atención Personalizada - Soporte VeneStay en Lechería*\n\n` +
+        `Nuestro equipo de soporte humano está listo para atenderte directamente:\n\n` +
+        `👤 *Asesor de Guardia:* Equipo VeneStay Lechería\n` +
+        `📱 *WhatsApp:* +58 424-8680233\n\n` +
+        `👉 *Toca el enlace para chatear directamente por WhatsApp:*\n` +
+        `https://wa.me/584248680233?text=Hola%2C%20vengo%20del%20asistente%20VeneStay%20en%20Lecher%C3%ADa%20y%20deseo%20atenci%C3%B3n%20con%20un%20asesor\n\n` +
         `────────────────────\n` +
         `1️⃣ 🏠 *Volver al Menú Principal*`
       );
