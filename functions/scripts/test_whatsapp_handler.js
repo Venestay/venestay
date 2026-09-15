@@ -245,8 +245,21 @@ async function runHandlerTests() {
     assert.ok(response.textMessage.includes('Esta es la propiedad disponible que coincide con tu búsqueda'));
 
     const saved = mockStore.get(`whatsapp_sessions/${testPhone}`);
-    assert.strictEqual(saved.criteria.selectedPriceRange, 'price_2_mid');
+    assert.strictEqual(saved.criteria.selectedPriceRange, 'price_2_eco');
     console.log('  ✅ PASS: Rango de precio guardado y transicionado a resultado limpio\n');
+
+    // Test 4b: En STEP_4_RESULT_AND_URL, la opción 2 transiciona a HUMAN_AGENT (Asesor)
+    const advisorRes = await processWhatsAppMessage({
+      phoneNumber: testPhone,
+      body: '2',
+      senderName: 'Pedro Perez',
+      messageSid: 'SM1122',
+      accountSid: 'AC111',
+      rawPayload: {}
+    });
+    assert.strictEqual(advisorRes.nextStep, 'HUMAN_AGENT');
+    assert.ok(advisorRes.textMessage.includes('Soporte VeneStay en Lechería'));
+    console.log('  ✅ PASS: Opción 2 en resultado transiciona directamente a Asesor Humano\n');
   }
 
   // Test 5: Comandos Globales: "reserva", "asesor", "menu" (CA-3, CA-5)

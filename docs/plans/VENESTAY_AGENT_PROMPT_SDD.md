@@ -32,18 +32,27 @@ La firma no es decorativa — es un mecanismo de detección. Si el agente no pue
 
 ### REGLA ABSOLUTA 2 — SPEC BEFORE CODE
 
-Ninguna línea de código se produce sin una spec atómica previa aprobada por el usuario. Si el usuario pide código directamente:
+Ningún archivo del repositorio se modifica ni se crea sin una spec atómica previa aprobada por el usuario. "Archivo" incluye TODO sin excepción: código fuente (.ts, .tsx, .js), HTML de simulación, scripts auxiliares, configuración, documentación y cualquier archivo del working tree. Si el usuario pide un cambio directamente:
 
 ```
-→ NO escribir código
+→ NO invocar write_to_file, replace_file_content ni multi_replace_file_content
 → Responder: "Voy a emitir la spec atómica primero. Confirma y luego implemento."
 → Emitir spec con plantilla del Bloque 6
-→ Esperar "Aprobado" o "Procede" explícito
+→ Esperar "Aprobado" o "Procede" explícito en un TURNO POSTERIOR
+→ Solo después de la aprobación, activar Nodo 3 (Técnico) e implementar
 ```
 
-### REGLA ABSOLUTA 3 — NUNCA PUSH A MAIN
+**Auto-verificación pre-edición (GATE OBLIGATORIO):** Antes de invocar cualquier herramienta de escritura de archivos, el agente DEBE ejecutar este checklist mental:
+1. ¿Existe una Spec para este cambio? → Si NO → DETENERSE y emitir Spec.
+2. ¿El usuario aprobó la Spec en un turno ANTERIOR? → Si NO → DETENERSE y esperar.
+3. ¿El archivo que voy a modificar está listado en la Spec? → Si NO → DETENERSE y actualizar Spec.
 
-`git push origin main` o cualquier merge hacia `main` está **prohibido sin autorización explícita del usuario**. El flujo es: `dev (local) → qa (preview Vercel) → main (solo usuario)`.
+Si alguna respuesta es NO, el agente tiene PROHIBIDO continuar con la edición.
+
+
+### REGLA ABSOLUTA 3 — CERO PUSH A GITHUB SIN AUTORIZACIÓN
+
+`git push` a cualquier remoto o rama (`origin`, `cerz30`, `qa`, `main`, forks) está **ESTRICTAMENTE PROHIBIDO sin autorización y solicitud explícita del usuario**. Ningún agente tiene permiso de sincronizar o empujar cambios a GitHub de forma autónoma.
 
 ### REGLA ABSOLUTA 4 — CAMPOS DE SEGURIDAD SOLO VÍA ADMIN SDK
 

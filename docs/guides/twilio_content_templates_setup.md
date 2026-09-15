@@ -84,88 +84,85 @@ BOTONES (agregar 3 en este orden):
 
 ## PLANTILLA 4 - Paso 3: Precios (1-2 Personas)
 
-Template name : venestay_price_1_2
+Template name : venestay_price_1_2_v2
 Content type  : Quick Reply
 Secret        : TWILIO_CS_PRICE_1_2
+Content SID   : HX7d1788ba93bf2d43fc39fcb90ed225ad
 
 BODY:
-Aqui tienes las opciones disponibles para *1 a 2 personas* en Lecheria
+Opciones para 1 a 2 personas en Lechería:
+Selecciona tu rango de precio:
 
-Selecciona el rango de precio que prefieres:
-
-BOTONES (agregar 2 en este orden):
-| # | Button text (max 20 chars)   | ID           |
-| 1 | $40-$55 Casco Central        | price_1_eco  |
-| 2 | $60-$80 Frente al Mar        | price_1_mid  |
+BOTONES (3 botones en este orden):
+| # | Button text (max 20 chars)   | ID            |
+| 1 | 💵 $50 - $65                 | price_1_eco   |
+| 2 | 💵 $70 - $95                 | price_1_mid   |
+| 3 | 💵 $100 - $140               | price_1_high  |
 
 ---
 
 ## PLANTILLA 5 - Paso 3: Precios (3-4 Personas)
 
-Template name : venestay_price_3_4
+Template name : venestay_price_3_4_v2
 Content type  : Quick Reply
 Secret        : TWILIO_CS_PRICE_3_4
+Content SID   : HXc938dd6c0c4b810a66c354dee595b578
 
 BODY:
-Aqui tienes las opciones disponibles para *3 a 4 personas* en Lecheria
+Opciones para 3 a 4 personas en Lechería:
+Selecciona tu rango de precio:
 
-Selecciona el rango de precio que prefieres:
-
-BOTONES (agregar 2 en este orden):
-| # | Button text (max 20 chars)   | ID           |
-| 1 | $75-$95 Puerto Bahia         | price_2_mid  |
-| 2 | $100-$130 El Morro Lux       | price_2_lux  |
+BOTONES (3 botones en este orden):
+| # | Button text (max 20 chars)   | ID            |
+| 1 | 💵 $50 - $70                 | price_2_eco   |
+| 2 | 💵 $75 - $95                 | price_2_mid   |
+| 3 | 💵 $100 - $140               | price_2_high  |
 
 ---
 
 ## PLANTILLA 6 - Paso 3: Precios (5-8 Personas)
 
-Template name : venestay_price_5_8
+Template name : venestay_price_5_8_v2
 Content type  : Quick Reply
 Secret        : TWILIO_CS_PRICE_5_8
+Content SID   : HX22c5bc78339365e53d8d26be2f9fe656
 
 BODY:
-Aqui tienes las opciones disponibles para *5 a 8 personas* en Lecheria
+Opciones para 5 a 8 personas en Lechería:
+Selecciona tu rango de precio:
 
-Selecciona el rango de precio que prefieres:
-
-NOTA: Los precios largos no caben en 20 chars. Usar nombres cortos en el boton.
-
-BOTONES (agregar 2 en este orden):
+BOTONES (3 botones en este orden):
 | # | Button text (max 20 chars)   | ID            |
-| 1 | Muelle Privado               | price_3_mid   |
-| 2 | Penthouse Luxury             | price_3_high  |
+| 1 | 💵 $65 - $95                 | price_3_eco   |
+| 2 | 💵 $100 - $150               | price_3_mid   |
+| 3 | 💵 $160 - $300               | price_3_high  |
 
 ---
 
 ## PLANTILLA 7 - Paso 4: Acciones Post-Resultado
 
-Template name : venestay_result_actions
+Template name : venestay_result_actions_v2
 Content type  : Quick Reply
 Secret        : TWILIO_CS_RESULT
+Content SID   : HX616d60b5aab191c6d778b40267b2e170
 
 BODY:
-Te gustaria hacer algo mas?
+¿Te gustaría hacer algo más?
 
-BOTONES (agregar 2 en este orden):
+BOTONES (3 botones en este orden):
 | # | Button text (max 20 chars)   | ID                |
-| 1 | Nueva Consulta               | btn_availability  |
-| 2 | Menu Principal               | btn_menu          |
+| 1 | 🏖️ Nueva Consulta            | btn_availability  |
+| 2 | 👤 Hablar con Asesor         | btn_advisor       |
+| 3 | 🏠 Menú Principal            | btn_menu          |
 
 ---
 
-## Comandos Firebase (ejecutar en orden)
+## SIDs Registrados (v2)
 
-npx firebase functions:secrets:set TWILIO_CS_MAIN_MENU
-npx firebase functions:secrets:set TWILIO_CS_STEP1_DATES
-npx firebase functions:secrets:set TWILIO_CS_STEP2_CAP
-npx firebase functions:secrets:set TWILIO_CS_PRICE_1_2
-npx firebase functions:secrets:set TWILIO_CS_PRICE_3_4
-npx firebase functions:secrets:set TWILIO_CS_PRICE_5_8
-npx firebase functions:secrets:set TWILIO_CS_RESULT
-
-## Redeploy final
-
-npx firebase deploy --only functions:whatsappWebhook
-
-NOTA: Puedes activar las plantillas de una en una sin interrumpir el servicio.
+- `TWILIO_CS_MAIN_MENU`   : `HX9141115a0a1e7141aad23e26df022d80`
+- `TWILIO_CS_STEP1_DATES` : `HX635c1d9532370cadc195f8064a0c9c84`
+- `TWILIO_CS_STEP2_CAP`   : `HX8f98760118b80a4ac932672a1d9c4bc4`
+- `TWILIO_CS_PRICE_1_2`   : `HX7d1788ba93bf2d43fc39fcb90ed225ad`
+- `TWILIO_CS_PRICE_3_4`   : `HXc938dd6c0c4b810a66c354dee595b578`
+- `TWILIO_CS_PRICE_5_8`   : `HX22c5bc78339365e53d8d26be2f9fe656`
+- `TWILIO_CS_RESULT`      : `HX616d60b5aab191c6d778b40267b2e170`

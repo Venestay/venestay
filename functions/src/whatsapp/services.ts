@@ -7,54 +7,92 @@ import {
   PriceRangeConfig,
 } from './types';
 
+// NOTA DE ESCALABILIDAD FUTURA: A medida que se incorporen más propiedades en Firestore,
+// los rangos de precio pueden expandirse o computarse dinámicamente según percentiles de inventario.
 export const PRICE_RANGES_CONFIG: Record<string, PriceRangeConfig> = {
+  // Capacidad 1-2 personas
   price_1_eco: {
     id: 'price_1_eco',
     capacityKey: '1-2',
-    label: '$40-55 / noche (Casco Central)',
-    minPrice: 40,
-    maxPrice: 55,
-    zone: 'Casco Central / Playa Mansa',
+    label: '$50-65 / noche',
+    minPrice: 50,
+    maxPrice: 65,
+    zone: 'Lechería',
   },
   price_1_mid: {
     id: 'price_1_mid',
     capacityKey: '1-2',
-    label: '$60-80 / noche (Vista al Mar)',
-    minPrice: 56,
-    maxPrice: 80,
-    zone: 'Vista al Mar / Complejo Turístico',
+    label: '$70-95 / noche',
+    minPrice: 70,
+    maxPrice: 95,
+    zone: 'Lechería',
+  },
+  price_1_high: {
+    id: 'price_1_high',
+    capacityKey: '1-2',
+    label: '$100-140 / noche',
+    minPrice: 100,
+    maxPrice: 140,
+    zone: 'Lechería',
+  },
+  // Capacidad 3-4 personas
+  price_2_eco: {
+    id: 'price_2_eco',
+    capacityKey: '3-4',
+    label: '$50-70 / noche',
+    minPrice: 50,
+    maxPrice: 70,
+    zone: 'Lechería',
   },
   price_2_mid: {
     id: 'price_2_mid',
     capacityKey: '3-4',
-    label: '$75-95 / noche (Puerto Bahía)',
+    label: '$75-95 / noche',
     minPrice: 75,
     maxPrice: 95,
-    zone: 'Puerto Bahía / Morro I',
+    zone: 'Lechería',
   },
-  price_2_lux: {
-    id: 'price_2_lux',
+  price_2_high: {
+    id: 'price_2_high',
     capacityKey: '3-4',
-    label: '$100-130 / noche (El Morro Luxury)',
-    minPrice: 96,
-    maxPrice: 130,
-    zone: 'El Morro Luxury / Muelle',
+    label: '$100-140 / noche',
+    minPrice: 100,
+    maxPrice: 140,
+    zone: 'Lechería',
+  },
+  // Capacidad 5-8 personas
+  price_3_eco: {
+    id: 'price_3_eco',
+    capacityKey: '5-8',
+    label: '$65-95 / noche',
+    minPrice: 65,
+    maxPrice: 95,
+    zone: 'Lechería',
   },
   price_3_mid: {
     id: 'price_3_mid',
     capacityKey: '5-8',
-    label: '$130-165 / noche (Muelle Privado)',
-    minPrice: 130,
-    maxPrice: 165,
-    zone: 'Muelle Privado / Villa',
+    label: '$100-150 / noche',
+    minPrice: 100,
+    maxPrice: 150,
+    zone: 'Lechería',
   },
   price_3_high: {
     id: 'price_3_high',
     capacityKey: '5-8',
-    label: '$166-260 / noche (Penthouse Luxury)',
-    minPrice: 166,
-    maxPrice: 260,
-    zone: 'Penthouse Luxury / Marina',
+    label: '$160-300 / noche',
+    minPrice: 160,
+    maxPrice: 300,
+    zone: 'Lechería',
+  },
+  // Aliases defensivos retrocompatibles
+  price_2_lux: {
+    id: 'price_2_lux',
+    capacityKey: '3-4',
+    label: '$100-140 / noche',
+    minPrice: 100,
+    maxPrice: 140,
+    zone: 'Lechería',
   },
 };
 
@@ -251,7 +289,7 @@ export async function lookupBookingByPhoneService(
       .where('guestPhone', '==', phoneNumber)
       .get();
 
-    const isMatch = (docId: string, d: Record<string, any>) => {
+    const isMatch = (docId: string, d: Record<string, unknown>) => {
       const lowerCode = cleanCode.toLowerCase();
       const idMatch = docId.toLowerCase().includes(lowerCode) || lowerCode.includes(docId.slice(0, 8).toLowerCase());
       const codeMatch = typeof d.bookingCode === 'string' && d.bookingCode.toLowerCase().includes(lowerCode);

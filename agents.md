@@ -24,8 +24,8 @@ Este documento define la gobernanza obligatoria para cualquier agente de IA o de
 ║ Iteraciones QA del módulo activo: [N] / 3 máx                      ║
 ╚════════════════════════════════════════════════════════════════════╝
 ```
-2. **SPEC BEFORE CODE:** Ninguna línea de código de producción se escribe sin una spec atómica previa aprobada por el usuario (plantilla del Bloque 6 del Master Prompt).
-3. **NUNCA PUSH A MAIN:** `git push origin main` o merge a `main` está prohibido sin autorización explícita del usuario. El flujo es: `dev (local) → qa (preview Vercel) → main (solo usuario)`.
+2. **SPEC BEFORE CODE:** Ningún archivo del repositorio se modifica ni se crea sin una spec atómica previa aprobada por el usuario en un turno anterior. Esta regla aplica sin excepción a: código fuente, HTML, scripts auxiliares, archivos de configuración, documentación, y cualquier otro archivo del working tree. Queda terminantemente prohibido invocar herramientas de edición (`write_to_file`, `replace_file_content`, `multi_replace_file_content`) sin confirmación humana previa. Si el agente detecta que no tiene Spec aprobada, DEBE detenerse y emitirla antes de cualquier edición.
+3. **CERO PUSH A GITHUB SIN AUTORIZACIÓN:** `git push` a cualquier rama o remoto (`origin`, `cerz30`, `qa`, `main`) está ESTRICTAMENTE PROHIBIDO salvo orden explícita e inequívoca del usuario en ese turno.
 4. **CAMPOS DE SEGURIDAD SOLO VÍA ADMIN SDK:** `kycPhase`, `canBook`, `trustSignals.*`, `bookingStatus`, `trustScore` jamás se escriben desde el cliente.
 5. **ANTI-DRIFT (RE-ANCLAJE CADA 8 TURNOS):** En el turno 8 (y cada 8 turnos posteriores), incluir en la firma: `⚠️ RE-ANCLAJE TURNO [N] — contexto SDD refrescado` tras releer mentalmente las reglas maestras.
 

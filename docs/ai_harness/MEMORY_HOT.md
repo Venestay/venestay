@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S00 / S05 — WhatsApp Bot Resiliente & Gobernanza SDD v4.0 · Actualizado: 2026-09-10_
+_Sprint: S00 / S05 — WhatsApp Bot Resiliente & Simulador Local · Actualizado: 2026-09-12_
 
 ---
 
@@ -8,30 +8,36 @@ _Sprint: S00 / S05 — WhatsApp Bot Resiliente & Gobernanza SDD v4.0 · Actualiz
 
 > **El agente en la nueva ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### Estado Consolidado al Cierre de Sesión:
-1. **Push a QA completado:** Commit `31b6355` pusheado exitosamente a `cerz30/qa` (`https://github.com/cerz30/VeneStay.git`). Árbol git 100% limpio.
-2. **WhatsApp Bot Dual Resiliente en Producción:**
-   - Desplegado en Firebase Cloud Functions (`whatsappWebhook`).
-   - Prioriza botones interactivos (`ButtonPayload` / `ListId`).
-   - Si Twilio / Meta devuelve código `63027` (por restricción de WABA de marketing en Sandbox o mismatch de locale `es_AR` vs `es`), activa auto-recuperación asíncrona enviando el fallback enriquecido garantizado.
-   - Las plantillas de Content Builder (`HX9141115a0a1e7141aad23e26df022d80`, etc.) están **aprobadas por Meta para el WABA oficial de producción** y **NO deben modificarse ni eliminarse**.
-3. **Gobernanza SDD v4.0 Sincronizada:**
-   - Archivos `GEMINI.md`, `agents.md`, `.cursorrules` y `docs/governance/*` alineados con el pipeline de 4 nodos (PM, Planner, Técnico, QA) y límites de 3 iteraciones.
+### Estado Consolidado al Cierre de Sesión (2026-09-12):
+1. **Simulador Local WhatsApp (`public/whatsapp_bot_demo.html`) Refinado y Verificado:**
+   - **3 Rangos de Precio por Capacidad:** Basados en el análisis real de las 15 propiedades en Firestore (100% publicadas en Home con rango de $50 a $300 USD). Eliminadas todas las ubicaciones de los botones de precio.
+     - 1-2 pers: `$50-$65`, `$70-$95`, `$100-$140`
+     - 3-4 pers: `$50-$70`, `$75-$95`, `$100-$140`
+     - 5-8 pers: `$65-$95`, `$100-$150`, `$160-$300`
+   - **Consulta de Reserva Interactiva:** La opción 2 ahora solicita explícitamente el código de reserva al usuario (no sale automático), con mensaje de guía indicando que el código fue enviado a su **correo electrónico** al concretar la reserva o en **Mis Viajes**, botón rápido de prueba, botón directo a Asesor y feedback amigable ante códigos no encontrados.
+   - **Menú de Cierre "¿Te gustaría hacer algo más?":** Añadida opción 2 directa `👤 Hablar con un Asesor` que dispara la transferencia a `wa.me/584248680233`.
+2. **Backend de Cloud Functions (`functions/src/whatsapp/`):**
+   - Sincronizado al 100% con los cambios de `public/whatsapp_bot_demo.html` (3 rangos de precios $50-$300 USD por capacidad, guía de correo/Mis Viajes en reservas, opción directa a asesor en menú final).
+   - 4/4 suites de pruebas (`test_whatsapp_*.js`) pasando al 100%, compilación TypeScript 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción (Job ID: 1789240429548).
 
-### Próximos pasos a definir con el usuario en la nueva ventana:
-- Continuar con el sprint activo / siguiente módulo solicitado por el usuario.
-- Si el usuario desea validar en web: verificar `npm run dev` en `localhost:3000`.
+### Estado Consolidado de Twilio Content Builder:
+- **4 Nuevas Plantillas v2 Conectadas:** Registrados los nuevos Content SIDs en `functions/src/whatsapp/interactive.ts`, `public/whatsapp_bot_demo.html` y `docs/guides/twilio_content_templates_setup.md`:
+  - `TWILIO_CS_PRICE_1_2`: `HX7d1788ba93bf2d43fc39fcb90ed225ad`
+  - `TWILIO_CS_PRICE_3_4`: `HXc938dd6c0c4b810a66c354dee595b578`
+  - `TWILIO_CS_PRICE_5_8`: `HX22c5bc78339365e53d8d26be2f9fe656`
+  - `TWILIO_CS_RESULT`: `HX616d60b5aab191c6d778b40267b2e170`
+- 4/4 suites de pruebas pasando al 100%, compilación TypeScript 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción (Job ID: 1789314929472).
 
 ---
 
 ## Estado ahora
 
 ```text
-SPRINT    : S05 / S00 (Mantenimiento & Bot)
-QA_GATE   : PASS | Commit 31b6355 en cerz30/qa | Cloud Functions Prod OK | 2026-09-10
+SPRINT    : S05 / S00 (WhatsApp Bot Resiliente & Sincronización Backend)
+QA_GATE   : PASS | Backend Prod Desplegado 100% con SIDs v2 | Tests 4/4 OK | 2026-09-13
 BLOQUEANTE: ninguno
 RAMA_LOCAL: qa (sincronizada con cerz30/qa)
-TURNO_REANCLA: 0 (Inicio limpio de nueva ventana)
+TURNO_REANCLA: 9
 ```
 
 ---
@@ -65,6 +71,8 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 1. ❌ Asumir que Cloud Functions funciona de inmediato sin revisar si usa Emulador o Prod. Si falla por CORS en funciones nuevas, revisar primero si la función realmente se desplegó o si la app usa localhost.
 2. ❌ `git checkout --theirs <archivo-crítico>` sin revisar manualmente rutas/imports perdidos.
 3. ❌ Push a `origin/qa` sin correr `npm run lint` + verificación visual en browser.
+4. ❌ Modificar código sin spec previa aprobada por el usuario, o intentar emitir spec y modificar código en el mismo turno ("drift operativo").
+5. ❌ Ejecutar `git push` (a cualquier remoto o rama) sin autorización y orden explícita previa del usuario.
 
 ---
 
@@ -117,6 +125,11 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
+
+| 2026-09-13 | Conexión Content SIDs v2 y Despliegue Bot WhatsApp (SPEC-WHATSAPP-BOT-SIDS-V2-001) | COMPLETADO | PASS | Conectados los 4 nuevos Content SIDs v2 (`HX7d1788ba93bf2d43fc39fcb90ed225ad`, `HXc938dd6c0c4b810a66c354dee595b578`, `HX22c5bc78339365e53d8d26be2f9fe656`, `HX616d60b5aab191c6d778b40267b2e170`) en `interactive.ts`, `public/whatsapp_bot_demo.html` y `twilio_content_templates_setup.md`. 4/4 suites de pruebas pasan al 100%, compilación TypeScript 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción (Job ID: 1789314929472). Health check 200 OK. |
+| 2026-09-12 | Sincronización Backend Cloud Functions Bot WhatsApp (SPEC-WHATSAPP-BOT-BACKEND-SYNC-001) | COMPLETADO | PASS | Trasladados los 3 rangos de precio por capacidad ($50-$300 USD) sin etiquetas de ubicación en `services.ts`, `interactive.ts` y `handler.ts`. Menú post-resultado con opción 2 a Asesor directo. Flujo de consulta de reserva amigable con orientación de correo y Mis Viajes en `messages.ts` y `handler.ts`. 4/4 suites de pruebas pasan al 100%, compilación exitosa y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción en Firebase (Job ID: 1789240429548). |
+| 2026-09-12 | Blindaje Raíz de Gobernanza SDD & Git Push (SPEC-SDD-SPEC-BEFORE-CODE-ENFORCEMENT-001) | COMPLETADO | PASS | Reforzadas directivas en GEMINI.md, agents.md, MEMORY_HOT.md y .cursorrules: 1) Prohibido modificar archivos sin spec previa aprobada por el usuario en turno anterior (freno de mano de herramientas). 2) Prohibición estricta de git push a cualquier rama o remoto sin autorización explícita previa del usuario. |
+| 2026-09-11 | Edición Fotográfica Inmobiliaria Premium (SPEC-PHOTO-EDITING-REAL-ESTATE-001) | COMPLETADO | PASS | Dirección y edición de 12 fotos de propiedad con Image Prompt Engineer: 1) Master con sábanas y cortinas blancas y técnica window-pull. 2) Habitaciones secundarias con sábanas blancas hoteleras, caminos arena y cortinas de lino serenas. 3) Balcón con sombras rescatadas, mar turquesa y cielo despejado. 4) Sala y concepto abierto con coherencia cromática absoluta (lino crema y acentos navy). 5) Piscina con cables aéreos eliminados y agua cristalina. 6) Churuata y exteriores con rango dinámico balanceado. Exportadas en `docs/Fotos propiedad editadas/`. |
 
 | 2026-09-10 | Simulador Local Interactivo WhatsApp Bot (SPEC-WHATSAPP-BOT-DEMO-SIMULATOR-001) | COMPLETADO | PASS | Actualizado `public/whatsapp_bot_demo.html` con la versión final del bot: 1) Paso 1 con 3 fechas guiadas. 2) Fichas realistas sin BCV ni calificaciones y con comodidades reales de Firestore. 3) Cero duplicados en cierre. 4) Catálogo de 7 plantillas oficiales de Twilio Content Builder con SIDs y preview. 5) Inventario real de Lechería. 6) Toggle interactivo entre modo botones y modo fallback texto TwiML. Activo en `http://localhost:3000/whatsapp_bot_demo.html`. |
 

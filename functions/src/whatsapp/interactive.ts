@@ -24,10 +24,10 @@ const DEFAULT_CONTENT_SIDS: Record<string, string> = {
   TWILIO_CS_MAIN_MENU: 'HX9141115a0a1e7141aad23e26df022d80',
   TWILIO_CS_STEP1_DATES: 'HX635c1d9532370cadc195f8064a0c9c84',
   TWILIO_CS_STEP2_CAP: 'HX8f98760118b80a4ac932672a1d9c4bc4',
-  TWILIO_CS_PRICE_1_2: 'HXa5a23d853ed9d7a5e29f9bc55bb63553',
-  TWILIO_CS_PRICE_3_4: 'HX540a6860442d501821aa57e0d9c4c028',
-  TWILIO_CS_PRICE_5_8: 'HXb8bd70f723212c49a860a9ae6226b321',
-  TWILIO_CS_RESULT: 'HX2ca7f28022d118d3b351a719a02ac236',
+  TWILIO_CS_PRICE_1_2: 'HX7d1788ba93bf2d43fc39fcb90ed225ad',
+  TWILIO_CS_PRICE_3_4: 'HXc938dd6c0c4b810a66c354dee595b578',
+  TWILIO_CS_PRICE_5_8: 'HX22c5bc78339365e53d8d26be2f9fe656',
+  TWILIO_CS_RESULT: 'HX616d60b5aab191c6d778b40267b2e170',
 };
 
 // ============================================================
@@ -140,16 +140,19 @@ export function buildStep3PriceInteractive(
 
   const buttonsMap: Record<WhatsAppCapacityKey, Array<{ id: string; title: string }>> = {
     '1-2': [
-      { id: 'price_1_eco', title: '🏷️ $40-$55 Casco Central'   },
-      { id: 'price_1_mid', title: '🏷️ $60-$80 Frente al Mar'   },
+      { id: 'price_1_eco',  title: '💵 $50 - $65'   },
+      { id: 'price_1_mid',  title: '💵 $70 - $95'   },
+      { id: 'price_1_high', title: '💵 $100 - $140' },
     ],
     '3-4': [
-      { id: 'price_2_mid', title: '🏷️ $75-$95 Puerto Bahía'    },
-      { id: 'price_2_lux', title: '🏷️ $100-$130 El Morro Lux'  },
+      { id: 'price_2_eco',  title: '💵 $50 - $70'   },
+      { id: 'price_2_mid',  title: '💵 $75 - $95'   },
+      { id: 'price_2_high', title: '💵 $100 - $140' },
     ],
     '5-8': [
-      { id: 'price_3_mid',  title: '🏷️ $130-$160 Muelle Privado'   },
-      { id: 'price_3_high', title: '🏷️ $180-$240 Penthouse Luxury'  },
+      { id: 'price_3_eco',  title: '💵 $65 - $95'   },
+      { id: 'price_3_mid',  title: '💵 $100 - $150' },
+      { id: 'price_3_high', title: '💵 $160 - $300' },
     ],
   };
 
@@ -162,7 +165,7 @@ export function buildStep3PriceInteractive(
 
 /**
  * Paso 4 — Post-resultado (acciones tras recibir la propiedad)
- * Componente: quick-reply | 2 botones
+ * Componente: quick-reply | 3 botones (Nueva Consulta, Asesor, Menú)
  */
 export function buildStep4ResultInteractive(): BotInteractiveConfig | undefined {
   const contentSid = getSid('TWILIO_CS_RESULT');
@@ -172,8 +175,10 @@ export function buildStep4ResultInteractive(): BotInteractiveConfig | undefined 
     contentSid,
     interactiveType: 'quick-reply',
     buttons: [
-      { id: 'btn_availability', title: '🔄 Nueva Consulta'        },
-      { id: 'btn_menu',         title: '🏠 Menú Principal (Home)'  },
+      { id: 'btn_availability', title: '🏖️ Nueva Consulta'   },
+      { id: 'btn_advisor',      title: '👤 Hablar con Asesor' },
+      { id: 'btn_menu',         title: '🏠 Menú Principal'    },
     ],
   };
 }
+

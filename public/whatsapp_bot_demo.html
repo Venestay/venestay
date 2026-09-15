@@ -776,15 +776,15 @@
             🏠 Ir al Menú Principal
           </button>
           <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('this_weekend', '1-2', 'price_1_eco')">
-            🏖️ Probar: Fin de Semana • 1-2 Huéspedes • Casco Central ($50)
+            🏖️ Probar: Fin de Semana • 1-2 Huéspedes • $50 - $65
           </button>
-          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('next_week', '3-4', 'price_2_mid')">
-            👨‍👩‍👧 Probar: Próxima Semana • 3-4 Huéspedes • Vista Mar ($60-$90)
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('next_week', '3-4', 'price_2_eco')">
+            👨‍👩‍👧 Probar: Próxima Semana • 3-4 Huéspedes • $50 - $70
           </button>
           <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('flexible', '5-8', 'price_3_high')">
-            ⛵ Probar: Fechas Flexibles • 5-8 Huéspedes • Muelle Privado ($170-$180)
+            ⛵ Probar: Fechas Flexibles • 5-8 Huéspedes • $160 - $300
           </button>
-          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="showBookingLookup()">
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="stepBookingLookupPrompt()">
             📅 Probar: Consulta de Reserva Existente (REF: cKIWPiVZ)
           </button>
         </div>
@@ -870,34 +870,6 @@
     // =========================================================
     const REAL_LISTINGS = [
       {
-        id: 'listing-1780978264836',
-        title: 'Exclusivo apartamento en Lechería.',
-        price: 90,
-        city: 'Lechería',
-        location: 'Av R-8 & Av. Daniel Camejo Octavio, Lechería 6016, Anzoátegui, Venezuela',
-        maxGuests: 6,
-        bedrooms: 2,
-        baths: 2,
-        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Cocina equipada', 'Piscina', 'Tanque de Agua', 'Elementos de seguridad'],
-        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780978264836%2F1780978816582-h0en0k-45.png?alt=media&token=dcb1b65a-7e63-4eee-8c8b-26f8b9383a3b',
-        capacityCategory: '5-8',
-        priceCategory: 'price_3_mid'
-      },
-      {
-        id: 'listing-1779549166840',
-        title: 'Confortable apartamento con vista y acceso al mar en Lechería',
-        price: 60,
-        city: 'Lechería',
-        location: 'Av Américo Vespucio, Lechería 6016, Anzoátegui, Venezuela',
-        maxGuests: 4,
-        bedrooms: 2,
-        baths: 1,
-        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar', 'Planta Eléctrica', 'Lavadora'],
-        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1779549166840%2F1780269333586-1dm3jv-Dise%C3%B1o_sin_t%C3%ADtulo_(54).png?alt=media&token=6716355c-dc5d-4912-a1d9-ed5567ffc66f',
-        capacityCategory: '3-4',
-        priceCategory: 'price_2_mid'
-      },
-      {
         id: 'listing-1778769400229',
         title: 'Exclusivo apartamento en Lechería ubicado a 1 min caminando hasta la playa',
         price: 50,
@@ -912,6 +884,48 @@
         priceCategory: 'price_1_eco'
       },
       {
+        id: 'listing-1781885537196',
+        title: 'Apartamento en Residencia Playa Guaica Lechería',
+        price: 90,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 3,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Cocina equipada', 'Electrodomésticos', 'Piscina', 'Tanque de Agua', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1781885537196%2F1781886030082-aeoaxw-Copia_de_cama_2_sabanas_neutras_1781563147926.png?alt=media&token=f7c9ba0a-e795-40ed-b068-84bcdab8855f',
+        capacityCategory: '1-2',
+        priceCategory: 'price_1_mid'
+      },
+      {
+        id: 'listing-1787571536552',
+        title: 'ALQUILER VACACIONAL MARINA DEL REY',
+        price: 115,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 2,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Piscina', 'Calentador de agua'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1787571536552%2F1787572279615-qmazi7-WhatsApp_Image_2026-08-20_at_9.46.56_PM_(1).jpeg?alt=media&token=12508536-6232-45ab-af2a-cf7f3724238b',
+        capacityCategory: '1-2',
+        priceCategory: 'price_1_high'
+      },
+      {
+        id: 'listing-1779549166840',
+        title: 'Confortable apartamento con vista y acceso al mar en Lechería',
+        price: 60,
+        city: 'Lechería',
+        location: 'Av Américo Vespucio, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 4,
+        bedrooms: 2,
+        baths: 1,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar', 'Planta Eléctrica', 'Lavadora'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1779549166840%2F1780269333586-1dm3jv-Dise%C3%B1o_sin_t%C3%ADtulo_(54).png?alt=media&token=6716355c-dc5d-4912-a1d9-ed5567ffc66f',
+        capacityCategory: '3-4',
+        priceCategory: 'price_2_eco'
+      },
+      {
         id: 'listing-1788532406466',
         title: 'Apartamento Doral Frente a la Playa',
         price: 95,
@@ -923,7 +937,63 @@
         amenities: ['WiFi', 'Estacionamiento', 'A/A', 'TV', 'Smart TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar'],
         image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1788532406466%2F1788532687049-a30w64-WhatsApp_Image_2026-09-04_at_11.46.32_AM_(2).jpeg?alt=media&token=efab901e-143a-47a5-a061-63a14b4fbed9',
         capacityCategory: '3-4',
-        priceCategory: 'price_2_lux'
+        priceCategory: 'price_2_mid'
+      },
+      {
+        id: 'listing-1787782838575',
+        title: 'Exclusivo Town house vista a a playa',
+        price: 140,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 8,
+        bedrooms: 3,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1787782838575%2F1787783049681-ipj07v-WhatsApp_Image_2026-08-26_at_7.29.51_PM_(3).jpeg?alt=media&token=674cff44-4bbd-4491-a91c-6cdf662cdf27',
+        capacityCategory: '3-4',
+        priceCategory: 'price_2_high'
+      },
+      {
+        id: 'listing-1780978264836',
+        title: 'Exclusivo apartamento en Lechería.',
+        price: 90,
+        city: 'Lechería',
+        location: 'Av R-8 & Av. Daniel Camejo Octavio, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 2,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Cocina equipada', 'Piscina', 'Tanque de Agua', 'Elementos de seguridad'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780978264836%2F1780978816582-h0en0k-45.png?alt=media&token=dcb1b65a-7e63-4eee-8c8b-26f8b9383a3b',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_eco'
+      },
+      {
+        id: 'listing-1781438231223',
+        title: 'Hermoso Apartamento Duplex cerca de la playa',
+        price: 120,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 10,
+        bedrooms: 3,
+        baths: 3,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Calentador de agua', 'Tanque de Agua'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1781438231223%2F1781438881125-lzvbyo-67.png?alt=media&token=7f33bacf-944e-4a95-a58a-0be18fc16f32',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_mid'
+      },
+      {
+        id: 'listing-1788533268134',
+        title: 'Villa en Urbanización Pueblo Viejo',
+        price: 170,
+        city: 'Lechería',
+        location: 'Av. R-18, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 3,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Piscina', 'Muelle Privado / Acceso al Canal', 'Parrillera / BBQ', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1788533268134%2F1788533593241-11szia-WhatsApp_Image_2026-09-04_at_9.32.01_AM.jpeg?alt=media&token=9f210d62-0e55-4074-9468-20aef38d44fe',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_high'
       },
       {
         id: 'listing-1781480465137',
@@ -940,16 +1010,16 @@
         priceCategory: 'price_3_high'
       },
       {
-        id: 'listing-1788533268134',
-        title: 'Villa en Urbanización Pueblo Viejo',
-        price: 170,
+        id: 'listing-1780275845612',
+        title: 'Casa Bote Exclusiva en Lechería',
+        price: 300,
         city: 'Lechería',
-        location: 'Av. R-18, Lechería 6016, Anzoátegui, Venezuela',
+        location: 'Lechería, Anzoátegui, Venezuela',
         maxGuests: 6,
         bedrooms: 3,
-        baths: 2,
-        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Piscina', 'Muelle Privado / Acceso al Canal', 'Parrillera / BBQ', 'Vista al Mar'],
-        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1788533268134%2F1788533593241-11szia-WhatsApp_Image_2026-09-04_at_9.32.01_AM.jpeg?alt=media&token=9f210d62-0e55-4074-9468-20aef38d44fe',
+        baths: 3,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Piscina', 'Planta Eléctrica', 'Muelle Privado / Acceso al Canal', 'Parrillera / BBQ'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276580750-s9uhiq-Exterior.jpeg?alt=media&token=0fc99c3f-911d-41f5-abe8-ce83f3c1e0a9',
         capacityCategory: '5-8',
         priceCategory: 'price_3_high'
       }
@@ -1024,45 +1094,49 @@
       },
       {
         id: 'TWILIO_CS_PRICE_1_2',
-        sid: 'HXa5a23d853ed9d7a5e29f9bc55bb63553',
-        name: 'venestay_price_1_2',
+        sid: 'HX7d1788ba93bf2d43fc39fcb90ed225ad',
+        name: 'venestay_price_1_2_v2',
         type: 'quick-reply',
         body: 'Opciones para *1 a 2 personas* en Lechería:\nSelecciona tu rango de precio:',
         buttons: [
-          '🏷️ $40-$55 Casco',
-          '🌊 $60-$80 Vista Mar'
+          '💵 $50 - $65',
+          '💵 $70 - $95',
+          '💵 $100 - $140'
         ]
       },
       {
         id: 'TWILIO_CS_PRICE_3_4',
-        sid: 'HX540a6860442d501821aa57e0d9c4c028',
-        name: 'venestay_price_3_4',
+        sid: 'HXc938dd6c0c4b810a66c354dee595b578',
+        name: 'venestay_price_3_4_v2',
         type: 'quick-reply',
         body: 'Opciones para *3 a 4 personas* en Lechería:\nSelecciona tu rango de precio:',
         buttons: [
-          '🏢 $75-$95 Puerto Bahía',
-          '✨ $100-$130 El Morro'
+          '💵 $50 - $70',
+          '💵 $75 - $95',
+          '💵 $100 - $140'
         ]
       },
       {
         id: 'TWILIO_CS_PRICE_5_8',
-        sid: 'HXb8bd70f723212c49a860a9ae6226b321',
-        name: 'venestay_price_5_8',
+        sid: 'HX22c5bc78339365e53d8d26be2f9fe656',
+        name: 'venestay_price_5_8_v2',
         type: 'quick-reply',
         body: 'Opciones para *5 a 8 personas* en Lechería:\nSelecciona tu rango de precio:',
         buttons: [
-          '⚓ Muelle Privado',
-          '🏰 Penthouse Luxury'
+          '💵 $65 - $95',
+          '💵 $100 - $150',
+          '💵 $160 - $300'
         ]
       },
       {
         id: 'TWILIO_CS_RESULT',
-        sid: 'HX2ca7f28022d118d3b351a719a02ac236',
-        name: 'venestay_result_actions',
+        sid: 'HX616d60b5aab191c6d778b40267b2e170',
+        name: 'venestay_result_actions_v2',
         type: 'quick-reply',
         body: '¿Te gustaría hacer algo más?',
         buttons: [
           '🏖️ Nueva Consulta',
+          '👤 Hablar con Asesor',
           '🏠 Menú Principal'
         ]
       }
@@ -1263,7 +1337,7 @@
             '¿En qué podemos ayudarte el día de hoy?',
             [
               { label: '🏖️ 1. Consultar Disponibilidad', handler: () => { addOutgoing('🏖️ Consultar Disponibilidad'); step1Dates(); } },
-              { label: '📅 2. Consultar Estado de Mi Reserva', handler: () => { addOutgoing('📅 Mi Reserva'); showBookingLookup(); } },
+              { label: '📅 2. Consultar Estado de Mi Reserva', handler: () => { addOutgoing('📅 Mi Reserva'); stepBookingLookupPrompt(); } },
               { label: '👤 3. Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } }
             ]
           );
@@ -1326,18 +1400,21 @@
       let priceOptions = [];
       if (capacityKey === '1-2') {
         priceOptions = [
-          { key: 'price_1_eco', label: '🏷️ $40-$55 Casco Central', handler: () => choosePrice('price_1_eco', '$40-$55 Casco Central') },
-          { key: 'price_1_mid', label: '🌊 $60-$80 Vista al Mar', handler: () => choosePrice('price_1_mid', '$60-$80 Vista al Mar') }
+          { key: 'price_1_eco', label: '💵 $50 - $65', handler: () => choosePrice('price_1_eco', '$50 - $65') },
+          { key: 'price_1_mid', label: '💵 $70 - $95', handler: () => choosePrice('price_1_mid', '$70 - $95') },
+          { key: 'price_1_high', label: '💵 $100 - $140', handler: () => choosePrice('price_1_high', '$100 - $140') }
         ];
       } else if (capacityKey === '3-4') {
         priceOptions = [
-          { key: 'price_2_mid', label: '🏢 $75-$95 Puerto Bahía', handler: () => choosePrice('price_2_mid', '$75-$95 Puerto Bahía') },
-          { key: 'price_2_lux', label: '✨ $100-$130 El Morro Lux', handler: () => choosePrice('price_2_lux', '$100-$130 El Morro Lux') }
+          { key: 'price_2_eco', label: '💵 $50 - $70', handler: () => choosePrice('price_2_eco', '$50 - $70') },
+          { key: 'price_2_mid', label: '💵 $75 - $95', handler: () => choosePrice('price_2_mid', '$75 - $95') },
+          { key: 'price_2_high', label: '💵 $100 - $140', handler: () => choosePrice('price_2_high', '$100 - $140') }
         ];
       } else {
         priceOptions = [
-          { key: 'price_3_mid', label: '⚓ Muelle Privado ($130-$165)', handler: () => choosePrice('price_3_mid', 'Muelle Privado ($130-$165)') },
-          { key: 'price_3_high', label: '🏰 Penthouse Luxury ($166-$260)', handler: () => choosePrice('price_3_high', 'Penthouse Luxury ($166-$260)') }
+          { key: 'price_3_eco', label: '💵 $65 - $95', handler: () => choosePrice('price_3_eco', '$65 - $95') },
+          { key: 'price_3_mid', label: '💵 $100 - $150', handler: () => choosePrice('price_3_mid', '$100 - $150') },
+          { key: 'price_3_high', label: '💵 $160 - $300', handler: () => choosePrice('price_3_high', '$160 - $300') }
         ];
       }
 
@@ -1410,7 +1487,8 @@
               '¿Te gustaría hacer algo más?',
               [
                 { label: '🏖️ 1. Nueva Consulta en Lechería', handler: () => { addOutgoing('Nueva Consulta'); step1Dates(); } },
-                { label: '🏠 2. Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
+                { label: '👤 2. Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+                { label: '🏠 3. Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
               ]
             );
           }, 350);
@@ -1418,35 +1496,96 @@
       }, 300);
     }
 
-    // Consulta de Reserva
-    function showBookingLookup() {
+    // Paso 1 de Consulta: Solicitar Código de Referencia al Usuario
+    function stepBookingLookupPrompt() {
       session.step = 'LOOKUP_BOOKING';
+      session.bookingCode = null;
       updateSessionInspector();
 
       showTyping(() => {
         addIncoming(
-          `📄 <strong>Consulta de Reserva VeneStay</strong><br><br>` +
-          `• <strong>Código:</strong> REF: cKIWPiVZ<br>` +
-          `• <strong>Estado:</strong> 🟢 Confirmada (Anticipo 20% en Custodia)<br>` +
-          `• <strong>Alojamiento:</strong> Confortable apartamento con vista y acceso al mar en Lechería<br>` +
-          `• <strong>Fechas:</strong> 15/09/2026 ➔ 20/09/2026<br>` +
-          `• <strong>Anfitrión:</strong> Luis Zabala (+58 412-555-8899)<br>` +
-          `• 📍 <strong>Ubicación GPS:</strong> <a href="#" style="color:#38bdf8;">https://maps.app.goo.gl/venestay-lecheria</a><br><br>` +
-          `💰 <strong>Detalle Financiero:</strong><br>` +
-          `• Anticipo 20% (Custodia): $90.00 USD<br>` +
-          `• Saldo 80% (Check-in): $360.00 USD`
+          `📅 <strong>Consulta de Estado de Reserva</strong><br><br>` +
+          `Por favor escribe aquí abajo el <strong>código de referencia</strong> de tu reserva (ejemplo: <code>REF: cKIWPiVZ</code> o <code>cKIWPiVZ</code>):<br><br>` +
+          `📩 <strong>¿Dónde encontrar tu código?</strong><br>` +
+          `• Te lo enviamos a tu <strong>correo electrónico</strong> al concretar tu reserva (busca el correo de confirmación de VeneStay en tu bandeja de entrada o spam).<br>` +
+          `• También puedes consultarlo en la web dentro de tu cuenta en la sección <strong>Mis Viajes</strong>.<br><br>` +
+          `<em>💡 Si no tienes el código a la mano, puedes presionar "Hablar con un Asesor" para ubicar tu reserva por tu número de teléfono.</em>`
         );
 
         setTimeout(() => {
           renderStepInteractive(
-            '¿Qué deseas hacer a continuación?',
+            'Ingresa tu código:',
             [
-              { label: '🏖️ Buscar Otro Hospedaje', handler: () => step1Dates() },
-              { label: '🏠 Menú Principal', handler: () => stepMainMenu() }
+              { label: '⚡ Usar código de prueba (REF: cKIWPiVZ)', isAccent: true, handler: () => { addOutgoing('REF: cKIWPiVZ'); processBookingCode('cKIWPiVZ'); } },
+              { label: '👤 Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+              { label: '🏠 Volver al Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
             ]
           );
+          if (userInput) userInput.focus();
         }, 300);
       });
+    }
+
+    // Paso 2 de Consulta: Procesar el código ingresado por el usuario
+    function processBookingCode(rawCode) {
+      session.step = 'BOOKING_RESULT';
+      session.bookingCode = rawCode;
+      updateSessionInspector();
+
+      const cleanCode = rawCode.replace(/ref:\s*/i, '').trim();
+
+      showTyping(() => {
+        addIncoming(`🔎 <em>Consultando la base de datos de reservas de VeneStay...</em>`);
+
+        showTyping(() => {
+          // Si coincide con la reserva de prueba o contiene ckiw
+          if (cleanCode.toLowerCase().includes('ckiw') || cleanCode.toLowerCase().includes('ven-')) {
+            addIncoming(
+              `📄 <strong>Reserva Confirmada — VeneStay</strong><br><br>` +
+              `• <strong>Código de Referencia:</strong> <code>REF: cKIWPiVZ</code><br>` +
+              `• <strong>Estado:</strong> 🟢 Confirmada (Anticipo 20% en Custodia)<br>` +
+              `• <strong>Alojamiento:</strong> Confortable apartamento con vista y acceso al mar en Lechería<br>` +
+              `• <strong>Fechas:</strong> 15/09/2026 ➔ 20/09/2026 (5 noches)<br>` +
+              `• <strong>Huéspedes:</strong> 2 adultos<br>` +
+              `• <strong>Anfitrión:</strong> Luis Zabala (+58 412-555-8899)<br>` +
+              `• 📍 <strong>Ubicación GPS:</strong> <a href="https://maps.app.goo.gl/venestay-lecheria" target="_blank" style="color:#38bdf8; text-decoration:underline;">Ver en Google Maps</a><br><br>` +
+              `💰 <strong>Detalle Financiero:</strong><br>` +
+              `• Anticipo 20% pagado (en Custodia): <strong>$90.00 USD</strong><br>` +
+              `• Saldo 80% pendiente al Check-in: <strong>$360.00 USD</strong> (Pago Móvil / USDT / Efectivo)`
+            );
+
+            setTimeout(() => {
+              renderStepInteractive(
+                '¿Qué deseas hacer a continuación?',
+                [
+                  { label: '🏖️ 1. Buscar Hospedaje', handler: () => { addOutgoing('Buscar Hospedaje'); step1Dates(); } },
+                  { label: '👤 2. Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+                  { label: '🏠 3. Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
+                ]
+              );
+            }, 350);
+          } else {
+            // Código no encontrado
+            addIncoming(
+              `❌ <strong>No se encontró la reserva</strong><br><br>` +
+              `No encontramos ninguna reserva activa asociada al código <strong>"${rawCode}"</strong> para este número de teléfono.<br><br>` +
+              `📩 <strong>¿Dónde encontrarlo?</strong> Revisa el correo electrónico de confirmación que te enviamos al concretar tu reserva o búscalo en la web en <strong>Mis Viajes</strong>.<br><br>` +
+              `💡 <em>Si necesitas ayuda, pulsa "Hablar con un Asesor" para ubicar tu reserva por tus datos de contacto.</em>`
+            );
+
+            setTimeout(() => {
+              renderStepInteractive(
+                'Opciones disponibles:',
+                [
+                  { label: '🔄 Intentar con otro código', handler: () => stepBookingLookupPrompt() },
+                  { label: '👤 Hablar con un Asesor', isAccent: true, handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+                  { label: '🏠 Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
+                ]
+              );
+            }, 350);
+          }
+        }, 500);
+      }, 300);
     }
 
     // Asesor Humano
@@ -1489,13 +1628,25 @@
         const lower = text.toLowerCase();
         if (lower.includes('menu') || lower.includes('hola') || lower.includes('inicio') || lower === '0') {
           stepMainMenu();
+        } else if (session.step === 'LOOKUP_BOOKING') {
+          // El usuario ingresó su código de referencia
+          processBookingCode(text);
+        } else if (session.step === 'BOOKING_RESULT') {
+          if (lower === '1') step1Dates();
+          else if (lower === '2') showAdvisor();
+          else if (lower === '3' || lower === '0') stepMainMenu();
+          else stepMainMenu();
         } else if (lower.includes('reserva') || lower.includes('ref') || lower.includes('ckiw') || lower.includes('ven-')) {
-          showBookingLookup();
+          if (lower.includes('ckiw') || lower.includes('ref:')) {
+            processBookingCode(text);
+          } else {
+            stepBookingLookupPrompt();
+          }
         } else if (lower.includes('asesor') || lower.includes('humano')) {
           showAdvisor();
         } else if (session.step === 'MAIN_MENU') {
           if (lower === '1') step1Dates();
-          else if (lower === '2') showBookingLookup();
+          else if (lower === '2') stepBookingLookupPrompt();
           else if (lower === '3') showAdvisor();
           else stepMainMenu();
         } else if (session.step === 'STEP_1_DATES') {
@@ -1510,11 +1661,27 @@
           else step2Capacity();
         } else if (session.step === 'STEP_3_PRICE') {
           if (lower === '1') {
-            const pk = session.capacityKey === '1-2' ? 'price_1_eco' : session.capacityKey === '3-4' ? 'price_2_mid' : 'price_3_mid';
+            const pk = session.capacityKey === '1-2' ? 'price_1_eco' : session.capacityKey === '3-4' ? 'price_2_eco' : 'price_3_eco';
             choosePrice(pk, 'Opción 1');
-          } else {
-            const pk = session.capacityKey === '1-2' ? 'price_1_mid' : session.capacityKey === '3-4' ? 'price_2_lux' : 'price_3_high';
+          } else if (lower === '2') {
+            const pk = session.capacityKey === '1-2' ? 'price_1_mid' : session.capacityKey === '3-4' ? 'price_2_mid' : 'price_3_mid';
             choosePrice(pk, 'Opción 2');
+          } else if (lower === '3') {
+            const pk = session.capacityKey === '1-2' ? 'price_1_high' : session.capacityKey === '3-4' ? 'price_2_high' : 'price_3_high';
+            choosePrice(pk, 'Opción 3');
+          } else {
+            const pk = session.capacityKey === '1-2' ? 'price_1_eco' : session.capacityKey === '3-4' ? 'price_2_eco' : 'price_3_eco';
+            choosePrice(pk, 'Opción 1');
+          }
+        } else if (session.step === 'STEP_4_RESULT_AND_URL') {
+          if (lower === '1') {
+            step1Dates();
+          } else if (lower === '2') {
+            showAdvisor();
+          } else if (lower === '3' || lower === '0') {
+            stepMainMenu();
+          } else {
+            stepMainMenu();
           }
         } else {
           stepMainMenu();

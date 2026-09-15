@@ -194,7 +194,7 @@ export const whatsappWebhook = functions
 
           // Si mediaUrl ya fue enviado con la ficha, el fallback solo debe enviar las opciones de cierre (sin repetir la ficha ni la foto)
           const fallbackText = botResponse.mediaUrl
-            ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta*\n2️⃣ 🏠 *Menú Principal*\n\n_Responde 1 o 2_`
+            ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta en Lechería*\n2️⃣ 👤 *Hablar con un Asesor*\n3️⃣ 🏠 *Menú Principal*\n\n_Responde 1, 2 o 3_`
             : botResponse.textMessage;
 
           if (checked.status === 'failed' || checked.status === 'undelivered') {
@@ -227,7 +227,7 @@ export const whatsappWebhook = functions
 
           try {
             const fallbackText = botResponse.mediaUrl
-              ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta*\n2️⃣ 🏠 *Menú Principal*\n\n_Responde 1 o 2_`
+              ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta en Lechería*\n2️⃣ 👤 *Hablar con un Asesor*\n3️⃣ 🏠 *Menú Principal*\n\n_Responde 1, 2 o 3_`
               : botResponse.textMessage;
 
             const twilioClient = twilio(accountSid, authToken);

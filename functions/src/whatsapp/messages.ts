@@ -94,11 +94,14 @@ export function buildListingCardResponse(listing: ListingSearchResult): BotStepR
 export function buildBookingCardResponse(booking: BookingLookupResult): BotStepResponse {
   if (!booking.found) {
     return {
-      nextStep: 'MAIN_MENU',
+      nextStep: 'LOOKUP_BOOKING',
       textMessage:
-        `❌ ${booking.message || 'No se encontró la reserva solicitada.'}\n\n` +
-        `_Verifica que estés escribiendo desde el mismo número de teléfono con el que realizaste la reserva._\n\n` +
-        `Escribe *0* o *MENU* para volver al inicio.`,
+        `❌ *No se encontró la reserva solicitada.*\n\n` +
+        `No se encontró ninguna reserva activa asociada a ese código para este número de teléfono.\n\n` +
+        `📩 *¿Dónde encontrar tu código?*\n` +
+        `• Te lo enviamos a tu *correo electrónico* al concretar tu reserva.\n` +
+        `• También puedes consultarlo en la web dentro de tu cuenta en la sección *Mis Viajes*.\n\n` +
+        `💡 _Escribe tu código nuevamente, responde 'ASESOR' para atención personalizada, o '0' para Menú._`,
     };
   }
 
@@ -124,8 +127,9 @@ export function buildBookingCardResponse(booking: BookingLookupResult): BotStepR
     `• Saldo 80% (Check-in): $${booking.remainingAmount?.toFixed(2)} USD\n\n` +
     `────────────────────\n` +
     `¿Qué deseas hacer a continuación?\n` +
-    `1️⃣ 🏖️ *Buscar Otro Hospedaje*\n` +
-    `2️⃣ 🏠 *Menú Principal*`;
+    `1️⃣ 🏖️ *Buscar Hospedaje*\n` +
+    `2️⃣ 👤 *Hablar con un Asesor*\n` +
+    `3️⃣ 🏠 *Menú Principal*`;
 
   return {
     nextStep: 'MAIN_MENU',
