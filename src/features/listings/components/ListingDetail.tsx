@@ -521,6 +521,9 @@ export const ListingDetail: React.FC<ListingDetailProps> = (props) => {
                           longitude={currentListing.longitude}
                           locationName={currentListing.location}
                           manualAddress={currentListing.manualAddress}
+                          currentListingId={currentListing.id}
+                          currentPrice={currentListing.pricePerNight}
+                          currentImage={currentListing.images?.[0]}
                         />
                       </Suspense>
 

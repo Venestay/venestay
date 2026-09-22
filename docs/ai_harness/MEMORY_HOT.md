@@ -34,11 +34,16 @@ _Sprint: S00 / S05 — WhatsApp Bot Resiliente & Simulador Local · Actualizado:
 
 ```text
 SPRINT    : S05 / S00 (WhatsApp Bot Resiliente & Sincronización Backend)
-QA_GATE   : PASS | Backend Prod Desplegado 100% con SIDs v2 | Tests 4/4 OK | 2026-09-13
+QA_GATE   : PASS | Backend Prod Desplegado 100% | Sandbox Flows Creado (public/sandbox/) | 2026-09-16
 BLOQUEANTE: ninguno
 RAMA_LOCAL: qa (sincronizada con cerz30/qa)
-TURNO_REANCLA: 9
+TURNO_REANCLA: 24
 ```
+
+### Entorno Sandbox Creado (2026-09-16):
+- **`public/sandbox/whatsapp_bot_flows.html`**: Creado de forma 100% autónoma sin modificar `public/whatsapp_bot_demo.html`.
+- Incorpora: WhatsApp Flows Datepicker navegable, Galería In-Chat, Escrow 20/80 dinámico, Registro Low-Friction de huésped (foto de documento/cédula vía cámara/archivo o texto, sin CNE), carga real/simulada de voucher y confirmación con código `REF: VEN-XXXXXX`. Consérvanse las 7 plantillas Twilio v2 y las 11 propiedades de Lechería.
+
 
 ---
 
@@ -126,6 +131,10 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
+| 2026-09-22 | Ruta Pública Mapa Interactivo /mapa y Botón Compartir (SPEC-PUBLIC-EXPLORE-MAP-ROUTE-001) | COMPLETADO | PASS | Creada la página pública `src/pages/PublicMapPage.tsx` con rutas `/mapa` y `/map` en `App.tsx`. Centrado panorámico en Lechería (`lat: 10.2030, lng: -64.6880`, `zoom: 14`) con pastillas de precio interactivas (`$XX`) y recuadro emergente `InfoWindow`. Header superior con marca VeneStay, contador en vivo de inventario, botón nativo Compartir (`navigator.share` / `clipboard`) y botón al catálogo. Añadido botón flotante *"Ver en Mapa"* en `Home.tsx`. Verificado con `tsc` (0 errores), ESLint (0 errores) y suites Playwright superadas al 100% (4/4 tests pass). |
+| 2026-09-22 | Recuadro Emergente InfoWindow con Enlace a Propiedad (SPEC-LISTING-MAP-PRICE-POPUP-001) | COMPLETADO | PASS | Implementado recuadro emergente anclado al marcador seleccionado (`InfoWindow` de `@react-google-maps/api`) en `ListingMap.tsx`. Al pulsar el precio, despliega miniatura fotográfica, badge de disponibilidad/actual, precio por noche y título interactivo con enlace `href="/listing/:id"` y `target="_blank"` para abrir la propiedad en una nueva pestaña sin perder el contexto. Verificado con `tsc` (0 errores), ESLint (0 errores) y suite Playwright `tests/e2e/listing-map-properties.spec.ts` superada al 100% (2/2 tests pass). |
+| 2026-09-22 | Mapa Listings con Vecindario y Zoom Dinámico (SPEC-LISTING-MAP-ALL-PROPERTIES-PRICES-001) | COMPLETADO | PASS | Implementada visualización de propiedades publicadas con coordenadas en Google Maps desde el detalle de listing. Adaptabilidad de zoom: zoom >= 14 muestra pastillas SVG con precios ($XX), zoom < 14 muestra pines compactos minimalistas. Clic en marcador despliega tarjeta flotante con vista previa y enlace a ficha. Cero costo adicional en Google Cloud Blaze (0 llamadas a Places/Geocoding API, 0 llamadas adicionales de Map Load por zoom). Suite Playwright tests/e2e/listing-map-properties.spec.ts ejecutada y superada al 100% (2/2 tests pass). |
+| 2026-09-22 | Blindaje Edición Fotográfica en .gitignore (SPEC-GITIGNORE-PHOTO-EDITING-001) | COMPLETADO | PASS | Añadidas reglas a `.gitignore` para excluir carpetas de fotos inmobiliarias (`docs/Fotos propiedad/`, `docs/Fotos propiedad editadas/`, `docs/Fotos*/`, `.tempmediaStorage/`), proyectos de Photoshop/Affinity/GIMP (`*.psd`, `*.psb`, `*.afphoto`, `*.afdesign`, `*.xcf`), catálogos y metadatos de Lightroom/Capture One/Camera Raw (`*.lrcat*`, `*.xmp`, `.captureone/`, `*.cos`, `*.cop`), formatos RAW de cámara (`*.raw`, `*.dng`, `*.cr2`, `*.cr3`, `*.nef`, `*.arw`, etc.) y exportaciones maestras TIFF/HDR (`*.tif`, `*.tiff`, `*.hdr`, `*.exr`). Verificado con `git status` y `git check-ignore -v`. |
 | 2026-09-13 | Conexión Content SIDs v2 y Despliegue Bot WhatsApp (SPEC-WHATSAPP-BOT-SIDS-V2-001) | COMPLETADO | PASS | Conectados los 4 nuevos Content SIDs v2 (`HX7d1788ba93bf2d43fc39fcb90ed225ad`, `HXc938dd6c0c4b810a66c354dee595b578`, `HX22c5bc78339365e53d8d26be2f9fe656`, `HX616d60b5aab191c6d778b40267b2e170`) en `interactive.ts`, `public/whatsapp_bot_demo.html` y `twilio_content_templates_setup.md`. 4/4 suites de pruebas pasan al 100%, compilación TypeScript 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción (Job ID: 1789314929472). Health check 200 OK. |
 | 2026-09-12 | Sincronización Backend Cloud Functions Bot WhatsApp (SPEC-WHATSAPP-BOT-BACKEND-SYNC-001) | COMPLETADO | PASS | Trasladados los 3 rangos de precio por capacidad ($50-$300 USD) sin etiquetas de ubicación en `services.ts`, `interactive.ts` y `handler.ts`. Menú post-resultado con opción 2 a Asesor directo. Flujo de consulta de reserva amigable con orientación de correo y Mis Viajes en `messages.ts` y `handler.ts`. 4/4 suites de pruebas pasan al 100%, compilación exitosa y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción en Firebase (Job ID: 1789240429548). |
 | 2026-09-12 | Blindaje Raíz de Gobernanza SDD & Git Push (SPEC-SDD-SPEC-BEFORE-CODE-ENFORCEMENT-001) | COMPLETADO | PASS | Reforzadas directivas en GEMINI.md, agents.md, MEMORY_HOT.md y .cursorrules: 1) Prohibido modificar archivos sin spec previa aprobada por el usuario en turno anterior (freno de mano de herramientas). 2) Prohibición estricta de git push a cualquier rama o remoto sin autorización explícita previa del usuario. |

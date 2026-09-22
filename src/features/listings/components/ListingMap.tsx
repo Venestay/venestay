@@ -1,25 +1,69 @@
-import React from 'react';
-import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import React, { useState, useEffect, useCallback } from 'react';
+import { GoogleMap, useLoadScript, Marker, InfoWindow } from '@react-google-maps/api';
 import {
   GOOGLE_MAPS_API_KEY,
   MAPS_LIBRARIES,
   DEFAULT_MAP_OPTIONS,
   useMapsAuthCheck,
 } from '@/lib/maps';
-import { MapPin, Globe, ShieldAlert } from 'lucide-react';
+import { MapPin, Globe, ShieldAlert, ExternalLink } from 'lucide-react';
+import * as listingService from '@/services/listing-service';
+import { Listing } from '@/types';
 
 interface ListingMapProps {
   latitude?: number;
   longitude?: number;
   locationName: string;
   manualAddress?: string;
+  currentListingId?: string;
+  currentPrice?: number;
+  currentImage?: string;
 }
+
+// Generadores de SVGs vectoriales ligeros (0 llamadas a API)
+const createPricePillSvg = (price: number, isCurrent: boolean) => {
+  const bg = isCurrent ? '#C5A059' : '#0B1120';
+  const text = isCurrent ? '#0B1120' : '#FFFFFF';
+  const border = isCurrent ? '#0B1120' : '#C5A059';
+  const priceText = `$${price}`;
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="68" height="34" viewBox="0 0 68 34">
+      <defs>
+        <filter id="shadow-${price}-${isCurrent ? 'curr' : 'other'}" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.35"/>
+        </filter>
+      </defs>
+      <rect x="2" y="2" width="64" height="24" rx="12" fill="${bg}" stroke="${border}" stroke-width="2" filter="url(#shadow-${price}-${isCurrent ? 'curr' : 'other'})"/>
+      <polygon points="30,26 38,26 34,32" fill="${bg}"/>
+      <text x="34" y="18" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="900" fill="${text}" text-anchor="middle">${priceText}</text>
+    </svg>
+  `;
+};
+
+const createCompactPinSvg = (isCurrent: boolean) => {
+  const fill = isCurrent ? '#C5A059' : '#0B1120';
+  const stroke = isCurrent ? '#0B1120' : '#C5A059';
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+      <defs>
+        <filter id="dot-shadow-${isCurrent ? 'curr' : 'other'}" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.35"/>
+        </filter>
+      </defs>
+      <circle cx="12" cy="12" r="${isCurrent ? 9 : 7}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" filter="url(#dot-shadow-${isCurrent ? 'curr' : 'other'})"/>
+      ${isCurrent ? '<circle cx="12" cy="12" r="3" fill="#0B1120"/>' : ''}
+    </svg>
+  `;
+};
 
 export const ListingMap: React.FC<ListingMapProps> = ({
   latitude,
   longitude,
   locationName,
   manualAddress,
+  currentListingId,
+  currentPrice,
+  currentImage,
 }) => {
   const { isLoaded, loadError: scriptLoadError } = useLoadScript({
     googleMapsApiKey: GOOGLE_MAPS_API_KEY,
@@ -37,18 +81,47 @@ export const ListingMap: React.FC<ListingMapProps> = ({
     lng: longitude || defaultLng,
   };
 
+  const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [zoom, setZoom] = useState<number>(15);
+  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  const [otherListings, setOtherListings] = useState<Listing[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = listingService.subscribeToListings((data) => {
+      const valid = data.filter(
+        (item) =>
+          typeof item.latitude === 'number' &&
+          typeof item.longitude === 'number' &&
+          !isNaN(item.latitude) &&
+          !isNaN(item.longitude)
+      );
+      setOtherListings(valid);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const onMapLoad = useCallback((mapInstance: google.maps.Map) => {
+    setMap(mapInstance);
+    const initialZoom = mapInstance.getZoom();
+    if (typeof initialZoom === 'number') {
+      setZoom(initialZoom);
+    }
+  }, []);
+
+  const onZoomChanged = useCallback(() => {
+    if (map) {
+      const currentZoom = map.getZoom();
+      if (typeof currentZoom === 'number') {
+        setZoom(currentZoom);
+      }
+    }
+  }, [map]);
+
   const handleOpenExternalMap = () => {
     const lat = latitude || defaultLat;
     const lng = longitude || defaultLng;
     window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank');
   };
-
-  const markerIconSvg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="#C5A059" stroke="#0B1120" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-      <polyline points="9 22 9 12 15 12 15 22"/>
-    </svg>
-  `;
 
   return (
     <div className="group relative h-96 w-full overflow-hidden rounded-[40px] border-8 border-gray-100 bg-gray-50 shadow-2xl">
@@ -58,16 +131,124 @@ export const ListingMap: React.FC<ListingMapProps> = ({
           center={mapCenter}
           zoom={15}
           options={DEFAULT_MAP_OPTIONS}
+          onLoad={onMapLoad}
+          onZoomChanged={onZoomChanged}
         >
+          {/* Vecinos / Otras propiedades publicadas */}
+          {window.google &&
+            otherListings
+              .filter((item) => item.id !== currentListingId && item.latitude && item.longitude)
+              .map((item) => {
+                const isDetailZoom = zoom >= 14;
+                const iconSvg = isDetailZoom
+                  ? createPricePillSvg(item.pricePerNight, false)
+                  : createCompactPinSvg(false);
+                const size = isDetailZoom
+                  ? new window.google.maps.Size(68, 34)
+                  : new window.google.maps.Size(24, 24);
+                const anchor = isDetailZoom
+                  ? new window.google.maps.Point(34, 34)
+                  : new window.google.maps.Point(12, 12);
+
+                return (
+                  <Marker
+                    key={item.id}
+                    position={{ lat: item.latitude!, lng: item.longitude! }}
+                    icon={{
+                      url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(iconSvg),
+                      scaledSize: size,
+                      anchor: anchor,
+                    }}
+                    zIndex={100}
+                    onClick={() => setSelectedListing(item)}
+                  />
+                );
+              })}
+
+          {/* Propiedad Actual (Destacada en Dorado con zIndex superior) */}
           {latitude && longitude && window.google && (
             <Marker
               position={{ lat: latitude, lng: longitude }}
               icon={{
-                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(markerIconSvg),
-                scaledSize: new window.google.maps.Size(40, 40),
-                anchor: new window.google.maps.Point(20, 40),
+                url:
+                  'data:image/svg+xml;charset=UTF-8,' +
+                  encodeURIComponent(
+                    zoom >= 14 && typeof currentPrice === 'number'
+                      ? createPricePillSvg(currentPrice, true)
+                      : createCompactPinSvg(true)
+                  ),
+                scaledSize:
+                  zoom >= 14 && typeof currentPrice === 'number'
+                    ? new window.google.maps.Size(68, 34)
+                    : new window.google.maps.Size(26, 26),
+                anchor:
+                  zoom >= 14 && typeof currentPrice === 'number'
+                    ? new window.google.maps.Point(34, 34)
+                    : new window.google.maps.Point(13, 13),
               }}
+              zIndex={9999}
+              onClick={() =>
+                setSelectedListing({
+                  id: currentListingId || 'current',
+                  title: locationName,
+                  pricePerNight: currentPrice || 0,
+                  location: locationName,
+                  manualAddress: manualAddress,
+                  latitude: latitude,
+                  longitude: longitude,
+                  images: currentImage ? [currentImage] : [],
+                } as Listing)
+              }
             />
+          )}
+
+          {/* Recuadro emergente InfoWindow anclado al marcador seleccionado */}
+          {selectedListing && selectedListing.latitude && selectedListing.longitude && window.google && (
+            <InfoWindow
+              position={{ lat: selectedListing.latitude, lng: selectedListing.longitude }}
+              onCloseClick={() => setSelectedListing(null)}
+              options={{
+                pixelOffset: new window.google.maps.Size(0, zoom >= 14 ? -36 : -26),
+              }}
+            >
+              <div className="p-1 max-w-[210px] font-sans text-brand-navy">
+                <a
+                  href={`/listing/${selectedListing.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block focus:outline-none"
+                >
+                  {selectedListing.images?.[0] ? (
+                    <img
+                      src={selectedListing.images[0]}
+                      alt={selectedListing.title}
+                      className="w-full h-24 object-cover rounded-xl mb-2 shadow-xs transition-opacity group-hover:opacity-90"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=400&q=80';
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-24 bg-gray-100 rounded-xl mb-2 flex items-center justify-center text-gray-400">
+                      <MapPin className="h-6 w-6" />
+                    </div>
+                  )}
+                  <div className="mb-1 flex items-center justify-between gap-1">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-brand-500">
+                      {selectedListing.id === currentListingId ? 'Propiedad Actual' : 'Disponible'}
+                    </span>
+                    <ExternalLink className="h-2.5 w-2.5 text-gray-400 group-hover:text-brand-500 transition-colors" />
+                  </div>
+                  <h5 className="text-xs font-black leading-tight line-clamp-2 text-slate-800 group-hover:text-brand-500 transition-colors">
+                    {selectedListing.title}
+                  </h5>
+                  <p className="mt-1.5 text-xs font-black text-brand-navy">
+                    ${selectedListing.pricePerNight}{' '}
+                    <span className="text-[10px] font-semibold text-slate-500">/ noche</span>
+                  </p>
+                </a>
+              </div>
+            </InfoWindow>
           )}
         </GoogleMap>
       ) : (
@@ -123,25 +304,26 @@ export const ListingMap: React.FC<ListingMapProps> = ({
 
       {/* Slide overlay on hover */}
       <div className="absolute right-6 bottom-6 left-6 translate-y-4 rounded-3xl border border-white bg-white/90 p-6 opacity-0 shadow-xl backdrop-blur-md transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-        <div className="flex items-center justify-between">
-          <div className="mr-4">
-            <p className="text-brand-500 mb-1 text-[10px] font-black tracking-widest uppercase">
-              Dirección Exacta
-            </p>
-            <p className="text-brand-navy line-clamp-1 text-sm font-black">
-              {manualAddress || locationName}
-            </p>
+          <div className="flex items-center justify-between">
+            <div className="mr-4">
+              <p className="text-brand-500 mb-1 text-[10px] font-black tracking-widest uppercase">
+                Dirección Exacta
+              </p>
+              <p className="text-brand-navy line-clamp-1 text-sm font-black">
+                {manualAddress || locationName}
+              </p>
+            </div>
+            <button
+              onClick={handleOpenExternalMap}
+              className="bg-brand-navy hover:bg-brand-500 hover:text-brand-navy shrink-0 rounded-xl px-5 py-2.5 text-[10px] font-black tracking-widest text-white uppercase transition-all"
+            >
+              Ver en Google Maps
+            </button>
           </div>
-          <button
-            onClick={handleOpenExternalMap}
-            className="bg-brand-navy hover:bg-brand-500 hover:text-brand-navy shrink-0 rounded-xl px-5 py-2.5 text-[10px] font-black tracking-widest text-white uppercase transition-all"
-          >
-            Ver en Google Maps
-          </button>
         </div>
-      </div>
     </div>
   );
 };
 
 export default ListingMap;
+

@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeneStay WhatsApp Bot - Sandbox Interactivo (Flows + Escrow 20/80)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wa-bg: #0b141a;
+      --wa-chat-bg: #0d171d;
+      --wa-incoming: #202c33;
+      --wa-outgoing: #005c4b;
+      --wa-header: #1f2c34;
+      --wa-text-primary: #e9edef;
+      --wa-text-secondary: #8696a0;
+      --wa-btn-border: #374248;
+      --wa-btn-text: #00a884;
+      --wa-btn-active: #182229;
+      --brand-accent: #38bdf8;
+      --brand-gold: #c5a059;
+      --brand-teal: #00a884;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #132431 0%, #06090d 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 16px;
+      color: #fff;
+    }
+
+    .header-banner {
+      text-align: center;
+      margin-bottom: 18px;
+      max-width: 840px;
+    }
+
+    .header-banner h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #38bdf8, #00a884);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .header-banner p {
+      color: var(--wa-text-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .banner-tags {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .banner-tag {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #38bdf8;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    .sandbox-badge {
+      background: rgba(197, 160, 89, 0.15);
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      color: #c5a059;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .main-workspace {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .phone-container {
+      width: 100%;
+      max-width: 420px;
+      height: 850px;
+      background: var(--wa-chat-bg);
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 8px #1f2c34;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .chat-header {
+      background: var(--wa-header);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      z-index: 10;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00a884, #0b1120);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 16px;
+      border: 2px solid #00a884;
+    }
+
+    .header-info {
+      flex: 1;
+    }
+
+    .header-info h2 {
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-verified {
+      background: #00a884;
+      color: #0b141a;
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .header-info p {
+      font-size: 11.5px;
+      color: var(--wa-text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mode-toggle {
+      background: #2a3942;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #38bdf8;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-reset {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 12px 36px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .date-badge {
+      align-self: center;
+      background: #182229;
+      color: var(--wa-text-secondary);
+      font-size: 10.5px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      position: relative;
+      word-wrap: break-word;
+      animation: fadeIn 0.2s ease-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.incoming {
+      align-self: flex-start;
+      background: var(--wa-incoming);
+      color: var(--wa-text-primary);
+      border-top-left-radius: 2px;
+    }
+
+    .msg.outgoing {
+      align-self: flex-end;
+      background: var(--wa-outgoing);
+      color: #fff;
+      border-top-right-radius: 2px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--wa-text-secondary);
+      float: right;
+      margin-left: 8px;
+      margin-top: 4px;
+    }
+
+    .interactive-card {
+      align-self: flex-start;
+      max-width: 92%;
+      width: 92%;
+      background: var(--wa-incoming);
+      border-radius: 10px;
+      border-top-left-radius: 2px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      animation: fadeIn 0.2s ease-out;
+      flex-shrink: 0;
+    }
+
+    .card-content {
+      padding: 10px 12px;
+      color: var(--wa-text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .card-buttons {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .wa-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--wa-btn-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+      flex-shrink: 0;
+      min-height: 38px;
+    }
+
+    .wa-btn:last-child {
+      border-bottom: none;
+    }
+
+    .wa-btn:hover {
+      background: var(--wa-btn-active);
+    }
+
+    .wa-btn.btn-accent {
+      color: #38bdf8;
+    }
+
+    /* Estilos del Calendario Dinámico (WhatsApp Flows Datepicker) */
+    .calendar-container {
+      background: #182229;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #38bdf8;
+    }
+
+    .cal-nav-btn {
+      background: #2a3942;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .cal-nav-btn:hover {
+      background: #374248;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .calendar-day-label {
+      font-size: 10px;
+      color: var(--wa-text-secondary);
+      font-weight: 600;
+      padding: 3px 0;
+    }
+
+    .calendar-day {
+      font-size: 11.5px;
+      padding: 6px 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+
+    .calendar-day:hover:not(.disabled) {
+      background: rgba(0, 168, 132, 0.35);
+      color: #fff;
+    }
+
+    .calendar-day.disabled {
+      color: #374248;
+      background: transparent;
+      cursor: not-allowed;
+    }
+
+    .calendar-day.selected-start,
+    .calendar-day.selected-end {
+      background: #00a884 !important;
+      color: #0b141a !important;
+      font-weight: 700;
+    }
+
+    .calendar-day.in-range {
+      background: rgba(0, 168, 132, 0.22);
+      color: #38bdf8;
+    }
+
+    .property-card-container {
+      align-self: flex-start;
+      max-width: 92%;
+      background: var(--wa-incoming);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      animation: fadeIn 0.25s ease-out;
+      flex-shrink: 0;
+    }
+
+    .property-img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+      background: #2a3942;
+    }
+
+    .property-body {
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--wa-text-primary);
+      line-height: 1.45;
+    }
+
+    .property-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .property-price {
+      font-size: 13.5px;
+      color: #38bdf8;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .property-amenities-box {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+      background: var(--wa-incoming);
+      padding: 8px 14px;
+      border-radius: 14px;
+      border-top-left-radius: 0;
+      gap: 4px;
+    }
+
+    .typing-indicator span {
+      width: 6px;
+      height: 6px;
+      background: var(--wa-text-secondary);
+      border-radius: 50%;
+      display: inline-block;
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    .chat-footer {
+      background: var(--wa-header);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: #2a3942;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 20px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-input::placeholder {
+      color: var(--wa-text-secondary);
+    }
+
+    .btn-send {
+      width: 38px;
+      height: 38px;
+      background: #00a884;
+      border-radius: 50%;
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .debug-sidebar {
+      flex: 1;
+      max-width: 720px;
+      background: rgba(31, 44, 52, 0.7);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 850px;
+      overflow-y: auto;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--wa-text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #00a884;
+      color: #0b141a;
+      box-shadow: 0 2px 8px rgba(0, 168, 132, 0.3);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .sidebar-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-tracker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .step-item {
+      background: #182229;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--wa-text-secondary);
+      transition: all 0.2s;
+    }
+
+    .step-item strong {
+      display: block;
+      color: #fff;
+      font-size: 10.5px;
+      margin-top: 2px;
+    }
+
+    .step-item.active {
+      border-color: #00a884;
+      background: rgba(0, 168, 132, 0.12);
+      color: #00a884;
+    }
+
+    .step-item.completed {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      color: #38bdf8;
+    }
+
+    .db-preview-card {
+      background: #0b141a;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .template-card {
+      background: #182229;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .template-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .template-name {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #fff;
+    }
+
+    .template-sid {
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+      color: #00a884;
+      background: rgba(0, 168, 132, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .template-type-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #2a3942;
+      color: var(--wa-text-secondary);
+    }
+
+    .template-body-text {
+      font-size: 11.5px;
+      color: var(--wa-text-secondary);
+      background: #0b141a;
+      padding: 8px;
+      border-radius: 6px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .template-buttons-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .template-btn-pill {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #38bdf8;
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .listing-mini-card {
+      background: #182229;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .listing-mini-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      background: #2a3942;
+    }
+
+    .listing-mini-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+
+    .listing-mini-title {
+      font-weight: 700;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .listing-mini-price {
+      color: #00a884;
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+      .main-workspace {
+        flex-direction: column;
+        align-items: center;
+      }
+      .debug-sidebar {
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Input oculto para tomar/subir foto de Cédula o Pasaporte (Low Friction) -->
+  <input type="file" id="idDocFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleIdDocUpload(event)" />
+
+  <!-- Input oculto para subir comprobante de pago real -->
+  <input type="file" id="voucherFileInput" accept="image/*" style="display:none;" onchange="handleVoucherUpload(event)" />
+
+  <div class="header-banner">
+    <h1>Bot WhatsApp VeneStay - Sandbox Interactivo</h1>
+    <p>Simulador autónomo de flujos avanzados en Lechería • WhatsApp Flows Datepicker • Escrow 20/80 • Registro Low-Friction con Foto de Cédula</p>
+    <div class="banner-tags">
+      <span class="sandbox-badge">🧪 Entorno Sandbox</span>
+      <span class="banner-tag">📍 Lechería, Anzoátegui</span>
+      <span class="banner-tag">📅 Calendario Navegable (Flows)</span>
+      <span class="banner-tag">📸 Foto de Cédula sin Fricción</span>
+      <span class="banner-tag">🔒 Custodia Escrow 20/80</span>
+      <span class="banner-tag">📎 Carga Real de Vouchers</span>
+    </div>
+  </div>
+
+  <div class="main-workspace">
+    <!-- Teléfono WhatsApp -->
+    <div class="phone-container">
+      <div class="chat-header">
+        <div class="avatar">V</div>
+        <div class="header-info">
+          <h2>VeneStay Bot <span class="badge-verified">SANDBOX</span></h2>
+          <p id="subHeaderStatus">Modo: Botones Interactivos</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-mode-toggle" id="btnModeToggle" onclick="toggleSimulationMode()" title="Alternar entre Botones Nativos y Fallback de Texto">
+            📱 Botones
+          </button>
+          <button class="btn-reset" onclick="restartSimulation()">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="messagesContainer">
+        <div class="date-badge">Hoy</div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <span></span><span></span><span></span>
+      </div>
+
+      <div class="chat-footer">
+        <input type="text" class="chat-input" id="userInput" placeholder="Escribe 'MENU', '1', '2' o tu mensaje..." onkeypress="handleKey(event)" />
+        <button class="btn-send" onclick="sendCustomMessage()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel Lateral de Control & Metadatos GCP -->
+    <div class="debug-sidebar">
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-session')">
+          <span>⚙️</span> Sesión & GCP Sync
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-templates')">
+          <span>📑</span> Plantillas Twilio (7 + Flow)
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-listings')">
+          <span>🏡</span> Propiedades Reales
+        </button>
+      </div>
+
+      <!-- TAB 1: Sesión & Firestore -->
+      <div class="tab-pane active" id="tab-session">
+        <div class="sidebar-title">
+          <span>📍</span> Máquina de Estados (State Machine)
+        </div>
+
+        <div class="step-tracker">
+          <div class="step-item active" id="track-menu">0<strong>Menú</strong></div>
+          <div class="step-item" id="track-step1">1<strong>Fechas</strong></div>
+          <div class="step-item" id="track-step2">2<strong>Huéspedes</strong></div>
+          <div class="step-item" id="track-step3">3<strong>Precios</strong></div>
+          <div class="step-item" id="track-step4">4<strong>Ficha</strong></div>
+          <div class="step-item" id="track-step5">5<strong>Pago 20%</strong></div>
+        </div>
+
+        <div class="sidebar-title" style="margin-top:4px;">
+          <span>🔍</span> Estado en Firestore / GCP (whatsapp_sessions)
+        </div>
+
+        <div class="db-preview-card" id="sessionDataPreview">
+{
+  "city": "Lechería",
+  "currentStep": "MAIN_MENU",
+  "criteria": {}
+}
+        </div>
+
+        <div class="sidebar-title" style="margin-top:4px;">
+          <span>⚡</span> Accesos Rápidos de Prueba
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="stepMainMenu()">
+            🏠 Ir al Menú Principal
+          </button>
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('1-2', 'price_1_eco')">
+            🏖️ Probar: 1-2 Huéspedes • $50 - $65 (3 noches)
+          </button>
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('3-4', 'price_2_eco')">
+            👨‍👩‍👧 Probar: 3-4 Huéspedes • $50 - $70 (3 noches)
+          </button>
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="quickRun('5-8', 'price_3_high')">
+            ⛵ Probar: 5-8 Huéspedes • $160 - $300 (Villas Martinique)
+          </button>
+          <button class="wa-btn" style="background:#182229; border-radius:8px; font-size:12px;" onclick="stepBookingLookupPrompt()">
+            📅 Probar: Consulta de Reserva Existente (REF: cKIWPiVZ)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: Plantillas Twilio Content Builder -->
+      <div class="tab-pane" id="tab-templates">
+        <div class="sidebar-title">
+          <span>📑</span> Plantillas Oficiales Aprobadas en Meta (Content Builder)
+        </div>
+        <p style="font-size:11.5px; color:var(--wa-text-secondary); margin-top:-6px;">
+          Catálogo completo de plantillas configuradas en Twilio con Content SIDs (`HX...`) más el componente de WhatsApp Flow:
+        </p>
+        <div id="templatesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <!-- TAB 3: Inventario Real Lechería -->
+      <div class="tab-pane" id="tab-listings">
+        <div class="sidebar-title">
+          <span>🏡</span> Inventario Activo en Firestore (Lechería)
+        </div>
+        <p style="font-size:11.5px; color:var(--wa-text-secondary); margin-top:-6px;">
+          Propiedades reales leídas desde la base de datos de producción con sus amenidades auténticas:
+        </p>
+        <div class="listings-grid" id="listingsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messagesContainer = document.getElementById('messagesContainer');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const userInput = document.getElementById('userInput');
+    const sessionDataPreview = document.getElementById('sessionDataPreview');
+    const subHeaderStatus = document.getElementById('subHeaderStatus');
+    const btnModeToggle = document.getElementById('btnModeToggle');
+    const idDocFileInput = document.getElementById('idDocFileInput');
+    const voucherFileInput = document.getElementById('voucherFileInput');
+
+    // Modo de Simulación: 'interactive' (botones) o 'fallback' (texto numerado TwiML)
+    let simulationMode = 'interactive';
+
+    function toggleSimulationMode() {
+      if (simulationMode === 'interactive') {
+        simulationMode = 'fallback';
+        btnModeToggle.textContent = '📝 Texto';
+        btnModeToggle.style.color = '#c5a059';
+        subHeaderStatus.textContent = 'Modo: Fallback Texto (TwiML)';
+      } else {
+        simulationMode = 'interactive';
+        btnModeToggle.textContent = '📱 Botones';
+        btnModeToggle.style.color = '#38bdf8';
+        subHeaderStatus.textContent = 'Modo: Botones Interactivos';
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+      event.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function scrollToBottom(targetElement) {
+      requestAnimationFrame(() => {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        if (targetElement && targetElement.scrollIntoView) {
+          targetElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+        setTimeout(() => {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 60);
+      });
+    }
+
+    // =========================================================
+    // INVENTARIO REAL DE FIRESTORE (Lechería)
+    // =========================================================
+    const REAL_LISTINGS = [
+      {
+        id: 'listing-1778769400229',
+        title: 'Exclusivo apartamento en Lechería ubicado a 1 min caminando hasta la playa',
+        price: 50,
+        city: 'Lechería',
+        location: 'Calle Arismendi & Carrera 7, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 3,
+        bedrooms: 1,
+        baths: 1,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'TV', 'Cocina equipada', 'Piscina', 'Electrodomésticos', 'Purificador de Agua'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1778769400229%2F1778769624212-n9okc2-sala_final_final.png?alt=media&token=507f94eb-7081-4c6d-9143-5ff8f7f6a107',
+        capacityCategory: '1-2',
+        priceCategory: 'price_1_eco'
+      },
+      {
+        id: 'listing-1781885537196',
+        title: 'Apartamento en Residencia Playa Guaica Lechería',
+        price: 90,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 3,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Cocina equipada', 'Electrodomésticos', 'Piscina', 'Tanque de Agua', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1781885537196%2F1781886030082-aeoaxw-Copia_de_cama_2_sabanas_neutras_1781563147926.png?alt=media&token=f7c9ba0a-e795-40ed-b068-84bcdab8855f',
+        capacityCategory: '1-2',
+        priceCategory: 'price_1_mid'
+      },
+      {
+        id: 'listing-1787571536552',
+        title: 'ALQUILER VACACIONAL MARINA DEL REY',
+        price: 115,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 2,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Piscina', 'Calentador de agua'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1787571536552%2F1787572279615-qmazi7-WhatsApp_Image_2026-08-20_at_9.46.56_PM_(1).jpeg?alt=media&token=12508536-6232-45ab-af2a-cf7f3724238b',
+        capacityCategory: '1-2',
+        priceCategory: 'price_1_high'
+      },
+      {
+        id: 'listing-1779549166840',
+        title: 'Confortable apartamento con vista y acceso al mar en Lechería',
+        price: 60,
+        city: 'Lechería',
+        location: 'Av Américo Vespucio, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 4,
+        bedrooms: 2,
+        baths: 1,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar', 'Planta Eléctrica', 'Lavadora'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1779549166840%2F1780269333586-1dm3jv-Dise%C3%B1o_sin_t%C3%ADtulo_(54).png?alt=media&token=6716355c-dc5d-4912-a1d9-ed5567ffc66f',
+        capacityCategory: '3-4',
+        priceCategory: 'price_2_eco'
+      },
+      {
+        id: 'listing-1788532406466',
+        title: 'Apartamento Doral Frente a la Playa',
+        price: 95,
+        city: 'Lechería',
+        location: 'Av Américo Vespucio, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 4,
+        bedrooms: 2,
+        baths: 1,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'TV', 'Smart TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1788532406466%2F1788532687049-a30w64-WhatsApp_Image_2026-09-04_at_11.46.32_AM_(2).jpeg?alt=media&token=efab901e-143a-47a5-a061-63a14b4fbed9',
+        capacityCategory: '3-4',
+        priceCategory: 'price_2_mid'
+      },
+      {
+        id: 'listing-1787782838575',
+        title: 'Exclusivo Town house vista a la playa',
+        price: 140,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 8,
+        bedrooms: 3,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Tanque de Agua', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1787782838575%2F1787783049681-ipj07v-WhatsApp_Image_2026-08-26_at_7.29.51_PM_(3).jpeg?alt=media&token=674cff44-4bbd-4491-a91c-6cdf662cdf27',
+        capacityCategory: '3-4',
+        priceCategory: 'price_2_high'
+      },
+      {
+        id: 'listing-1780978264836',
+        title: 'Exclusivo apartamento en Lechería.',
+        price: 90,
+        city: 'Lechería',
+        location: 'Av R-8 & Av. Daniel Camejo Octavio, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 2,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Cocina equipada', 'Piscina', 'Tanque de Agua', 'Elementos de seguridad'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780978264836%2F1780978816582-h0en0k-45.png?alt=media&token=dcb1b65a-7e63-4eee-8c8b-26f8b9383a3b',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_eco'
+      },
+      {
+        id: 'listing-1781438231223',
+        title: 'Hermoso Apartamento Duplex cerca de la playa',
+        price: 120,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 10,
+        bedrooms: 3,
+        baths: 3,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Calentador de agua', 'Tanque de Agua'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1781438231223%2F1781438881125-lzvbyo-67.png?alt=media&token=7f33bacf-944e-4a95-a58a-0be18fc16f32',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_mid'
+      },
+      {
+        id: 'listing-1788533268134',
+        title: 'Villa en Urbanización Pueblo Viejo',
+        price: 170,
+        city: 'Lechería',
+        location: 'Av. R-18, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 3,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'TV', 'Piscina', 'Muelle Privado / Acceso al Canal', 'Parrillera / BBQ', 'Vista al Mar'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1788533268134%2F1788533593241-11szia-WhatsApp_Image_2026-09-04_at_9.32.01_AM.jpeg?alt=media&token=9f210d62-0e55-4074-9468-20aef38d44fe',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_high'
+      },
+      {
+        id: 'listing-1781480465137',
+        title: 'Exclusiva Quinta en Villas Martinique',
+        price: 180,
+        city: 'Lechería',
+        location: 'Urbanización Villas Martinique, Av. R-16, Lechería 6016, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 4,
+        baths: 2,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Smart TV', 'Cocina equipada', 'Planta Eléctrica', 'Tanque de Agua', 'Muelle Privado / Acceso al Canal', 'Parrillera / BBQ'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1781480465137%2F1781480880285-pf9toc-82.png?alt=media&token=e25189af-7cd6-4aa6-baa0-772c3263b3f0',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_high'
+      },
+      {
+        id: 'listing-1780275845612',
+        title: 'Casa Bote Exclusiva en Lechería',
+        price: 300,
+        city: 'Lechería',
+        location: 'Lechería, Anzoátegui, Venezuela',
+        maxGuests: 6,
+        bedrooms: 3,
+        baths: 3,
+        amenities: ['WiFi', 'Estacionamiento', 'A/A', 'Piscina', 'Planta Eléctrica', 'Muelle Privado / Acceso al Canal', 'Parrillera / BBQ'],
+        image: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276580750-s9uhiq-Exterior.jpeg?alt=media&token=0fc99c3f-911d-41f5-abe8-ce83f3c1e0a9',
+        capacityCategory: '5-8',
+        priceCategory: 'price_3_high'
+      }
+    ];
+
+    function formatRealAmenities(amenities) {
+      if (!amenities || amenities.length === 0) return '• 🏡 Totalmente amoblada y equipada';
+      const map = [
+        { test: s => s.includes('wifi') || s.includes('internet'), icon: '📶' },
+        { test: s => s.includes('piscina'), icon: '🏊' },
+        { test: s => s.includes('estacionamiento'), icon: '🚗' },
+        { test: s => s.includes('cocina'), icon: '🍳' },
+        { test: s => s.includes('tanque') || s.includes('pozo') || s.includes('agua'), icon: '💧' },
+        { test: s => s.includes('planta') || s.includes('generador'), icon: '⚡' },
+        { test: s => s.includes('tv'), icon: '📺' },
+        { test: s => s.includes('aire') || s.includes('a/a'), icon: '❄️' },
+        { test: s => s.includes('seguridad') || s.includes('vigilancia'), icon: '🔒' },
+        { test: s => s.includes('muelle') || s.includes('canal'), icon: '⚓' },
+        { test: s => s.includes('parrillera') || s.includes('bbq'), icon: '🍖' },
+        { test: s => s.includes('vista al mar'), icon: '🌊' }
+      ];
+
+      return amenities.slice(0, 7).map(a => {
+        const lower = a.toLowerCase();
+        const found = map.find(m => m.test(lower));
+        const icon = found ? found.icon : '✨';
+        return `• ${icon} ${a}`;
+      }).join('<br>');
+    }
+
+    // =========================================================
+    // PLANTILLAS TWILIO CONTENT BUILDER (7 Oficiales + Flow)
+    // =========================================================
+    const TWILIO_TEMPLATES = [
+      {
+        id: 'TWILIO_CS_MAIN_MENU',
+        sid: 'HX9141115a0a1e7141aad23e26df022d80',
+        name: 'venestay_main_menu',
+        type: 'quick-reply',
+        body: 'Hola, {{1}}! Bienvenido a *VeneStay* - tu plataforma de alojamiento en *Lechería, Anzoátegui*\n\n¿En qué te podemos ayudar hoy?',
+        buttons: ['🏖️ Disponibilidad', '📅 Mi Reserva', '👤 Hablar con Asesor']
+      },
+      {
+        id: 'TWILIO_CS_FLOW_CALENDAR',
+        sid: 'HX635c1d9532370cadc195f8064a0c9c84',
+        name: 'venestay_flows_datepicker',
+        type: 'flow-datepicker',
+        body: 'Selecciona tus fechas de Check-in y Check-out en el calendario interactivo de Lechería:',
+        buttonLabel: '🗓️ Abrir Calendario',
+        rows: ['Check-in', 'Check-out', 'Total de Noches']
+      },
+      {
+        id: 'TWILIO_CS_STEP2_CAP',
+        sid: 'HX8f98760118b80a4ac932672a1d9c4bc4',
+        name: 'venestay_step2_capacity',
+        type: 'quick-reply',
+        body: 'Entendido. ¿Para cuántas personas necesitas el alojamiento en Lechería?',
+        buttons: ['👤 1 a 2 Personas', '👨‍👩‍👧 3 a 4 Personas', '🎉 5 a 8 Personas']
+      },
+      {
+        id: 'TWILIO_CS_PRICE_1_2',
+        sid: 'HX7d1788ba93bf2d43fc39fcb90ed225ad',
+        name: 'venestay_price_1_2_v2',
+        type: 'quick-reply',
+        body: 'Opciones para *1 a 2 personas* en Lechería:\nSelecciona tu rango de precio:',
+        buttons: ['💵 $50 - $65', '💵 $70 - $95', '💵 $100 - $140']
+      },
+      {
+        id: 'TWILIO_CS_PRICE_3_4',
+        sid: 'HXc938dd6c0c4b810a66c354dee595b578',
+        name: 'venestay_price_3_4_v2',
+        type: 'quick-reply',
+        body: 'Opciones para *3 a 4 personas* en Lechería:\nSelecciona tu rango de precio:',
+        buttons: ['💵 $50 - $70', '💵 $75 - $95', '💵 $100 - $140']
+      },
+      {
+        id: 'TWILIO_CS_PRICE_5_8',
+        sid: 'HX22c5bc78339365e53d8d26be2f9fe656',
+        name: 'venestay_price_5_8_v2',
+        type: 'quick-reply',
+        body: 'Opciones para *5 a 8 personas* en Lechería:\nSelecciona tu rango de precio:',
+        buttons: ['💵 $65 - $95', '💵 $100 - $150', '💵 $160 - $300']
+      },
+      {
+        id: 'TWILIO_CS_RESULT',
+        sid: 'HX616d60b5aab191c6d778b40267b2e170',
+        name: 'venestay_result_actions_v2',
+        type: 'quick-reply',
+        body: '¿Te gustaría hacer algo más?',
+        buttons: ['🏖️ Nueva Consulta', '👤 Hablar con Asesor', '🏠 Menú Principal']
+      }
+    ];
+
+    function renderTemplatesTab() {
+      const container = document.getElementById('templatesList');
+      container.innerHTML = '';
+
+      TWILIO_TEMPLATES.forEach(tpl => {
+        const card = document.createElement('div');
+        card.className = 'template-card';
+        card.innerHTML = `
+          <div class="template-card-header">
+            <div>
+              <span class="template-name">${tpl.name}</span>
+              <span class="template-type-badge">${tpl.type}</span>
+            </div>
+            <span class="template-sid">${tpl.sid.slice(0, 10)}...</span>
+          </div>
+          <div class="template-body-text">${tpl.body}</div>
+          <div class="template-buttons-preview">
+            ${(tpl.buttons || tpl.rows || []).map(b => `<span class="template-btn-pill">${b}</span>`).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderListingsTab() {
+      const grid = document.getElementById('listingsGrid');
+      grid.innerHTML = '';
+
+      REAL_LISTINGS.forEach(l => {
+        const card = document.createElement('div');
+        card.className = 'listing-mini-card';
+        card.innerHTML = `
+          <img class="listing-mini-img" src="${l.image}" alt="${l.title}" />
+          <div class="listing-mini-info">
+            <div class="listing-mini-title">${l.title}</div>
+            <div class="listing-mini-price">$${l.price} USD / noche</div>
+            <div style="color:var(--wa-text-secondary); font-size:11px;">👥 Hasta ${l.maxGuests} pers (${l.bedrooms} Hab / ${l.baths} Baños)</div>
+            <div style="color:var(--wa-text-secondary); font-size:10.5px; margin-top:4px;">📍 ${l.location}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // MÁQUINA DE ESTADOS & CONTROLADOR
+    // =========================================================
+    let session = {
+      city: 'Lechería',
+      step: 'MAIN_MENU',
+      checkInDate: null,
+      checkOutDate: null,
+      nightsCount: 3,
+      dateLabel: null,
+      capacityKey: null,
+      priceKey: null,
+      selectedListing: null,
+      bookingSummary: null,
+      guestDoc: null,
+      guestName: null,
+      voucherUrl: null,
+      bookingCode: null
+    };
+
+    let calViewYear = 2026;
+    let calViewMonth = 8; // 8 = Septiembre
+    let selectedStartDate = null;
+    let selectedEndDate = null;
+
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function updateSessionInspector() {
+      sessionDataPreview.textContent = JSON.stringify({
+        gcp_project: "gen-lang-client-0727178605",
+        firestore_path: "whatsapp_sessions/+58412000000",
+        currentStep: session.step,
+        stayDates: {
+          checkIn: session.checkInDate || "Pendiente",
+          checkOut: session.checkOutDate || "Pendiente",
+          nights: session.nightsCount
+        },
+        matchedListingId: session.selectedListing ? session.selectedListing.id : null,
+        antiOverbookingBlock: session.step === 'STEP_BOOKING_COMPLETED' ? "HARD_LOCKED_GCP" : "NONE",
+        escrowLedger: session.bookingSummary ? {
+          total: `$${session.bookingSummary.totalAmount} USD`,
+          custody_20_VeneStay: `$${session.bookingSummary.deposit20} USD`,
+          host_payout_80_CheckIn: `$${session.bookingSummary.remaining80} USD`
+        } : null,
+        guestIdentity: session.guestDoc ? {
+          document: session.guestDoc.startsWith('data:image') ? "Foto Adjunta (Camera Upload)" : session.guestDoc,
+          fullName: session.guestName || "Huésped VeneStay",
+          mode: session.guestDoc.startsWith('data:image') ? "Foto Adjunta (Camera Upload)" : "Texto Rápido"
+        } : "Pendiente",
+        voucherGcpStorage: session.voucherUrl ? "gs://venestay.appspot.com/vouchers/confirmed.jpg" : null,
+        timestamp: new Date().toLocaleTimeString()
+      }, null, 2);
+
+      const steps = ['menu', 'step1', 'step2', 'step3', 'step4', 'step5'];
+      steps.forEach(s => {
+        const el = document.getElementById(`track-${s}`);
+        if (el) el.className = 'step-item';
+      });
+
+      if (session.step === 'MAIN_MENU') document.getElementById('track-menu').className = 'step-item active';
+      else if (session.step === 'STEP_1_DATES') document.getElementById('track-step1').className = 'step-item active';
+      else if (session.step === 'STEP_2_CAPACITY') document.getElementById('track-step2').className = 'step-item active';
+      else if (session.step === 'STEP_3_PRICE') document.getElementById('track-step3').className = 'step-item active';
+      else if (session.step === 'STEP_4_RESULT_AND_URL' || session.step === 'STEP_5_GALLERY') document.getElementById('track-step4').className = 'step-item active';
+      else if (session.step.includes('BOOKING') || session.step.includes('GUEST') || session.step.includes('PAYMENT')) {
+        document.getElementById('track-step5').className = 'step-item active';
+      }
+    }
+
+    function getTime() {
+      const now = new Date();
+      return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    }
+
+    function showTyping(callback, delay = 350) {
+      typingIndicator.style.display = 'flex';
+      scrollToBottom();
+      setTimeout(() => {
+        typingIndicator.style.display = 'none';
+        callback();
+        scrollToBottom();
+      }, delay);
+    }
+
+    function addOutgoing(text, imgUrl = null) {
+      const msg = document.createElement('div');
+      msg.className = 'msg outgoing';
+      if (imgUrl) {
+        msg.innerHTML = `<img src="${imgUrl}" style="max-width:100%; border-radius:6px; margin-bottom:4px; display:block;" /><br>${text} <span class="msg-time">${getTime()} ✓✓</span>`;
+      } else {
+        msg.innerHTML = `${text} <span class="msg-time">${getTime()} ✓✓</span>`;
+      }
+      messagesContainer.appendChild(msg);
+      scrollToBottom();
+    }
+
+    function addIncoming(text) {
+      const msg = document.createElement('div');
+      msg.className = 'msg incoming';
+      msg.innerHTML = `${text} <span class="msg-time">${getTime()}</span>`;
+      messagesContainer.appendChild(msg);
+      scrollToBottom();
+    }
+
+    function renderStepInteractive(titleHtml, options) {
+      if (simulationMode === 'fallback') {
+        let fallbackText = `${titleHtml}<br><br>`;
+        options.forEach((opt, idx) => {
+          fallbackText += `<strong>${idx + 1}️⃣</strong> ${opt.label}<br>`;
+        });
+        fallbackText += `<br><em>Responde con el número (1, 2) o escribe 0 para Menú</em>`;
+        addIncoming(fallbackText);
+      } else {
+        const card = document.createElement('div');
+        card.className = 'interactive-card';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'card-content';
+        contentDiv.innerHTML = `${titleHtml}<div style="font-size:10.5px; color:var(--wa-text-secondary); margin-top:6px;">Selecciona una opción:</div>`;
+        card.appendChild(contentDiv);
+
+        const buttonsContainer = document.createElement('div');
+        buttonsContainer.className = 'card-buttons';
+
+        options.forEach(btnConfig => {
+          const btn = document.createElement('button');
+          btn.className = `wa-btn ${btnConfig.isAccent ? 'btn-accent' : ''}`;
+          btn.textContent = btnConfig.label;
+          btn.onclick = (e) => {
+            e.preventDefault();
+            btnConfig.handler();
+          };
+          buttonsContainer.appendChild(btn);
+        });
+
+        card.appendChild(buttonsContainer);
+        messagesContainer.appendChild(card);
+        scrollToBottom(card);
+      }
+    }
+
+    // ==========================================
+    // FLUJO DEL ASISTENTE
+    // ==========================================
+    function restartSimulation() {
+      messagesContainer.innerHTML = '<div class="date-badge">Hoy</div>';
+      stepMainMenu();
+    }
+
+    function stepMainMenu() {
+      session.step = 'MAIN_MENU';
+      session.checkInDate = null;
+      session.checkOutDate = null;
+      session.capacityKey = null;
+      session.priceKey = null;
+      session.selectedListing = null;
+      session.bookingSummary = null;
+      session.guestDoc = null;
+      session.guestName = null;
+      session.voucherUrl = null;
+      session.bookingCode = null;
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming('👋 ¡Hola! Bienvenido al asistente oficial de <strong>VeneStay</strong>.<br><br>📍 Contamos con alojamientos premium verificados en <strong>Lechería, Anzoátegui</strong>.');
+        setTimeout(() => {
+          renderStepInteractive(
+            '¿En qué podemos ayudarte el día de hoy?',
+            [
+              { label: '🏖️ 1. Consultar Disponibilidad', handler: () => { addOutgoing('🏖️ Consultar Disponibilidad'); step1Dates(); } },
+              { label: '📅 2. Consultar Mi Reserva Existente', handler: () => { addOutgoing('📅 Mi Reserva'); stepBookingLookupPrompt(); } },
+              { label: '👤 3. Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } }
+            ]
+          );
+        }, 150);
+      });
+    }
+
+    // Paso 1: Fechas con Calendario Real Dinámico y Navegable
+    function step1Dates() {
+      session.step = 'STEP_1_DATES';
+      calViewYear = 2026;
+      calViewMonth = 8; // Septiembre 2026
+      selectedStartDate = null;
+      selectedEndDate = null;
+      updateSessionInspector();
+
+      showTyping(() => {
+        const card = document.createElement('div');
+        card.className = 'interactive-card';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'card-content';
+        contentDiv.innerHTML = `
+          🗓️ <strong>Paso 1 de 3: Selección de Fechas en Lechería</strong><br>
+          <span style="font-size:11px; color:var(--wa-text-secondary);">Toca el día de <strong>Llegada</strong> y luego el de <strong>Salida</strong>:</span>
+          
+          <div class="calendar-container">
+            <div class="calendar-header">
+              <button class="cal-nav-btn" onclick="navigateCalendarMonth(-1)">◀ Mes Anterior</button>
+              <span id="calMonthDisplayTitle" style="color:#38bdf8; font-weight:700;">Septiembre 2026</span>
+              <button class="cal-nav-btn" onclick="navigateCalendarMonth(1)">Siguiente ▶</button>
+            </div>
+            <div style="font-size:11px; text-align:center; color:#00a884; font-weight:600; margin-bottom:6px;" id="calNightsStatusBadge">
+              Elige fecha de llegada
+            </div>
+            <div class="calendar-grid" id="calendarDaysGrid"></div>
+          </div>
+        `;
+        card.appendChild(contentDiv);
+
+        const buttonsContainer = document.createElement('div');
+        buttonsContainer.className = 'card-buttons';
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.className = 'wa-btn btn-accent';
+        confirmBtn.id = 'btnConfirmCalendarSelection';
+        confirmBtn.textContent = 'Selecciona tus fechas en el calendario 👆';
+        confirmBtn.disabled = true;
+        confirmBtn.onclick = () => {
+          if (!selectedStartDate || !selectedEndDate) return;
+          const diffTime = Math.abs(selectedEndDate - selectedStartDate);
+          const nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+          const formatD = d => `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+          session.checkInDate = formatD(selectedStartDate);
+          session.checkOutDate = formatD(selectedEndDate);
+          session.nightsCount = nights;
+          session.dateLabel = `${nights} noches (${session.checkInDate} al ${session.checkOutDate})`;
+
+          addOutgoing(`🗓️ Fechas: ${session.dateLabel}`);
+          step2Capacity();
+        };
+
+        buttonsContainer.appendChild(confirmBtn);
+        card.appendChild(buttonsContainer);
+        messagesContainer.appendChild(card);
+        scrollToBottom(card);
+
+        renderCalendarGridDays();
+      });
+    }
+
+    function navigateCalendarMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 8) {
+        calViewMonth = 8;
+        return;
+      }
+      if (calViewMonth > 11) {
+        calViewMonth = 11;
+        return;
+      }
+      renderCalendarGridDays();
+    }
+
+    function renderCalendarGridDays() {
+      const grid = document.getElementById('calendarDaysGrid');
+      const title = document.getElementById('calMonthDisplayTitle');
+      if (!grid || !title) return;
+
+      title.textContent = `${MONTH_NAMES[calViewMonth]} ${calViewYear}`;
+      grid.innerHTML = '';
+
+      const dayHeaders = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+      dayHeaders.forEach(dh => {
+        const dEl = document.createElement('div');
+        dEl.className = 'calendar-day-label';
+        dEl.textContent = dh;
+        grid.appendChild(dEl);
+      });
+
+      const firstDayIndex = new Date(calViewYear, calViewMonth, 1).getDay();
+      const totalDays = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'calendar-day disabled';
+        grid.appendChild(blank);
+      }
+
+      const todayLimit = new Date(2026, 8, 16);
+
+      for (let day = 1; day <= totalDays; day++) {
+        const thisDate = new Date(calViewYear, calViewMonth, day);
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day';
+        dayEl.textContent = day;
+
+        if (thisDate < todayLimit) {
+          dayEl.classList.add('disabled');
+        } else {
+          if (selectedStartDate && thisDate.getTime() === selectedStartDate.getTime()) {
+            dayEl.classList.add('selected-start');
+          } else if (selectedEndDate && thisDate.getTime() === selectedEndDate.getTime()) {
+            dayEl.classList.add('selected-end');
+          } else if (selectedStartDate && selectedEndDate && thisDate > selectedStartDate && thisDate < selectedEndDate) {
+            dayEl.classList.add('in-range');
+          }
+
+          dayEl.onclick = () => onDatePick(thisDate);
+        }
+
+        grid.appendChild(dayEl);
+      }
+    }
+
+    function onDatePick(clickedDate) {
+      const badge = document.getElementById('calNightsStatusBadge');
+      const confirmBtn = document.getElementById('btnConfirmCalendarSelection');
+
+      if (!selectedStartDate || (selectedStartDate && selectedEndDate)) {
+        selectedStartDate = clickedDate;
+        selectedEndDate = null;
+        if (badge) badge.textContent = `Llegada: ${clickedDate.getDate()} de ${MONTH_NAMES[clickedDate.getMonth()]} (elige salida)`;
+        if (confirmBtn) {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = 'Elige el día de salida...';
+        }
+      } else if (selectedStartDate && !selectedEndDate) {
+        if (clickedDate <= selectedStartDate) {
+          selectedStartDate = clickedDate;
+          if (badge) badge.textContent = `Llegada: ${clickedDate.getDate()} de ${MONTH_NAMES[clickedDate.getMonth()]} (elige salida)`;
+        } else {
+          selectedEndDate = clickedDate;
+          const diffTime = Math.abs(selectedEndDate - selectedStartDate);
+          const nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          if (badge) badge.textContent = `${nights} ${nights === 1 ? 'noche' : 'noches'} seleccionadas (${selectedStartDate.getDate()} al ${selectedEndDate.getDate()} de ${MONTH_NAMES[selectedEndDate.getMonth()]})`;
+          if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = `Confirmar ${nights} noches de estadía 🚀`;
+          }
+        }
+      }
+      renderCalendarGridDays();
+    }
+
+    // Paso 2: Capacidad
+    function step2Capacity() {
+      session.step = 'STEP_2_CAPACITY';
+      updateSessionInspector();
+
+      showTyping(() => {
+        renderStepInteractive(
+          '👥 <strong>Paso 2 de 3: Huéspedes</strong><br>¿Para cuántas personas necesitas el hospedaje?',
+          [
+            { label: '👤 1. De 1 a 2 Personas', handler: () => chooseCapacity('1-2', '1 a 2 Personas') },
+            { label: '👨‍👩‍👧 2. De 3 a 4 Personas', handler: () => chooseCapacity('3-4', '3 a 4 Personas') },
+            { label: '🎉 3. De 5 a 8 Personas', handler: () => chooseCapacity('5-8', '5 a 8 Personas') }
+          ]
+        );
+      });
+    }
+
+    function chooseCapacity(key, label) {
+      session.capacityKey = key;
+      addOutgoing(`Capacidad: ${label}`);
+      step3Price(key);
+    }
+
+    // Paso 3: Precios
+    function step3Price(capacityKey) {
+      session.step = 'STEP_3_PRICE';
+      updateSessionInspector();
+
+      let priceOptions = [];
+      if (capacityKey === '1-2') {
+        priceOptions = [
+          { key: 'price_1_eco', label: '💵 $50 - $65', handler: () => choosePrice('price_1_eco', '$50 - $65') },
+          { key: 'price_1_mid', label: '💵 $70 - $95', handler: () => choosePrice('price_1_mid', '$70 - $95') },
+          { key: 'price_1_high', label: '💵 $100 - $140', handler: () => choosePrice('price_1_high', '$100 - $140') }
+        ];
+      } else if (capacityKey === '3-4') {
+        priceOptions = [
+          { key: 'price_2_eco', label: '💵 $50 - $70', handler: () => choosePrice('price_2_eco', '$50 - $70') },
+          { key: 'price_2_mid', label: '💵 $75 - $95', handler: () => choosePrice('price_2_mid', '$75 - $95') },
+          { key: 'price_2_high', label: '💵 $100 - $140', handler: () => choosePrice('price_2_high', '$100 - $140') }
+        ];
+      } else {
+        priceOptions = [
+          { key: 'price_3_eco', label: '💵 $65 - $95', handler: () => choosePrice('price_3_eco', '$65 - $95') },
+          { key: 'price_3_mid', label: '💵 $100 - $150', handler: () => choosePrice('price_3_mid', '$100 - $150') },
+          { key: 'price_3_high', label: '💵 $160 - $300', handler: () => choosePrice('price_3_high', '$160 - $300') }
+        ];
+      }
+
+      showTyping(() => {
+        renderStepInteractive(
+          `💵 <strong>Paso 3 de 3: Presupuesto por Noche</strong><br>Selecciona tu rango de precio en Lechería:`,
+          priceOptions
+        );
+      });
+    }
+
+    function choosePrice(priceKey, label) {
+      session.priceKey = priceKey;
+      addOutgoing(`Rango: ${label}`);
+      step4Result(priceKey);
+    }
+
+    // Paso 4: Ficha de la Propiedad
+    function step4Result(priceKey) {
+      session.step = 'STEP_4_RESULT_AND_URL';
+
+      let match = REAL_LISTINGS.find(l => l.priceCategory === priceKey) || REAL_LISTINGS.find(l => l.capacityCategory === session.capacityKey) || REAL_LISTINGS[0];
+      session.selectedListing = match;
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming('🔎 <em>Consultando disponibilidad exacta en Firestore para tus fechas...</em>');
+
+        showTyping(() => {
+          const amenitiesHtml = formatRealAmenities(match.amenities);
+
+          const card = document.createElement('div');
+          card.className = 'property-card-container';
+          card.innerHTML = `
+            <img class="property-img" src="${match.image}" alt="${match.title}" />
+            <div class="property-body">
+              <div style="font-size:11.5px; color:#38bdf8; font-weight:700; margin-bottom:4px;">🎯 Disponible para tus fechas seleccionadas:</div>
+              <div class="property-title">🏡 ${match.title}</div>
+              <div class="property-price">💵 $${match.price} USD / noche</div>
+              <div style="color:var(--wa-text-secondary); margin-bottom:6px;">📍 ${match.location}</div>
+              <div style="color:var(--wa-text-secondary); margin-bottom:8px;">👥 Capacidad: Hasta ${match.maxGuests} personas (${match.bedrooms} Hab / ${match.baths} Baños)</div>
+              
+              <div class="property-amenities-box">
+                <strong style="color:#fff; display:block; margin-bottom:4px;">✨ Comodidades:</strong>
+                ${amenitiesHtml}
+              </div>
+            </div>
+          `;
+          messagesContainer.appendChild(card);
+          scrollToBottom();
+
+          setTimeout(() => {
+            renderStepInteractive(
+              '¿Cómo deseas continuar?',
+              [
+                { 
+                  label: '🚀 1. Reservar Ahora (Anticipo 20%)', 
+                  isAccent: true, 
+                  handler: () => { 
+                    addOutgoing('🚀 Reservar Ahora'); 
+                    stepBookingBreakdown(match); 
+                  } 
+                },
+                { 
+                  label: '📸 2. Ver Más Fotos del Inmueble', 
+                  handler: () => { 
+                    addOutgoing('📸 Ver Más Fotos'); 
+                    stepShowGallery(match); 
+                  } 
+                },
+                { 
+                  label: '🏠 3. Volver al Menú', 
+                  handler: () => { 
+                    addOutgoing('Menú Principal'); 
+                    stepMainMenu(); 
+                  } 
+                }
+              ]
+            );
+          }, 350);
+        }, 500);
+      }, 300);
+    }
+
+    // Galería In-Chat
+    function stepShowGallery(listing) {
+      session.step = 'STEP_5_GALLERY';
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(`📸 <strong>Galería de Fotos — ${listing.title}</strong>`);
+
+        const photos = [
+          listing.image,
+          'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276580750-s9uhiq-Exterior.jpeg?alt=media&token=0fc99c3f-911d-41f5-abe8-ce83f3c1e0a9'
+        ];
+
+        photos.forEach(url => {
+          const imgMsg = document.createElement('div');
+          imgMsg.className = 'msg incoming';
+          imgMsg.style.padding = '4px';
+          imgMsg.innerHTML = `<img src="${url}" style="width:100%; border-radius:6px; max-height:160px; object-fit:cover; display:block;" />`;
+          messagesContainer.appendChild(imgMsg);
+        });
+
+        scrollToBottom();
+
+        setTimeout(() => {
+          renderStepInteractive(
+            '¿Deseas asegurar estas fechas?',
+            [
+              { label: '🚀 Reservar Propiedad', isAccent: true, handler: () => stepBookingBreakdown(listing) },
+              { label: '⬅️ Volver a la Ficha', handler: () => step4Result(session.priceKey) }
+            ]
+          );
+        }, 400);
+      });
+    }
+
+    // Desglose Financiero Escrow 20/80
+    function stepBookingBreakdown(listing) {
+      session.step = 'STEP_BOOKING_BREAKDOWN';
+      const nights = session.nightsCount || 3;
+      const totalAmount = listing.price * nights;
+      const deposit20 = (totalAmount * 0.20).toFixed(2);
+      const remaining80 = (totalAmount * 0.80).toFixed(2);
+
+      session.bookingSummary = { listing, nights, totalAmount, deposit20, remaining80 };
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(
+          `🧾 <strong>Resumen de Cotización — VeneStay</strong><br><br>` +
+          `• <strong>Propiedad:</strong> ${listing.title}<br>` +
+          `• <strong>Fechas:</strong> ${session.checkInDate || '18/09/2026'} al ${session.checkOutDate || '21/09/2026'} (${nights} noches)<br>` +
+          `• <strong>Monto Total:</strong> $${totalAmount}.00 USD<br><br>` +
+          `💰 <strong>Esquema de Pago Seguro (Escrow):</strong><br>` +
+          `• 🔒 <strong>Anticipo del 20% (Custodia VeneStay):</strong> $${deposit20} USD<br>` +
+          `• 🔑 <strong>Saldo del 80% (al Anfitrión en Check-in):</strong> $${remaining80} USD<br><br>` +
+          `<em>Al transferir el anticipo, las fechas quedan bloqueadas inmediatamente en el calendario.</em>`
+        );
+
+        setTimeout(() => {
+          renderStepInteractive(
+            '¿Deseas proceder con la reserva?',
+            [
+              { label: '✅ Continuar a Identificación', isAccent: true, handler: () => stepGuestDataPrompt() },
+              { label: '❌ Cancelar y Volver', handler: () => stepMainMenu() }
+            ]
+          );
+        }, 300);
+      });
+    }
+
+    // Registro de Huésped Low-Friction (Foto de Cédula o Texto Rápido, Sin CNE)
+    function stepGuestDataPrompt() {
+      session.step = 'STEP_GUEST_DATA';
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(
+          `📋 <strong>Paso Rápido: Identificación para tu Contrato</strong><br><br>` +
+          `Para emitir tu comprobante oficial con total seguridad, indícanos tu identificación.<br><br>` +
+          `<em>Elige la opción más cómoda y rápida para ti:</em>`
+        );
+
+        setTimeout(() => {
+          renderStepInteractive(
+            '¿Cómo prefieres identificarte?',
+            [
+              { 
+                label: '📸 1. Tomar Foto o Subir Cédula / Pasaporte', 
+                isAccent: true, 
+                handler: () => { 
+                  idDocFileInput.click(); 
+                } 
+              },
+              { 
+                label: '✍️ 2. Escribir Cédula y Nombre por Texto', 
+                handler: () => { 
+                  addIncoming('Por favor escribe tu <strong>Nombre y Cédula</strong> (ej: <code>Carlos Rodriguez V-18234567</code>):');
+                  if (userInput) userInput.focus();
+                } 
+              },
+              { 
+                label: '⚡ 3. Simular Verificación Rápida', 
+                handler: () => { 
+                  addOutgoing('⚡ Carlos Rodriguez (V-18234567)'); 
+                  processGuestDataText("Carlos Rodriguez V-18234567"); 
+                } 
+              }
+            ]
+          );
+        }, 300);
+      });
+    }
+
+    function handleIdDocUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Img = e.target.result;
+        session.guestDoc = base64Img;
+        session.guestName = "Huésped Verificado";
+        addOutgoing('📸 [Foto de Documento de Identidad Adjunta]', base64Img);
+
+        showTyping(() => {
+          addIncoming('✅ <strong>Documento recibido y adjuntado con éxito a tu contrato de hospedaje.</strong>');
+          stepPaymentGateway();
+        }, 400);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function processGuestDataText(text) {
+      session.guestDoc = text;
+      session.guestName = text.split(' ')[0] || "Huésped";
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(`✅ <strong>Datos registrados para el contrato:</strong> ${text}`);
+        stepPaymentGateway();
+      }, 350);
+    }
+
+    // Pasarela de Custodia (Pago Móvil / Zelle)
+    function stepPaymentGateway() {
+      session.step = 'STEP_PAYMENT_GATEWAY';
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(
+          `💳 <strong>Cuentas Oficiales de Custodia VeneStay ($${session.bookingSummary.deposit20} USD):</strong><br><br>` +
+          `<strong>Pago Móvil Corporativo:</strong><br>` +
+          `• Banco: Banesco (0134)<br>` +
+          `• Teléfono: 0412-1234567<br>` +
+          `• RIF: J-50000000-0<br>` +
+          `• Titular: VeneStay C.A.<br><br>` +
+          `<strong>Zelle Corporativo:</strong><br>` +
+          `• Correo: <code>pagos-custodia@venestay.com</code><br>` +
+          `• Titular: VeneStay LLC<br><br>` +
+          `📸 Adjunta el comprobante de pago de la transferencia usando el botón de abajo:`
+        );
+
+        setTimeout(() => {
+          renderStepInteractive(
+            'Confirmar Comprobante de Pago:',
+            [
+              { 
+                label: '📎 1. Adjuntar Captura de Pago (Archivo)', 
+                isAccent: true, 
+                handler: () => { 
+                  voucherFileInput.click();
+                } 
+              },
+              { 
+                label: '⚡ 2. Simular Envío Automático', 
+                handler: () => { 
+                  addOutgoing('📎 [Captura de Transferencia Adjunta]'); 
+                  stepVerifyAndCompleteBooking(); 
+                } 
+              },
+              { label: '🏠 Menú Principal', handler: () => stepMainMenu() }
+            ]
+          );
+        }, 350);
+      });
+    }
+
+    function handleVoucherUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Img = e.target.result;
+        session.voucherUrl = base64Img;
+        addOutgoing('📎 Comprobante de transferencia adjunto', base64Img);
+        stepVerifyAndCompleteBooking();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Conciliación y Registro Final
+    function stepVerifyAndCompleteBooking() {
+      session.step = 'STEP_BOOKING_COMPLETED';
+      const refCode = 'VEN-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      session.bookingCode = refCode;
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(`⏳ <em>Escaneando comprobante y conciliando referencia con Tesorería VeneStay en Google Cloud...</em>`);
+
+        showTyping(() => {
+          addIncoming(
+            `🎉 <strong>¡Tu Reserva está Confirmada y Asegurada!</strong><br><br>` +
+            `• <strong>Código Oficial:</strong> <code>REF: ${refCode}</code><br>` +
+            `• <strong>Estado:</strong> 🟢 Anticipo 20% en Custodia Escrow<br>` +
+            `• <strong>Calendario:</strong> 🔒 Fechas bloqueadas con éxito en Google Cloud<br>` +
+            `• <strong>Propiedad:</strong> ${session.bookingSummary.listing.title}<br>` +
+            `• <strong>Saldo al Check-in (80%):</strong> $${session.bookingSummary.remaining80} USD<br><br>` +
+            `📄 <strong>Voucher Digital Generado:</strong><br>` +
+            `Hemos emitido tu comprobante oficial en PDF con las instrucciones de acceso a la urbanización y los datos bancarios del anfitrión para el pago del 80% restante al momento del check-in.<br><br>` +
+            `👉 <a href="https://www.venestay.com/booking/voucher/${refCode}" target="_blank" style="color:#38bdf8; font-weight:700;">Descargar Comprobante Oficial (PDF)</a>`
+          );
+
+          setTimeout(() => {
+            renderStepInteractive(
+              '¿Qué deseas hacer a continuación?',
+              [
+                { label: '📅 Consultar esta Reserva', handler: () => processBookingCode(refCode) },
+                { label: '👤 Hablar con un Asesor', handler: () => showAdvisor() },
+                { label: '🏠 Menú Principal', handler: () => stepMainMenu() }
+              ]
+            );
+          }, 350);
+        }, 600);
+      });
+    }
+
+    // Consulta de Reserva Existente
+    function stepBookingLookupPrompt() {
+      session.step = 'LOOKUP_BOOKING';
+      session.bookingCode = null;
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(
+          `📅 <strong>Consulta de Estado de Reserva</strong><br><br>` +
+          `Escribe aquí el <strong>código de referencia</strong> de tu reserva (ejemplo: <code>REF: cKIWPiVZ</code> o <code>cKIWPiVZ</code>):<br><br>` +
+          `📩 <strong>¿Dónde encontrar tu código?</strong><br>` +
+          `• Te lo enviamos por correo electrónico al concretar tu reserva.<br>` +
+          `• También puedes consultarlo en la web en la sección <strong>Mis Viajes</strong>.<br><br>` +
+          `<em>💡 Si no tienes el código a la mano, presiona "Hablar con un Asesor" para ubicarlo con tu número telefónico.</em>`
+        );
+
+        setTimeout(() => {
+          renderStepInteractive(
+            'Ingresa tu código:',
+            [
+              { label: '⚡ Usar código de prueba (REF: cKIWPiVZ)', isAccent: true, handler: () => { addOutgoing('REF: cKIWPiVZ'); processBookingCode('cKIWPiVZ'); } },
+              { label: '👤 Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+              { label: '🏠 Volver al Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
+            ]
+          );
+          if (userInput) userInput.focus();
+        }, 300);
+      });
+    }
+
+    function processBookingCode(rawCode) {
+      session.step = 'BOOKING_RESULT';
+      session.bookingCode = rawCode;
+      updateSessionInspector();
+
+      const cleanCode = rawCode.replace(/ref:\s*/i, '').trim();
+
+      showTyping(() => {
+        addIncoming(`🔎 <em>Consultando la base de datos de reservas de VeneStay en Google Cloud...</em>`);
+
+        showTyping(() => {
+          if (cleanCode.toLowerCase().includes('ckiw') || cleanCode.toLowerCase().includes('ven-')) {
+            addIncoming(
+              `📄 <strong>Reserva Confirmada — VeneStay</strong><br><br>` +
+              `• <strong>Código de Referencia:</strong> <code>REF: ${cleanCode.toUpperCase()}</code><br>` +
+              `• <strong>Estado:</strong> 🟢 Confirmada (Anticipo 20% en Custodia)<br>` +
+              `• <strong>Alojamiento:</strong> Confortable apartamento con vista y acceso al mar en Lechería<br>` +
+              `• <strong>Fechas:</strong> 18/09/2026 ➔ 21/09/2026 (3 noches)<br>` +
+              `• <strong>Huéspedes:</strong> 2 adultos<br>` +
+              `• <strong>Anfitrión:</strong> Luis Zabala (+58 412-555-8899)<br>` +
+              `• 📍 <strong>Ubicación GPS:</strong> <a href="https://maps.app.goo.gl/venestay-lecheria" target="_blank" style="color:#38bdf8; text-decoration:underline;">Ver en Google Maps</a><br><br>` +
+              `💰 <strong>Detalle Financiero:</strong><br>` +
+              `• Anticipo 20% pagado (en Custodia): <strong>$54.00 USD</strong><br>` +
+              `• Saldo 80% pendiente al Check-in: <strong>$216.00 USD</strong> (Pago Móvil / USDT / Efectivo)`
+            );
+
+            setTimeout(() => {
+              renderStepInteractive(
+                '¿Qué deseas hacer a continuación?',
+                [
+                  { label: '🏖️ 1. Buscar Hospedaje', handler: () => { addOutgoing('Buscar Hospedaje'); step1Dates(); } },
+                  { label: '👤 2. Hablar con un Asesor', handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+                  { label: '🏠 3. Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
+                ]
+              );
+            }, 350);
+          } else {
+            addIncoming(
+              `❌ <strong>No se encontró la reserva</strong><br><br>` +
+              `No encontramos ninguna reserva activa asociada al código <strong>"${rawCode}"</strong> en Firestore.<br><br>` +
+              `📩 Revisa el correo electrónico de confirmación o consulta con un asesor.`
+            );
+
+            setTimeout(() => {
+              renderStepInteractive(
+                'Opciones disponibles:',
+                [
+                  { label: '🔄 Intentar con otro código', handler: () => stepBookingLookupPrompt() },
+                  { label: '👤 Hablar con un Asesor', isAccent: true, handler: () => { addOutgoing('👤 Hablar con Asesor'); showAdvisor(); } },
+                  { label: '🏠 Menú Principal', handler: () => { addOutgoing('Menú Principal'); stepMainMenu(); } }
+                ]
+              );
+            }, 350);
+          }
+        }, 500);
+      }, 300);
+    }
+
+    function showAdvisor() {
+      session.step = 'HUMAN_AGENT';
+      updateSessionInspector();
+
+      showTyping(() => {
+        addIncoming(
+          `🛎️ <strong>Atención Personalizada VeneStay en Lechería</strong><br><br>` +
+          `Nuestro equipo de soporte humano está listo para atenderte directamente:<br><br>` +
+          `• 👤 <strong>Asesor de Guardia:</strong> Equipo VeneStay Lechería<br>` +
+          `• 📱 <strong>WhatsApp:</strong> +58 424-8680233<br><br>` +
+          `👉 <a href="https://wa.me/584248680233?text=Hola%2C%20vengo%20del%20asistente%20VeneStay%20en%20Lecher%C3%ADa%20y%20deseo%20atenci%C3%B3n%20con%20un%20asesor" target="_blank" style="color:#38bdf8; font-weight:700; text-decoration:underline;">Toca aquí para abrir chat directo con el Asesor</a>`
+        );
+        setTimeout(() => {
+          renderStepInteractive(
+            'Opciones disponibles:',
+            [
+              { label: '💬 Abrir WhatsApp con Asesor (+58 424-8680233)', isAccent: true, handler: () => { window.open('https://wa.me/584248680233?text=Hola%2C%20vengo%20del%20asistente%20VeneStay%20en%20Lecher%C3%ADa%20y%20deseo%20atenci%C3%B3n%20con%20un%20asesor', '_blank'); } },
+              { label: '🏠 Volver al Menú Principal', handler: () => stepMainMenu() }
+            ]
+          );
+        }, 300);
+      });
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter') sendCustomMessage();
+    }
+
+    function sendCustomMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+      addOutgoing(text);
+      userInput.value = '';
+
+      showTyping(() => {
+        const lower = text.toLowerCase();
+        if (lower.includes('menu') || lower.includes('hola') || lower.includes('inicio') || lower === '0') {
+          stepMainMenu();
+        } else if (session.step === 'STEP_GUEST_DATA') {
+          processGuestDataText(text);
+        } else if (session.step === 'LOOKUP_BOOKING') {
+          processBookingCode(text);
+        } else if (session.step === 'BOOKING_RESULT') {
+          if (lower === '1') step1Dates();
+          else if (lower === '2') showAdvisor();
+          else stepMainMenu();
+        } else if (lower.includes('reserva') || lower.includes('ref') || lower.includes('ckiw') || lower.includes('ven-')) {
+          if (lower.includes('ckiw') || lower.includes('ref:') || lower.includes('ven-')) {
+            processBookingCode(text);
+          } else {
+            stepBookingLookupPrompt();
+          }
+        } else if (lower.includes('asesor') || lower.includes('humano')) {
+          showAdvisor();
+        } else if (session.step === 'MAIN_MENU') {
+          if (lower === '1') step1Dates();
+          else if (lower === '2') stepBookingLookupPrompt();
+          else if (lower === '3') showAdvisor();
+          else stepMainMenu();
+        } else if (session.step === 'STEP_2_CAPACITY') {
+          if (lower === '1') chooseCapacity('1-2', '1 a 2 Personas');
+          else if (lower === '2') chooseCapacity('3-4', '3 a 4 Personas');
+          else if (lower === '3') chooseCapacity('5-8', '5 a 8 Personas');
+          else step2Capacity();
+        } else if (session.step === 'STEP_3_PRICE') {
+          if (lower === '1') {
+            const pk = session.capacityKey === '1-2' ? 'price_1_eco' : session.capacityKey === '3-4' ? 'price_2_eco' : 'price_3_eco';
+            choosePrice(pk, 'Opción 1');
+          } else if (lower === '2') {
+            const pk = session.capacityKey === '1-2' ? 'price_1_mid' : session.capacityKey === '3-4' ? 'price_2_mid' : 'price_3_mid';
+            choosePrice(pk, 'Opción 2');
+          } else if (lower === '3') {
+            const pk = session.capacityKey === '1-2' ? 'price_1_high' : session.capacityKey === '3-4' ? 'price_2_high' : 'price_3_high';
+            choosePrice(pk, 'Opción 3');
+          } else {
+            const pk = session.capacityKey === '1-2' ? 'price_1_eco' : session.capacityKey === '3-4' ? 'price_2_eco' : 'price_3_eco';
+            choosePrice(pk, 'Opción 1');
+          }
+        } else if (session.step === 'STEP_4_RESULT_AND_URL') {
+          if (lower === '1') stepBookingBreakdown(session.selectedListing);
+          else if (lower === '2') stepShowGallery(session.selectedListing);
+          else stepMainMenu();
+        } else if (session.step === 'STEP_5_GALLERY') {
+          if (lower === '1') stepBookingBreakdown(session.selectedListing);
+          else step4Result(session.priceKey);
+        } else if (session.step === 'STEP_BOOKING_BREAKDOWN') {
+          if (lower === '1') stepGuestDataPrompt();
+          else stepMainMenu();
+        } else if (session.step === 'STEP_PAYMENT_GATEWAY') {
+          if (lower === '1') voucherFileInput.click();
+          else if (lower === '2') stepVerifyAndCompleteBooking();
+          else stepMainMenu();
+        } else {
+          stepMainMenu();
+        }
+      });
+    }
+
+    function quickRun(capKey, priceKey) {
+      selectedStartDate = new Date(2026, 8, 18);
+      selectedEndDate = new Date(2026, 8, 21);
+      session.checkInDate = "18/09/2026";
+      session.checkOutDate = "21/09/2026";
+      session.nightsCount = 3;
+      session.dateLabel = "3 noches (18/09 al 21/09)";
+      session.capacityKey = capKey;
+      session.priceKey = priceKey;
+      addOutgoing(`⚡ Prueba Rápida: 3 noches • ${capKey}`);
+      step4Result(priceKey);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTemplatesTab();
+      renderListingsTab();
+      stepMainMenu();
+    });
+  </script>
+</body>
+</html>
