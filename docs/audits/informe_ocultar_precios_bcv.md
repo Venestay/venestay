@@ -23,7 +23,7 @@ Por ende, se propone ocultar de forma **temporal, reversible y centralizada** la
 
 Para asegurar que esta ocultación sea temporal y completamente reversible con un solo cambio de código, introduciremos una bandera de control global (Feature Flag) en el servicio de intercambio de divisas:
 
-*   **Archivo centralizador:** [exchange-service.ts](file:///c:/Users/carlos.zabala/Documents/VeneStay/src/services/exchange-service.ts)
+*   **Archivo centralizador:** [exchange-service.ts](file:///c:/Proyecto%20Venestay/VeneStay/src/services/exchange-service.ts)
 *   **Variable global:**
     ```typescript
     // Flag global para ocultación de precios y tasas en Bolívares (BCV)

@@ -60,4 +60,51 @@ debug.html
 .github/hooks/
 .github/skills/
 PRODUCT.md
-DESIGN.md
+DESIGN.md
+
+# ==========================================
+# Photo Editing & Photography Assets
+# ==========================================
+docs/Fotos propiedad/
+docs/Fotos propiedad editadas/
+docs/Fotos*/
+docs/fotos*/
+.tempmediaStorage/
+
+# Adobe Photoshop & Graphic Editors
+*.psd
+*.psb
+*.afphoto
+*.afdesign
+*.xcf
+
+# Adobe Lightroom, Camera Raw & Capture One
+*.lrcat
+*.lrcat-data
+*.lrprev
+*.smart-previews
+*.lrcat.lock
+*.xmp
+.captureone/
+*.cos
+*.cop
+
+# Camera RAW & High Dynamic Range Masters
+*.raw
+*.dng
+*.cr2
+*.cr3
+*.nef
+*.nrw
+*.arw
+*.srf
+*.sr2
+*.orf
+*.rw2
+*.pef
+*.raf
+*.tif
+*.tiff
+*.hdr
+*.exr
+

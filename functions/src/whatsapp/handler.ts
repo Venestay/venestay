@@ -163,9 +163,8 @@ export function getStepMessage(
         `¿Para qué fechas buscas alojamiento en Lechería?\n\n` +
         `1️⃣ 🏖️ *Este fin de semana* (Próximos días)\n` +
         `2️⃣ 🗓️ *Próxima semana* (3 a 5 noches)\n` +
-        `3️⃣ 🌴 *Próximo mes / Fechas flexibles*\n` +
-        `4️⃣ ✍️ *Ingresar fechas específicas* (ej: 15/09 al 20/09)\n\n` +
-        `_Selecciona una opción (1, 2, 3 o 4) o escribe 0 para Menú_`
+        `3️⃣ 🌴 *Próximo mes / Fechas flexibles*\n\n` +
+        `_Selecciona una opción (1, 2 o 3) o escribe 0 para Menú_`
       );
 
     case 'STEP_2_CAPACITY':
@@ -192,9 +191,10 @@ export function getStepMessage(
           `✅ *Capacidad: ${label}* en Lechería.\n\n` +
           `💵 *Paso 3 de 3: Rango de Precios*\n` +
           `Elige el presupuesto por noche que más se ajuste a tu viaje:\n\n` +
-          `1️⃣ 🏷️ *$40 - $55 USD / noche* (Económico / Céntrico)\n` +
-          `2️⃣ 🏷️ *$60 - $80 USD / noche* (Frente al Mar / Playa Mansa)\n\n` +
-          `_Responde 1 o 2 (o escribe 0 para volver al Menú)_`
+          `1️⃣ 🏷️ *$50 - $65 USD / noche*\n` +
+          `2️⃣ 🏷️ *$70 - $95 USD / noche*\n` +
+          `3️⃣ 🏷️ *$100 - $140 USD / noche*\n\n` +
+          `_Responde 1, 2 o 3 (o escribe 0 para volver al Menú)_`
         );
       }
       if (cap === '3-4') {
@@ -202,18 +202,20 @@ export function getStepMessage(
           `✅ *Capacidad: ${label}* en Lechería.\n\n` +
           `💵 *Paso 3 de 3: Rango de Precios*\n` +
           `Elige el presupuesto por noche que más se ajuste a tu viaje:\n\n` +
-          `1️⃣ 🏷️ *$75 - $95 USD / noche* (2 Habitaciones / Puerto Bahía)\n` +
-          `2️⃣ 🏷️ *$100 - $130 USD / noche* (Lujo / Cerro El Morro / Planta 100%)\n\n` +
-          `_Responde 1 o 2 (o escribe 0 para volver al Menú)_`
+          `1️⃣ 🏷️ *$50 - $70 USD / noche*\n` +
+          `2️⃣ 🏷️ *$75 - $95 USD / noche*\n` +
+          `3️⃣ 🏷️ *$100 - $140 USD / noche*\n\n` +
+          `_Responde 1, 2 o 3 (o escribe 0 para volver al Menú)_`
         );
       }
       return (
         `✅ *Capacidad: ${label}* en Lechería.\n\n` +
         `💵 *Paso 3 de 3: Rango de Precios*\n` +
         `Elige el presupuesto por noche que más se ajuste a tu viaje:\n\n` +
-        `1️⃣ 🏷️ *$130 - $160 USD / noche* (Townhouse con Muelle / Canales)\n` +
-        `2️⃣ 🏷️ *$180 - $240 USD / noche* (Penthouse Dúplex con Piscina)\n\n` +
-        `_Responde 1 o 2 (o escribe 0 para volver al Menú)_`
+        `1️⃣ 🏷️ *$65 - $95 USD / noche*\n` +
+        `2️⃣ 🏷️ *$100 - $150 USD / noche*\n` +
+        `3️⃣ 🏷️ *$160 - $300 USD / noche*\n\n` +
+        `_Responde 1, 2 o 3 (o escribe 0 para volver al Menú)_`
       );
     }
 
@@ -222,22 +224,30 @@ export function getStepMessage(
         `🎯 *Esta es la propiedad disponible que coincide con tu búsqueda:*\n\n` +
         `${customParam || 'Preparando la mejor opción para ti...'}\n\n` +
         `────────────────────\n` +
-        `¿Deseas realizar otra consulta?\n` +
-        `1️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
-        `2️⃣ 🏠 *Menú Principal (Home)*`
+        `¿Te gustaría hacer algo más?\n` +
+        `1️⃣ 🏖️ *Nueva Consulta en Lechería*\n` +
+        `2️⃣ 👤 *Hablar con un Asesor*\n` +
+        `3️⃣ 🏠 *Menú Principal (Home)*`
       );
 
     case 'LOOKUP_BOOKING':
       return (
         `📅 *Consulta de Estado de Reserva*\n\n` +
-        `${customParam || 'Por favor ingresa tu código de reserva (ej: *#VEN-1024* o *VEN-1024*):'}\n\n` +
-        `_O escribe 0 para volver al Menú Principal._`
+        `Por favor escribe aquí el *código de referencia* de tu reserva (ejemplo: *REF: cKIWPiVZ* o *cKIWPiVZ*):\n\n` +
+        `📩 *¿Dónde encontrar tu código?*\n` +
+        `• Te lo enviamos a tu *correo electrónico* al concretar tu reserva (busca el correo de confirmación de VeneStay).\n` +
+        `• También puedes consultarlo en la web dentro de tu cuenta en la sección *Mis Viajes*.\n\n` +
+        `💡 _Si no tienes el código a la mano, responde 'ASESOR' para ubicar tu reserva con un agente, o escribe 0 para Menú._`
       );
 
     case 'HUMAN_AGENT':
       return (
-        `🛎️ Hemos transferido tu conversación al equipo de *Soporte VeneStay en Lechería*.\n\n` +
-        `Un asesor se comunicará contigo por este chat en menos de 5 minutos. Puedes escribir tus preguntas aquí abajo.\n\n` +
+        `🛎️ *Atención Personalizada - Soporte VeneStay en Lechería*\n\n` +
+        `Nuestro equipo de soporte humano está listo para atenderte directamente:\n\n` +
+        `👤 *Asesor de Guardia:* Equipo VeneStay Lechería\n` +
+        `📱 *WhatsApp:* +58 424-8680233\n\n` +
+        `👉 *Toca el enlace para chatear directamente por WhatsApp:*\n` +
+        `https://wa.me/584248680233?text=Hola%2C%20vengo%20del%20asistente%20VeneStay%20en%20Lecher%C3%ADa%20y%20deseo%20atenci%C3%B3n%20con%20un%20asesor\n\n` +
         `────────────────────\n` +
         `1️⃣ 🏠 *Volver al Menú Principal*`
       );
@@ -290,15 +300,21 @@ export async function processWhatsAppMessage(
   if (
     rawClean === 'btn_booking' ||
     rawClean.includes('reserva') ||
+    rawClean.includes('ref:') ||
+    rawClean.startsWith('ref') ||
     rawClean.includes('#ven') ||
     rawClean.includes('ven-')
   ) {
-    const codeMatch =
-      rawClean.match(/(?:ven-?|#ven-?)(\d{3,8}|[a-z0-9]{4,8})/i) ||
-      rawClean.match(/#([a-z0-9]{4,8})/i);
+    const isJustBookingCommand =
+      ['reserva', 'mi reserva', 'consultar reserva', 'ver reserva', 'btn_booking'].includes(rawClean);
+
+    const codeMatch = !isJustBookingCommand
+      ? (rawClean.match(/(?:ref:?\s*|#\s*)([a-zA-Z0-9]{4,20})/i) ||
+         rawClean.match(/(?:ven-?|#ven-?)(\d{3,8}|[a-z0-9]{4,8})/i))
+      : null;
 
     if (codeMatch && codeMatch[1]) {
-      const bookingCode = `VEN-${codeMatch[1].toUpperCase()}`;
+      const bookingCode = codeMatch[1];
       const bookingResult = await lookupBookingByPhoneService(phoneNumber, bookingCode);
       return buildBookingCardResponse(bookingResult);
     }
@@ -396,15 +412,17 @@ export async function processWhatsAppMessage(
       } else if (rawClean === '3' || rawClean.includes('flexible') || rawClean.includes('mes') || rawClean === 'date_flexible') {
         dateKey = 'flexible';
         dateLabel = 'Próximo mes / Fechas flexibles';
-      } else if (rawClean === '4' || /\d{1,2}[/-]\d{1,2}/.test(rawClean)) {
-        dateKey = 'custom';
-        dateLabel = body.trim();
-      } else if (!['1', '2', '3', '4'].includes(rawClean)) {
+      } else if (rawClean === '4' || rawClean === 'date_custom' || /\d{1,2}[/-]\d{1,2}/.test(rawClean)) {
+        // Compatibilidad defensiva: mapear a fechas flexibles para clientes con plantilla en caché
+        dateKey = 'flexible';
+        dateLabel = 'Próximo mes / Fechas flexibles';
+      } else {
         return {
           nextStep: 'STEP_1_DATES',
           textMessage:
             `❓ ¿Para qué fechas buscas hospedaje?\n\n` +
             getStepMessage('STEP_1_DATES', session),
+          interactive: buildStep1DatesInteractive(),
         };
       }
 
@@ -426,11 +444,39 @@ export async function processWhatsAppMessage(
     case 'STEP_2_CAPACITY': {
       let selectedCap: WhatsAppCapacityKey | null = null;
 
-      if (rawClean === '1' || ['cap_1_2', 'pareja', '1-2', '1 persona', '2 personas', 'individual'].includes(rawClean)) {
+      if (
+        rawClean === '1' ||
+        rawClean === 'cap_1_2' ||
+        rawClean.includes('1 a 2') ||
+        rawClean.includes('1-2') ||
+        rawClean.includes('1 persona') ||
+        rawClean.includes('2 personas') ||
+        rawClean.includes('pareja') ||
+        rawClean.includes('individual')
+      ) {
         selectedCap = '1-2';
-      } else if (rawClean === '2' || ['cap_3_4', 'familia', '3-4', '3 personas', '4 personas'].includes(rawClean)) {
+      } else if (
+        rawClean === '2' ||
+        rawClean === 'cap_3_4' ||
+        rawClean.includes('3 a 4') ||
+        rawClean.includes('3-4') ||
+        rawClean.includes('3 personas') ||
+        rawClean.includes('4 personas') ||
+        rawClean.includes('familia')
+      ) {
         selectedCap = '3-4';
-      } else if (rawClean === '3' || ['cap_5_8', 'grupo', '5-8', '5 personas', '6 personas', '7 personas', '8 personas', '5', '6', '7', '8'].includes(rawClean)) {
+      } else if (
+        rawClean === '3' ||
+        rawClean === 'cap_5_8' ||
+        rawClean.includes('5 a 8') ||
+        rawClean.includes('5-8') ||
+        rawClean.includes('5 personas') ||
+        rawClean.includes('6 personas') ||
+        rawClean.includes('7 personas') ||
+        rawClean.includes('8 personas') ||
+        rawClean.includes('grupo') ||
+        ['5', '6', '7', '8'].includes(rawClean)
+      ) {
         selectedCap = '5-8';
       }
 
@@ -459,21 +505,96 @@ export async function processWhatsAppMessage(
       let selectedRange = '';
 
       if (cap === '1-2') {
-        if (rawClean === '1' || rawClean === 'price_1_eco' || rawClean.includes('40') || rawClean.includes('casco') || rawClean.includes('economico')) {
+        if (
+          rawClean === '1' ||
+          rawClean === 'price_1_eco' ||
+          rawClean.includes('50') ||
+          rawClean.includes('65') ||
+          rawClean.includes('40') ||
+          rawClean.includes('casco') ||
+          rawClean.includes('economico')
+        ) {
           selectedRange = 'price_1_eco';
-        } else if (rawClean === '2' || rawClean === 'price_1_mid' || rawClean.includes('60') || rawClean.includes('mar') || rawClean.includes('mansa')) {
+        } else if (
+          rawClean === '2' ||
+          rawClean === 'price_1_mid' ||
+          rawClean.includes('70') ||
+          rawClean.includes('95') ||
+          rawClean.includes('60') ||
+          rawClean.includes('80') ||
+          rawClean.includes('mar') ||
+          rawClean.includes('mansa') ||
+          rawClean.includes('frente')
+        ) {
           selectedRange = 'price_1_mid';
+        } else if (
+          rawClean === '3' ||
+          rawClean === 'price_1_high' ||
+          rawClean.includes('100') ||
+          rawClean.includes('140')
+        ) {
+          selectedRange = 'price_1_high';
         }
       } else if (cap === '3-4') {
-        if (rawClean === '1' || rawClean === 'price_2_mid' || rawClean.includes('75') || rawClean.includes('bahia') || rawClean.includes('puerto')) {
+        if (
+          rawClean === '1' ||
+          rawClean === 'price_2_eco' ||
+          rawClean.includes('50') ||
+          rawClean.includes('70')
+        ) {
+          selectedRange = 'price_2_eco';
+        } else if (
+          rawClean === '2' ||
+          rawClean === 'price_2_mid' ||
+          rawClean.includes('75') ||
+          rawClean.includes('95') ||
+          rawClean.includes('bahia') ||
+          rawClean.includes('puerto')
+        ) {
           selectedRange = 'price_2_mid';
-        } else if (rawClean === '2' || rawClean === 'price_2_lux' || rawClean.includes('100') || rawClean.includes('morro') || rawClean.includes('lujo')) {
-          selectedRange = 'price_2_lux';
+        } else if (
+          rawClean === '3' ||
+          rawClean === 'price_2_high' ||
+          rawClean === 'price_2_lux' ||
+          rawClean.includes('100') ||
+          rawClean.includes('140') ||
+          rawClean.includes('130') ||
+          rawClean.includes('morro') ||
+          rawClean.includes('lux') ||
+          rawClean.includes('lujo')
+        ) {
+          selectedRange = 'price_2_high';
         }
       } else {
-        if (rawClean === '1' || rawClean === 'price_3_mid' || rawClean.includes('130') || rawClean.includes('muelle') || rawClean.includes('canales')) {
+        if (
+          rawClean === '1' ||
+          rawClean === 'price_3_eco' ||
+          rawClean.includes('65') ||
+          rawClean.includes('95')
+        ) {
+          selectedRange = 'price_3_eco';
+        } else if (
+          rawClean === '2' ||
+          rawClean === 'price_3_mid' ||
+          rawClean.includes('100') ||
+          rawClean.includes('150') ||
+          rawClean.includes('130') ||
+          rawClean.includes('muelle') ||
+          rawClean.includes('canales') ||
+          rawClean.includes('privado')
+        ) {
           selectedRange = 'price_3_mid';
-        } else if (rawClean === '2' || rawClean === 'price_3_high' || rawClean.includes('180') || rawClean.includes('penthouse') || rawClean.includes('piscina')) {
+        } else if (
+          rawClean === '3' ||
+          rawClean === 'price_3_high' ||
+          rawClean.includes('160') ||
+          rawClean.includes('300') ||
+          rawClean.includes('180') ||
+          rawClean.includes('240') ||
+          rawClean.includes('penthouse') ||
+          rawClean.includes('luxury') ||
+          rawClean.includes('piscina')
+        ) {
           selectedRange = 'price_3_high';
         }
       }
@@ -509,7 +630,7 @@ export async function processWhatsAppMessage(
 
         // Fallback si no hay listados activos
         await updateSessionStep(phoneNumber, 'STEP_4_RESULT_AND_URL', {
-          selectedPriceRange: selectedRange,
+            selectedPriceRange: selectedRange,
         });
         session.currentStep = 'STEP_4_RESULT_AND_URL';
 
@@ -519,7 +640,8 @@ export async function processWhatsAppMessage(
             `⏳ Estamos actualizando el inventario disponible en Lechería para esta búsqueda.\n\n` +
             `¿Deseas realizar otra consulta o hablar con nuestro asesor?\n\n` +
             `1️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
-            `2️⃣ 👤 *Hablar con un Asesor*`,
+            `2️⃣ 👤 *Hablar con un Asesor*\n` +
+            `3️⃣ 🏠 *Menú Principal*`,
           interactive: buildStep4ResultInteractive(),
         };
       }
@@ -527,7 +649,7 @@ export async function processWhatsAppMessage(
       return {
         nextStep: 'STEP_3_PRICE',
         textMessage:
-          `❓ Por favor selecciona una de las opciones de precio (1 o 2):\n\n` +
+          `❓ Por favor selecciona una de las opciones de precio (1, 2 o 3):\n\n` +
           getStepMessage('STEP_3_PRICE', session),
         interactive: buildStep3PriceInteractive(cap as WhatsAppCapacityKey),
       };
@@ -543,7 +665,15 @@ export async function processWhatsAppMessage(
           interactive: buildStep1DatesInteractive(),
         };
       }
-      if (rawClean === '2' || rawClean.includes('menu') || rawClean.includes('home') || rawClean.includes('inicio') || rawClean === 'btn_menu') {
+      if (rawClean === '2' || rawClean.includes('asesor') || rawClean.includes('humano') || rawClean === 'btn_advisor' || rawClean === 'btn_agent') {
+        await updateSessionStep(phoneNumber, 'HUMAN_AGENT');
+        session.currentStep = 'HUMAN_AGENT';
+        return {
+          nextStep: 'HUMAN_AGENT',
+          textMessage: getStepMessage('HUMAN_AGENT', session),
+        };
+      }
+      if (rawClean === '3' || rawClean === '0' || rawClean.includes('menu') || rawClean.includes('home') || rawClean.includes('inicio') || rawClean === 'btn_menu') {
         await updateSessionStep(phoneNumber, 'MAIN_MENU', null);
         session.currentStep = 'MAIN_MENU';
         session.criteria = {};
@@ -569,7 +699,15 @@ export async function processWhatsAppMessage(
           textMessage: getStepMessage('STEP_1_DATES', session),
         };
       }
-      if (rawClean === '2' || rawClean === '0' || ['menu', 'hola', 'inicio'].includes(rawClean)) {
+      if (rawClean === '2' || rawClean.includes('asesor') || rawClean.includes('humano') || rawClean === 'btn_agent') {
+        await updateSessionStep(phoneNumber, 'HUMAN_AGENT');
+        session.currentStep = 'HUMAN_AGENT';
+        return {
+          nextStep: 'HUMAN_AGENT',
+          textMessage: getStepMessage('HUMAN_AGENT', session),
+        };
+      }
+      if (rawClean === '3' || rawClean === '0' || ['menu', 'hola', 'inicio'].includes(rawClean)) {
         await updateSessionStep(phoneNumber, 'MAIN_MENU', null);
         session.currentStep = 'MAIN_MENU';
         session.criteria = {};
@@ -579,9 +717,11 @@ export async function processWhatsAppMessage(
         };
       }
 
-      const codeMatch = rawClean.match(/(?:ven-?|#ven-?)?([a-z0-9]{4,8})/i);
-      if (codeMatch) {
-        const bookingCode = `VEN-${codeMatch[1].toUpperCase()}`;
+      const codeMatch =
+        rawClean.match(/(?:ref:?\s*|#\s*)?([a-zA-Z0-9]{6,20})/i) ||
+        rawClean.match(/(?:ven-?|#ven-?)?([a-z0-9]{4,8})/i);
+      if (codeMatch && codeMatch[1]) {
+        const bookingCode = codeMatch[1];
         const bookingResult = await lookupBookingByPhoneService(phoneNumber, bookingCode);
         return buildBookingCardResponse(bookingResult);
       }

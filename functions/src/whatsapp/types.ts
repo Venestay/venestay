@@ -117,6 +117,8 @@ export interface ListingSearchResult {
   images: string[];
   amenities: string[];
   maxGuests: number;
+  bedrooms?: number;
+  baths?: number;
   url: string;
   isFallback?: boolean;
 }

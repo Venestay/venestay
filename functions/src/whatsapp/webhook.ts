@@ -101,15 +101,13 @@ export const whatsappWebhook = functions
 
       const rawFrom = typeof rawPayload.From === 'string' ? rawPayload.From : '';
       const phoneNumber = rawFrom.replace(/^whatsapp:/i, '').trim();
-      const rawBody =
-        typeof rawPayload.Body === 'string'
-          ? rawPayload.Body
-          : typeof rawPayload.ButtonPayload === 'string'
-            ? rawPayload.ButtonPayload
-            : typeof rawPayload.ListId === 'string'
-              ? rawPayload.ListId
-              : '';
-      const body = rawBody.trim();
+      // Priorizar el identificador del botón (ButtonPayload o ListId) si fue pulsado por el usuario
+      const buttonOrList =
+        (typeof rawPayload.ButtonPayload === 'string' && rawPayload.ButtonPayload.trim()) ||
+        (typeof rawPayload.ListId === 'string' && rawPayload.ListId.trim()) ||
+        '';
+      const bodyText = typeof rawPayload.Body === 'string' ? rawPayload.Body.trim() : '';
+      const body = buttonOrList || bodyText;
       const senderName = typeof rawPayload.ProfileName === 'string' ? rawPayload.ProfileName : 'Usuario';
 
       const incomingMessage: SanitizedIncomingMessage = {
@@ -124,12 +122,8 @@ export const whatsappWebhook = functions
       // 4. Procesar mensaje a través de la State Machine de WhatsApp
       const botResponse = await processWhatsAppMessage(incomingMessage);
 
-      // 5. Despacho Dual: Twilio Content API (Botones Nativos) + Fallback TwiML
-      //    Si el paso actual tiene un contentSid configurado, se usa la Twilio REST API
-      //    para enviar el mensaje interactivo de forma asíncrona y se responde con <Response/>
-      //    vacío (evita que Twilio duplique el mensaje).
-      //    Si no hay contentSid (SID no configurado en env / fallback mode), se responde
-      //    sincrónicamente con TwiML de texto enriquecido numerado.
+      // 5. Despacho Dual: Twilio Content API (Botones Nativos Interactivos)
+      //    Envía las plantillas aprobadas con Quick Replies y List Picker
       const interactive = botResponse.interactive;
       const contentSid = interactive?.contentSid;
 
@@ -192,13 +186,36 @@ export const whatsappWebhook = functions
           }
 
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          await twilioClient.messages.create(messageParams as any);
+          const sentMsg = await twilioClient.messages.create(messageParams as any);
 
-          functions.logger.info('[Interactive] Mensaje interactivo enviado OK', {
-            to: phoneNumber,
-            contentSid,
-            interactiveType: interactive.interactiveType,
-          });
+          // Verificar entrega asíncrona tras 1.5s para capturar rechazos de Meta (error 63027 por locale u otros)
+          await new Promise(r => setTimeout(r, 1500));
+          const checked = await twilioClient.messages(sentMsg.sid).fetch();
+
+          // Si mediaUrl ya fue enviado con la ficha, el fallback solo debe enviar las opciones de cierre (sin repetir la ficha ni la foto)
+          const fallbackText = botResponse.mediaUrl
+            ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta en Lechería*\n2️⃣ 👤 *Hablar con un Asesor*\n3️⃣ 🏠 *Menú Principal*\n\n_Responde 1, 2 o 3_`
+            : botResponse.textMessage;
+
+          if (checked.status === 'failed' || checked.status === 'undelivered') {
+            functions.logger.warn('[Interactive] Template interactivo rechazado asíncronamente por Meta/Twilio. Activando fallback automático garantizado...', {
+              errorCode: checked.errorCode,
+              to: phoneNumber,
+              contentSid,
+            });
+
+            await twilioClient.messages.create({
+              from: fromNumber,
+              to: toNumber,
+              body: fallbackText,
+            });
+          } else {
+            functions.logger.info('[Interactive] Mensaje interactivo entregado OK', {
+              to: phoneNumber,
+              contentSid,
+              interactiveType: interactive.interactiveType,
+            });
+          }
         } catch (interactiveError: unknown) {
 
           // ── Fallback asíncrono: enviar texto enriquecido si Content API falla
@@ -209,12 +226,15 @@ export const whatsappWebhook = functions
           });
 
           try {
+            const fallbackText = botResponse.mediaUrl
+              ? `¿Te gustaría hacer algo más?\n\n1️⃣ 🏖️ *Nueva Consulta en Lechería*\n2️⃣ 👤 *Hablar con un Asesor*\n3️⃣ 🏠 *Menú Principal*\n\n_Responde 1, 2 o 3_`
+              : botResponse.textMessage;
+
             const twilioClient = twilio(accountSid, authToken);
             await twilioClient.messages.create({
               from: fromNumber,
               to: toNumber,
-              body: botResponse.textMessage,
-              ...(botResponse.mediaUrl ? { mediaUrl: [botResponse.mediaUrl] } : {}),
+              body: fallbackText,
             });
           } catch (fallbackError: unknown) {
             const fbMsg = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);

@@ -2,86 +2,77 @@ import { ListingSearchResult, BookingLookupResult, BotStepResponse } from './typ
 import { buildStep4ResultInteractive } from './interactive';
 
 /**
- * Detecta las amenidades y genera los badges de confianza de infraestructura venezolana.
+ * Formatea las comodidades reales de la propiedad desde Firestore con iconos limpios y amigables.
  */
-export function formatAmenityBadges(amenities: string[]): string {
-  const badges: string[] = [];
-  const lower = amenities.map((a) => a.toLowerCase());
-
-  // Planta eléctrica
-  if (
-    lower.some(
-      (a) =>
-        a.includes('planta') ||
-        a.includes('generador') ||
-        a.includes('power') ||
-        a.includes('electric')
-    )
-  ) {
-    badges.push('⚡ *Planta Eléctrica 100%* (Cero apagones)');
-  } else {
-    badges.push('⚡ *Respaldo Eléctrico*');
+export function formatRealAmenities(amenities: string[]): string {
+  if (!amenities || !Array.isArray(amenities) || amenities.length === 0) {
+    return '• 🏡 Totalmente amoblada y equipada';
   }
 
-  // Pozo de agua
-  if (
-    lower.some(
-      (a) =>
-        a.includes('pozo') ||
-        a.includes('tanque') ||
-        a.includes('agua') ||
-        a.includes('water')
-    )
-  ) {
-    badges.push('💧 *Pozo de Agua Profundo* (Suministro continuo 24/7)');
-  } else {
-    badges.push('💧 *Tanque de Agua de Gran Capacidad*');
-  }
+  const iconMatchers: Array<{ test: (s: string) => boolean; icon: string }> = [
+    { test: (s) => s.includes('wifi') || s.includes('internet') || s.includes('fibra') || s.includes('starlink'), icon: '📶' },
+    { test: (s) => s.includes('piscina') || s.includes('pool'), icon: '🏊' },
+    { test: (s) => s.includes('estacionamiento') || s.includes('parking') || s.includes('garaje'), icon: '🚗' },
+    { test: (s) => s.includes('cocina') || s.includes('kitchen'), icon: '🍳' },
+    { test: (s) => s.includes('tanque') || s.includes('pozo') || s.includes('agua'), icon: '💧' },
+    { test: (s) => s.includes('planta') || s.includes('generador') || s.includes('power'), icon: '⚡' },
+    { test: (s) => s.includes('tv'), icon: '📺' },
+    { test: (s) => s.includes('aire') || s.includes('a/a') || s.includes('ac'), icon: '❄️' },
+    { test: (s) => s.includes('seguridad') || s.includes('vigilancia'), icon: '🔒' },
+    { test: (s) => s.includes('muelle') || s.includes('canal') || s.includes('marina'), icon: '⚓' },
+    { test: (s) => s.includes('parrillera') || s.includes('bbq'), icon: '🍖' },
+    { test: (s) => s.includes('vista al mar') || s.includes('playa'), icon: '🌊' },
+    { test: (s) => s.includes('calentador'), icon: '🚿' },
+    { test: (s) => s.includes('purificador'), icon: '🧊' },
+    { test: (s) => s.includes('electrodom'), icon: '🔌' },
+  ];
 
-  // Internet / Fibra
-  if (
-    lower.some(
-      (a) =>
-        a.includes('fibra') ||
-        a.includes('wifi') ||
-        a.includes('internet') ||
-        a.includes('starlink')
-    )
-  ) {
-    badges.push('📶 *Internet Fibra Óptica de Alta Velocidad*');
-  }
+  const formatted = amenities.slice(0, 8).map((amenity) => {
+    const lower = amenity.toLowerCase();
+    const matched = iconMatchers.find((m) => m.test(lower));
+    const icon = matched ? matched.icon : '✨';
+    return `• ${icon} ${amenity}`;
+  });
 
-  return badges.map((b) => `• ${b}`).join('\n');
+  return formatted.join('\n');
 }
+
+/**
+ * Alias retrocompatible para suites de pruebas existentes.
+ */
+export const formatAmenityBadges = formatRealAmenities;
 
 /**
  * Construye la Ficha Enriquecida para entregar la propiedad y el Deep Link con UTM.
  */
 export function buildListingCardResponse(listing: ListingSearchResult): BotStepResponse {
-  const badgesText = formatAmenityBadges(listing.amenities);
+  const amenitiesText = formatRealAmenities(listing.amenities);
   const coverImage = listing.images && listing.images.length > 0 ? listing.images[0] : undefined;
 
   const fallbackNotice = listing.isFallback
     ? `_💡 Nota: No encontramos coincidencia exacta para esas fechas/rango, pero esta opción cercana es ideal:_\n\n`
     : '';
 
-  const capacityLabel =
-    listing.maxGuests <= 2
-      ? '1 a 2 personas (1 Cama Queen / Suite)'
-      : listing.maxGuests <= 4
-        ? '3 a 4 personas (2 Hab / 2 Baños)'
-        : '5 a 8 personas (3+ Hab / 3+ Baños)';
+  const capacityDetail =
+    typeof listing.bedrooms === 'number' && typeof listing.baths === 'number'
+      ? ` (${listing.bedrooms} Hab / ${listing.baths} Baños)`
+      : listing.maxGuests <= 2
+        ? ' (1 Cama Queen / Suite)'
+        : listing.maxGuests <= 4
+          ? ' (2 Hab / 2 Baños)'
+          : ' (3+ Hab / 3+ Baños)';
+
+  const capacityLabel = `${listing.maxGuests} personas${capacityDetail}`;
 
   const text =
     `🎯 *Esta es la propiedad disponible que coincide con tu búsqueda:*\n\n` +
     fallbackNotice +
     `🏡 *${listing.title}*\n` +
-    `💵 *$${listing.pricePerNight} USD / noche* _\u0028Tasa Oficial BCV\u0029_\n` +
+    `💵 *$${listing.pricePerNight} USD / noche*\n` +
     `📍 *Sector:* ${listing.location}\n` +
-    `👥 *Capacidad:* ${capacityLabel}\n` +
-    `⭐ *Calificación:* ${listing.rating ? listing.rating.toFixed(1) : '4.9'} ⭐ (${listing.reviewsCount || 19} reseñas)\n\n` +
-    `🛡️ *Garantías VeneStay Incluidas:*\n` +
-    `${badgesText}\n\n` +
+    `👥 *Capacidad:* ${capacityLabel}\n\n` +
+    `✨ *Comodidades:*\n` +
+    `${amenitiesText}\n\n` +
     `🔗 *Enlace directo a la propiedad:*\n` +
     `👉 ${listing.url}\n\n` +
     `💡 _Puedes abrir el enlace para ver todas las fotos, disponibilidad en calendario y pagar el anticipo del 20% mediante Pago Móvil o USDT._`;
@@ -103,11 +94,14 @@ export function buildListingCardResponse(listing: ListingSearchResult): BotStepR
 export function buildBookingCardResponse(booking: BookingLookupResult): BotStepResponse {
   if (!booking.found) {
     return {
-      nextStep: 'MAIN_MENU',
+      nextStep: 'LOOKUP_BOOKING',
       textMessage:
-        `❌ ${booking.message || 'No se encontró la reserva solicitada.'}\n\n` +
-        `_Verifica que estés escribiendo desde el mismo número de teléfono con el que realizaste la reserva._\n\n` +
-        `Escribe *0* o *MENU* para volver al inicio.`,
+        `❌ *No se encontró la reserva solicitada.*\n\n` +
+        `No se encontró ninguna reserva activa asociada a ese código para este número de teléfono.\n\n` +
+        `📩 *¿Dónde encontrar tu código?*\n` +
+        `• Te lo enviamos a tu *correo electrónico* al concretar tu reserva.\n` +
+        `• También puedes consultarlo en la web dentro de tu cuenta en la sección *Mis Viajes*.\n\n` +
+        `💡 _Escribe tu código nuevamente, responde 'ASESOR' para atención personalizada, o '0' para Menú._`,
     };
   }
 
@@ -133,8 +127,9 @@ export function buildBookingCardResponse(booking: BookingLookupResult): BotStepR
     `• Saldo 80% (Check-in): $${booking.remainingAmount?.toFixed(2)} USD\n\n` +
     `────────────────────\n` +
     `¿Qué deseas hacer a continuación?\n` +
-    `1️⃣ 🏖️ *Buscar Otro Hospedaje*\n` +
-    `2️⃣ 🏠 *Menú Principal*`;
+    `1️⃣ 🏖️ *Buscar Hospedaje*\n` +
+    `2️⃣ 👤 *Hablar con un Asesor*\n` +
+    `3️⃣ 🏠 *Menú Principal*`;
 
   return {
     nextStep: 'MAIN_MENU',

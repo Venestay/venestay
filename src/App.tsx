@@ -30,6 +30,7 @@ const AuthAction = lazy(() => import('@/pages/AuthAction'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('@/pages/TermsPage'));
 const HostCalendarPage = lazy(() => import('@/pages/HostCalendarPage'));
+const PublicMapPage = lazy(() => import('@/pages/PublicMapPage'));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -71,6 +72,8 @@ const App: React.FC = () => {
           <Route path="/privacidad" element={<PrivacyPolicyPage />} />
           <Route path="/terminos" element={<TermsPage />} />
           <Route path="/cookies" element={<PrivacyPolicyPage />} />
+          <Route path="/mapa" element={<PublicMapPage />} />
+          <Route path="/map" element={<PublicMapPage />} />
           <Route
             path="/publicar-espacio"
             element={

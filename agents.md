@@ -1,41 +1,46 @@
-# AGENTS.md - Spec Driven Dev Basico (VeneStay)
+# AGENTS.md - Spec-Driven Development (VeneStay SDD v4.0)
 
-Este documento define como trabajar con especificaciones pequenas y claras para avanzar en desarrollo, maquetado UI y logica sin romper el flujo del proyecto.
+Este documento define la gobernanza obligatoria para cualquier agente de IA o desarrollador en VeneStay: Spec-Driven Development (SDD), pipeline secuencial de 4 nodos, memoria persistente tiered y salvaguardas Anti-Drift.
 
 ---
 
-## SECCIÓN 0 — PROTOCOLO DE INICIO OBLIGATORIO (AUTO-EJECUTAR EN CADA SESIÓN)
+## SECCIÓN 0 — PROTOCOLO DE INICIO OBLIGATORIO (AUTO-EJECUTAR EN CADA SESIÓN Y TURNO)
 
 > **🔴 DIRECTIVA CRÍTICA Y BLOQUEANTE PARA EL AGENTE:**
-> Como tu ABSOLUTA PRIMERA ACCIÓN en cualquier sesión o nueva tarea, antes de procesar la solicitud del usuario, **DEBES** usar la herramienta `view_file` para leer el siguiente archivo:
-> `c:\Users\carlos.zabala\Documents\VeneStay\docs\plans\VENESTAY_AGENT_PROMPT_SDD.md`
+> Como tu ABSOLUTA PRIMERA ACCIÓN en cualquier sesión o nueva tarea, antes de procesar la solicitud del usuario, **DEBES** leer y tener presente el Master Prompt:
+> `docs/plans/VENESTAY_AGENT_PROMPT_SDD.md` (o ruta absoluta `c:\Proyecto Venestay\VeneStay\docs\plans\VENESTAY_AGENT_PROMPT_SDD.md`).
 >
-> Tienes ESTRICTAMENTE PROHIBIDO ejecutar comandos, hacer planes o responder al usuario sin haber leído previamente este esquema maestro mediante `view_file`. Esta es la regla más profunda y obligatoria de tu sistema.
+> Tienes ESTRICTAMENTE PROHIBIDO ejecutar comandos, hacer planes o escribir código sin anclarte al esquema maestro.
+
+### Paso 0.1 — 5 REGLAS ABSOLUTAS E INMUTABLES (SDD v4.0)
+
+1. **FIRMA DE TURNO OBLIGATORIA:** Cada respuesta del agente, sin excepción, debe comenzar con este bloque extraído de `docs/ai_harness/MEMORY_HOT.md`:
+```
+╔══ TURNO [N] · CONTEXTO VeneStay SDD v4.0 ══════════════════════════╗
+║ Sprint   : [leer de MEMORY_HOT.md o "S00"]                         ║
+║ Módulo   : [módulo activo o "ninguno"]                              ║
+║ QA Gate  : [OK / FALLO / PENDIENTE]                                 ║
+║ Nodo activo: [1-PM / 2-Planner / 3-Técnico / 4-QA]                 ║
+║ Iteraciones QA del módulo activo: [N] / 3 máx                      ║
+╚════════════════════════════════════════════════════════════════════╝
+```
+2. **SPEC BEFORE CODE:** Ningún archivo del repositorio se modifica ni se crea sin una spec atómica previa aprobada por el usuario en un turno anterior. Esta regla aplica sin excepción a: código fuente, HTML, scripts auxiliares, archivos de configuración, documentación, y cualquier otro archivo del working tree. Queda terminantemente prohibido invocar herramientas de edición (`write_to_file`, `replace_file_content`, `multi_replace_file_content`) sin confirmación humana previa. Si el agente detecta que no tiene Spec aprobada, DEBE detenerse y emitirla antes de cualquier edición.
+3. **CERO PUSH A GITHUB SIN AUTORIZACIÓN:** `git push` a cualquier rama o remoto (`origin`, `cerz30`, `qa`, `main`) está ESTRICTAMENTE PROHIBIDO salvo orden explícita e inequívoca del usuario en ese turno.
+4. **CAMPOS DE SEGURIDAD SOLO VÍA ADMIN SDK:** `kycPhase`, `canBook`, `trustSignals.*`, `bookingStatus`, `trustScore` jamás se escriben desde el cliente.
+5. **ANTI-DRIFT (RE-ANCLAJE CADA 8 TURNOS):** En el turno 8 (y cada 8 turnos posteriores), incluir en la firma: `⚠️ RE-ANCLAJE TURNO [N] — contexto SDD refrescado` tras releer mentalmente las reglas maestras.
 
 ### Paso 0.2 — Cargar MEMORY_HOT.md (Tiered Memory)
 
-Inmediatamente después de leer el Master Prompt, cargar el archivo en la ruta relativa:
-
+Cargar inmediatamente el archivo en la ruta relativa:
 ```
-./docs/ai_harness/MEMORY_HOT.md
+docs/ai_harness/MEMORY_HOT.md
 ```
+- Si NO existe → crearlo con la plantilla HOT de `VENESTAY_AGENT_PROMPT_SDD.md` y avisar al usuario.
+- Si existe → leerlo para alimentar la firma obligatoria de turno.
 
-- Si NO existe → crearlo con la plantilla HOT del Master Prompt y avisar al usuario.
-- Si existe → leerlo y declarar el contexto activo en el siguiente formato:
+### Paso 0.3 — Activar el rol correcto del Pipeline (4 Nodos)
 
-```
-┌─ CONTEXTO ACTIVO ───────────────────────────────────────────┐
-│ Proyecto : VeneStay v2.3.0 — Beta Lechería (Julio 2026)     │
-│ Sprint   : [leer de MEMORY_HOT.md]                          │
-│ Módulo   : [módulo activo de MEMORY_HOT.md]                 │
-│ QA Gate  : [OK / FALLO / PENDIENTE]                         │
-│ Bloqueante: [bloqueante o "ninguno"]                         │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Paso 0.3 — Activar el rol correcto del Pipeline
-
-Según el tipo de pedido del usuario, activar el nodo correspondiente del pipeline SDD y anunciarlo:
+Según el tipo de pedido del usuario, activar el nodo correspondiente del pipeline SDD y declararlo en la firma:
 
 | Tipo de pedido              | Nodo                     | Acción                                 |
 | :-------------------------- | :----------------------- | :------------------------------------- |
@@ -44,34 +49,33 @@ Según el tipo de pedido del usuario, activar el nodo correspondiente del pipeli
 | Implementación de código    | Nodo 3 — Técnico         | Código estrictamente contra la spec    |
 | Verificación / QA           | Nodo 4 — QA Gate         | Batería completa: tsc + lint + a11y + TestSprite |
 
-**REGLA ABSOLUTA:** Si el usuario pide código sin que exista una spec previa aprobada, el agente NO escribe código. Emite la spec atómica con la plantilla del Bloque 6 del Master Prompt y espera confirmación.
+**LÍMITE ANTI-BUCLE INFINITO:** Máximo 3 iteraciones de fallo consecutivas por módulo en el QA Gate. A la 3ra, se eleva a BLOQUEANTE y se requiere intervención humana.
 
 ---
 
 ## 1) Contexto del proyecto
 
-- Stack: React 19 + TypeScript + Vite.
-- Entrada principal: `App.tsx`.
-- Componentes UI: `components/`.
-- Datos mock: `constants.tsx`.
-- Tipos de dominio: `types.ts`.
-- Validacion minima: `npm run lint` (TypeScript no emit).
+- Stack: React 19 + TypeScript + Vite + Tailwind CSS v4.
+- Entrada principal: `src/App.tsx`.
+- Componentes UI: `src/components/`.
+- Datos mock / constantes: `src/constants.tsx`.
+- Tipos de dominio: `src/types/index.ts`.
+- Validación mínima: `npm run lint` y `npx tsc --noEmit`.
 
 ## 1.1 Principios de arquitectura (obligatorios)
 
-- Toda logica de negocio/UI state debe vivir en custom hooks (`useXxx`), no dentro del JSX del componente.
-- Toda integracion externa (APIs, Firebase, SDKs) debe encapsularse en `services/`.
-- Organizar el codigo por features (modulos funcionales), no por tipo tecnico global.
+- Toda lógica de negocio / UI state debe vivir en custom hooks (`useXxx`), no dentro del JSX del componente.
+- Toda integración externa (APIs, Firebase, SDKs) debe encapsularse en `src/services/`.
+- Organizar el código por features (módulos funcionales), no por tipo técnico global.
 
 ## 1.2 Gobernanza de Agentes (Skills & Roles)
 
-Para garantizar la máxima calidad técnica del proyecto, toda interacción de los agentes autónomos de Antigravity (y desarrolladores en general) debe regirse por el mapeo de roles y habilidades del equipo detallado en:
+Para garantizar la máxima calidad técnica del proyecto, toda interacción de los agentes autónomos de Antigravity (y desarrolladores) debe regirse por el mapeo de roles y habilidades del equipo detallado en:
 
-- **[operational_model_sdd.md](file:///C:/Users/rodri/.gemini/antigravity/brain/b44bfa71-d346-461a-9a4c-dd2bc8127991/operational_model_sdd.md)**
-- **[connection_report_sdd.md](file:///C:/Users/rodri/.gemini/antigravity/brain/b44bfa71-d346-461a-9a4c-dd2bc8127991/connection_report_sdd.md)**
+- **[operational_model_sdd.md](file:///c:/Proyecto%20Venestay/VeneStay/docs/governance/operational_model_sdd.md)**
+- **[connection_report_sdd.md](file:///c:/Proyecto%20Venestay/VeneStay/docs/governance/connection_report_sdd.md)**
 
-Cualquier cambio de código o refactorización debe consultar explícitamente las habilidades asignadas al rol asignado a la tarea para asegurar la correcta aplicación de:
-
+Cualquier cambio de código o refactorización debe consultar explícitamente las habilidades asignadas al rol:
 - `react-best-practices`
 - `typescript-advanced-types`
 - `zod`

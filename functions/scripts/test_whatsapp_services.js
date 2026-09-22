@@ -206,7 +206,7 @@ async function runServicesTests() {
     const booking = await lookupBookingByPhoneService('+584141112233', 'VEN-9080');
 
     assert.strictEqual(booking.found, true, 'Debe encontrar la reserva para el número del huésped');
-    assert.strictEqual(booking.displayCode, 'VEN-9080');
+    assert.strictEqual(booking.displayCode, 'REF: VEN-9080');
     assert.strictEqual(booking.status, 'CONFIRMED');
     assert.strictEqual(booking.hostName, 'Alejandro Morales');
     assert.ok(booking.paidAmount === 68, 'Debe calcular 20% de anticipo');

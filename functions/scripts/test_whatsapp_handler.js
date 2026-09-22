@@ -245,8 +245,21 @@ async function runHandlerTests() {
     assert.ok(response.textMessage.includes('Esta es la propiedad disponible que coincide con tu búsqueda'));
 
     const saved = mockStore.get(`whatsapp_sessions/${testPhone}`);
-    assert.strictEqual(saved.criteria.selectedPriceRange, 'price_2_mid');
+    assert.strictEqual(saved.criteria.selectedPriceRange, 'price_2_eco');
     console.log('  ✅ PASS: Rango de precio guardado y transicionado a resultado limpio\n');
+
+    // Test 4b: En STEP_4_RESULT_AND_URL, la opción 2 transiciona a HUMAN_AGENT (Asesor)
+    const advisorRes = await processWhatsAppMessage({
+      phoneNumber: testPhone,
+      body: '2',
+      senderName: 'Pedro Perez',
+      messageSid: 'SM1122',
+      accountSid: 'AC111',
+      rawPayload: {}
+    });
+    assert.strictEqual(advisorRes.nextStep, 'HUMAN_AGENT');
+    assert.ok(advisorRes.textMessage.includes('Soporte VeneStay en Lechería'));
+    console.log('  ✅ PASS: Opción 2 en resultado transiciona directamente a Asesor Humano\n');
   }
 
   // Test 5: Comandos Globales: "reserva", "asesor", "menu" (CA-3, CA-5)
@@ -287,6 +300,40 @@ async function runHandlerTests() {
     });
     assert.strictEqual(response.nextStep, 'MAIN_MENU');
     console.log('  ✅ PASS: Parser híbrido procesa intenciones globales correctamente\n');
+  }
+
+  // Test 6: Textos de Botones Interactivos ('1 a 2 Personas', '$40-$55 Casco Central')
+  {
+    console.log('▶ Test 6: Textos exactos de Botones Interactivos Twilio/WhatsApp (CA-1, CA-2)');
+
+    await updateSessionStep(testPhone, 'STEP_2_CAPACITY', { dateRangeKey: 'flexible' });
+    let response = await processWhatsAppMessage({
+      phoneNumber: testPhone,
+      body: '1 a 2 Personas',
+      senderName: 'Carlos Rodriguez',
+      messageSid: 'SM1001',
+      accountSid: 'AC111',
+      rawPayload: {}
+    });
+
+    assert.strictEqual(response.nextStep, 'STEP_3_PRICE', 'Al hacer clic en "1 a 2 Personas" debe pasar a STEP_3_PRICE sin bucle');
+    assert.ok(response.textMessage.includes('Paso 3 de 3: Rango de Precios'));
+
+    const saved = mockStore.get(`whatsapp_sessions/${testPhone}`);
+    assert.strictEqual(saved.criteria.capacityKey, '1-2');
+
+    // Clic en botón de precio para 1-2
+    response = await processWhatsAppMessage({
+      phoneNumber: testPhone,
+      body: '$40-$55 Casco Central',
+      senderName: 'Carlos Rodriguez',
+      messageSid: 'SM1002',
+      accountSid: 'AC111',
+      rawPayload: {}
+    });
+
+    assert.strictEqual(response.nextStep, 'STEP_4_RESULT_AND_URL', 'Al hacer clic en "$40-$55 Casco Central" debe entregar la ficha');
+    console.log('  ✅ PASS: Clics en botones interactivos "1 a 2 Personas" y "$40-$55 Casco Central" procesados correctamente sin bucle\n');
   }
 
   console.log('🎉 TODOS LOS TESTS DE LA FASE 2 (CA-1 a CA-6) PASARON CON ÉXITO.');
