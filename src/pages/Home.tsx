@@ -6,6 +6,7 @@ import { City, Listing } from '@/types';
 import { useAuth } from '@/features/auth/hooks/AuthContext';
 import AuthModal from '@/features/auth/components/AuthModal';
 import InfoModal, { InfoKey } from '@/components/ui/InfoModal';
+import HomeAssistantModal from '@/features/home/components/HomeAssistantModal';
 import PasswordReset from '@/features/auth/components/PasswordReset';
 import FloatingWhatsAppButton from '@/components/ui/FloatingWhatsAppButton';
 import { CONTACT_CONFIG } from '@/shared/config/contact';
@@ -24,7 +25,6 @@ import {
   ShieldCheck,
   Globe,
   Share2,
-  Map as MapIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { normalizeString } from '@/utils/string-utils';
@@ -47,6 +47,7 @@ const Home: React.FC = () => {
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const [activeInfoTab, setActiveInfoTab] = useState<InfoKey>('zones');
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [isHomeAssistantOpen, setIsHomeAssistantOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<'login' | 'register'>(
     'login'
@@ -321,10 +322,18 @@ const Home: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex space-x-2">
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => setIsHomeAssistantOpen(true)}
+                  className="flex items-center gap-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-amber-700 hover:bg-amber-500/20 transition-all duration-300 hover:scale-102 cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
+                  <span>¿Dudas? Asistente VeneStay</span>
+                </button>
                 <button
                   onClick={() => openInfo('security')}
-                  className="hover:text-brand-navy rounded-2xl border border-gray-100 bg-gray-50 p-3 text-gray-400 transition-all duration-300 hover:bg-white hover:shadow-lg"
+                  className="hover:text-brand-navy rounded-2xl border border-gray-100 bg-gray-50 p-3 text-gray-400 transition-all duration-300 hover:bg-white hover:shadow-lg cursor-pointer"
+                  title="¿Cómo protegemos tu reserva?"
                 >
                   <ShieldCheck className="h-5 w-5" />
                 </button>
@@ -602,6 +611,11 @@ const Home: React.FC = () => {
         tab={activeInfoTab}
       />
 
+      <HomeAssistantModal
+        isOpen={isHomeAssistantOpen}
+        onClose={() => setIsHomeAssistantOpen(false)}
+      />
+
       {resetCode && (
         <PasswordReset
           oobCode={resetCode}
@@ -615,14 +629,6 @@ const Home: React.FC = () => {
         />
       )}
 
-      {/* Botón flotante para explorar en Mapa */}
-      <Link
-        to="/mapa"
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-brand-navy/95 text-white hover:bg-brand-500 hover:text-brand-navy shadow-2xl backdrop-blur-md rounded-full px-5 py-3 flex items-center gap-2.5 font-black text-xs uppercase tracking-widest transition-all hover:scale-105 active:scale-95 border border-white/10"
-      >
-        <MapIcon className="h-4 w-4 text-brand-500" />
-        <span>Ver en Mapa</span>
-      </Link>
 
       {/* Botón flotante CTA de WhatsApp */}
       <FloatingWhatsAppButton />

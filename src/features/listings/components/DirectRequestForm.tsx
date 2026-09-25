@@ -20,6 +20,7 @@ import { cn, calculatePaymentBreakdown } from '@/lib/utils';
 import { directRequestSchema } from '../schemas/directRequest.schema';
 import { getListingReviewSummary } from '../utils/reviews';
 import { User } from 'firebase/auth';
+import { ListingAssistantCard } from './ListingAssistantCard';
 
 interface DirectRequestFormProps {
   listing: Listing;
@@ -265,33 +266,19 @@ export const DirectRequestForm: React.FC<DirectRequestFormProps> = ({
           </div>
         </div>
 
-        {/* MENSAJE AL ANFITRIÓN */}
-        <div className="space-y-2">
-          <div className="flex justify-between items-baseline">
-            <label className="text-[8.5px] font-black tracking-[0.12em] uppercase text-slate-400">
-              Mensaje al Anfitrión (Mín. 20 caracteres)
-            </label>
-            <span className={cn(
-              "text-[9px] font-bold select-none",
-              isMessageValid ? "text-emerald-600" : "text-amber-600"
-            )}>
-              {messageLength} / 500
-            </span>
-          </div>
-          <textarea
-            required
-            rows={4}
-            value={guestMessage}
-            onChange={(e) => setGuestMessage(e.target.value.slice(0, 500))}
-            placeholder="Preséntate con el anfitrión, cuéntale el motivo de tu viaje y quién te acompaña. Esto incrementa tu probabilidad de aceptación..."
-            className="w-full rounded-2xl border border-slate-200 p-4 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#b08f23] focus:ring-1 focus:ring-[#b08f23] focus:outline-none"
-          />
-          {messageLength > 0 && !isMessageValid && (
-            <p className="text-[9px] font-bold text-red-500 uppercase select-none">
-              El mensaje debe tener al menos {20 - messageLength} caracteres más.
-            </p>
-          )}
-        </div>
+        {/* ASISTENTE INTELIGENTE Y MENSAJE AL ANFITRIÓN */}
+        <ListingAssistantCard
+          listing={listing}
+          guestMessage={guestMessage}
+          onMessageChange={setGuestMessage}
+          onSyncGuests={setGuestsCount}
+          onSyncDates={(start, end) => {
+            setStartDate(start);
+            setEndDate(end);
+          }}
+          currentStartDate={startDate}
+          currentEndDate={endDate}
+        />
 
         {/* DESGLOSE FINANCIERO ESTIMADO */}
         <div className="border-t border-slate-100 pt-4 space-y-3">

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeneStay — Asistente de Reserva Guiado por Fases</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-dark: #070a12;
+      --gold: #d4af37;
+      --gold-dark: #b08f23;
+      --gold-bg: #fffdf5;
+      --gold-border: #ebd48f;
+      --emerald: #10b981;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-800: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #111c35 0%, #060911 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 80px 16px;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      max-width: 900px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 14px 22px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d4af37, #b08f23);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--slate-400);
+      font-weight: 500;
+    }
+
+    .reload-pill {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reload-pill:hover {
+      background: var(--gold);
+      color: #0f172a;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .main-wrapper {
+      max-width: 480px;
+      width: 100%;
+    }
+
+    /* TARJETA BLANCA SOLICITAR RESERVA */
+    .booking-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 28px;
+      padding: 26px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(212, 175, 55, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      width: 100%;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .badge-rating {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .chip-differed {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #856111;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .differed-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d4af37;
+    }
+
+    /* GRID FECHAS Y HUÉSPEDES */
+    .booking-grid {
+      border: 1.5px solid var(--slate-200);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      transition: border-color 0.25s;
+    }
+
+    .booking-grid.highlight-sync {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .grid-row-dates {
+      display: flex;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .date-box {
+      flex: 1;
+      padding: 10px 12px;
+      transition: background 0.2s;
+    }
+
+    .date-box:first-child {
+      border-right: 1px solid var(--slate-200);
+    }
+
+    .box-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--slate-400);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .box-value {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .guests-box {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .step-btn:hover {
+      background: var(--slate-100);
+    }
+
+    .step-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      min-width: 65px;
+      text-align: center;
+    }
+
+    /* ================= ASISTENTE EN MODULO CONVERSACIONAL ================= */
+    .smart-assistant-module {
+      border: 1.5px solid var(--gold-border);
+      background: linear-gradient(180deg, #fffef9 0%, #fffcf2 100%);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.08);
+      position: relative;
+    }
+
+    .assistant-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .assistant-persona {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .assistant-badge-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 1.5px solid #fff;
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+    }
+
+    .persona-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .persona-sub {
+      font-size: 9.5px;
+      color: #856111;
+      font-weight: 600;
+    }
+
+    .assistant-tag-live {
+      font-size: 8.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      padding: 3px 8px;
+      border-radius: 20px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    /* BARRA DE ACCIONES PRINCIPALES (SÓLO 2 BOTONES ENFOCADOS) */
+    .actions-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .action-btn-main {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 1.5px solid #d4af37;
+      color: #78350f;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(212, 175, 55, 0.15);
+    }
+
+    .action-btn-main:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .action-btn-help {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn-help:hover {
+      border-color: var(--gold-dark);
+      background: var(--gold-bg);
+      color: #0f172a;
+    }
+
+    /* TARJETA MODAL / BURBUJA ¿CÓMO ALQUILAR & 20%? */
+    .help-bubble-card {
+      background: #ffffff;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #1e293b;
+      display: none;
+      animation: pop 0.2s ease;
+    }
+
+    .help-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .help-badge {
+      font-size: 9px;
+      font-weight: 800;
+      color: #856111;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .help-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* WIZARD ASISTIDO POR FASES (ESTILO WHATSAPP BOT) */
+    .wizard-card {
+      background: #ffffff;
+      border: 1.5px solid #d4af37;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      display: none;
+      animation: pop 0.2s ease;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .wizard-step-indicator {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--slate-100);
+      padding-bottom: 6px;
+    }
+
+    .step-badge {
+      font-size: 9px;
+      font-weight: 800;
+      color: #856111;
+      background: #fef9c3;
+      padding: 2px 8px;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+
+    .step-back-btn {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748b;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .step-back-btn:hover {
+      color: #0f172a;
+    }
+
+    .step-question {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .step-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .opt-chip {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--slate-200);
+      background: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .opt-chip:hover {
+      border-color: var(--gold-dark);
+      background: #fffdf5;
+      transform: translateY(-1px);
+    }
+
+    .step-notice {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 8px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* CAJA DE TEXTO DEL MENSAJE ASISTIDO */
+    .message-field-box {
+      margin-top: 4px;
+    }
+
+    .message-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .field-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--slate-400);
+      text-transform: uppercase;
+    }
+
+    .field-counter {
+      font-size: 9px;
+      font-weight: 800;
+      color: #d97706;
+      transition: color 0.2s;
+    }
+
+    .field-counter.valid {
+      color: #059669;
+    }
+
+    .smart-textarea {
+      width: 100%;
+      height: 74px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #0f172a;
+      font-weight: 500;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+      background: #ffffff;
+      transition: all 0.2s;
+    }
+
+    .smart-textarea:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+
+    .smart-textarea.filled {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .sub-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+    }
+
+    .reset-link {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .reset-link:hover {
+      color: #475569;
+    }
+
+    /* DESGLOSE FINANCIERO ESTIMADO */
+    .financial-section {
+      border-top: 1px solid var(--slate-100);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fin-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .fin-value {
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .badge-inc {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #d1fae5;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .fin-deposit-box {
+      border-top: 1px solid var(--slate-100);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .deposit-main-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .deposit-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .deposit-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold-dark);
+    }
+
+    .deposit-sub-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    /* BOTÓN CTA */
+    .btn-reserve-cta {
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #d8b450 0%, #b8932c 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-reserve-cta:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* TOAST */
+    .toast-alert {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      border: 1.5px solid var(--emerald);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transition: transform 0.25s ease;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast-alert.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-icon">V</div>
+      <div>
+        <div class="brand-title">VeneStay Concierge Assistant</div>
+        <div class="brand-sub">Simulación por Fases · Estilo Bot WhatsApp</div>
+      </div>
+    </div>
+    <button class="reload-pill" onclick="resetAll()">
+      🔄 Reiniciar Simulación
+    </button>
+  </header>
+
+  <!-- TARJETA SOLICITAR RESERVA -->
+  <main class="main-wrapper">
+    <div class="booking-card">
+
+      <!-- CABECERA -->
+      <div class="card-top">
+        <div>
+          <h2 class="card-title">Solicitar Reserva</h2>
+          <p class="card-subtitle">El anfitrión responderá en menos de 24 horas. Sin cargos previos.</p>
+        </div>
+        <div class="badge-rating">★ Nuevo</div>
+      </div>
+
+      <div class="chip-differed">
+        <span class="differed-dot"></span>
+        Anticipo diferido del 20% si el dueño aprueba
+      </div>
+
+      <!-- SELECTORES DE ENTRADA / SALIDA Y HUÉSPEDES (SINCRONIZADOS CON EL ASISTENTE) -->
+      <div class="booking-grid" id="bookingGrid">
+        <div class="grid-row-dates">
+          <div class="date-box">
+            <div class="box-label">🕒 Entrada</div>
+            <div class="box-value" id="disp-checkin">Elegir fecha</div>
+          </div>
+          <div class="date-box">
+            <div class="box-label">🕒 Salida</div>
+            <div class="box-value" id="disp-checkout">Elegir fecha</div>
+          </div>
+        </div>
+        <div class="guests-box">
+          <div class="box-label" style="margin:0">👥 Huéspedes</div>
+          <div class="stepper">
+            <button class="step-btn" onclick="stepManualGuests(-1)">-</button>
+            <span class="step-num" id="disp-guests">2 Viajeros</span>
+            <button class="step-btn" onclick="stepManualGuests(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ASISTENTE ENFOCADO Y CONVERSACIONAL ================= -->
+      <div class="smart-assistant-module">
+        <div class="assistant-head">
+          <div class="assistant-persona">
+            <div class="assistant-badge-avatar">
+              V
+              <span class="online-dot"></span>
+            </div>
+            <div>
+              <div class="persona-title">Asistente VeneStay</div>
+              <div class="persona-sub">Te ayudo a preparar tu solicitud</div>
+            </div>
+          </div>
+          <span class="assistant-tag-live">⚡ En Línea</span>
+        </div>
+
+        <!-- SOLO 2 ACCIONES CLARAS -->
+        <div class="actions-bar">
+          <button class="action-btn-main" onclick="startWizard()">
+            <span>✍️</span> Preparar mi mensaje (Paso a paso)
+          </button>
+          <button class="action-btn-help" onclick="toggleHelp()">
+            <span>🔑</span> ¿Cómo alquilar & 20%?
+          </button>
+        </div>
+
+        <!-- MODAL / BURBUJA EXPLICATIVA DE ALQUILER Y 20% -->
+        <div class="help-bubble-card" id="helpCard">
+          <div class="help-head">
+            <span class="help-badge">🔑 CÓMO ALQUILAR & MODELO 20/80</span>
+            <button class="help-close" onclick="toggleHelp()">✕</button>
+          </div>
+          <div style="margin-top:4px;">
+            <strong>1. Solicitas sin pagar nada:</strong> Tu dinero no sale de tu bolsillo hoy. El anfitrión tiene hasta 24h para aceptar.<br>
+            <strong>2. Anticipo protegido del 20%:</strong> Una vez aprobado, abonas únicamente el 20% que queda en custodia garantizada de VeneStay.<br>
+            <strong>3. Saldo al llegar (80%):</strong> El 80% restante lo cancelas directamente al recibir las llaves y verificar el inmueble.
+          </div>
+        </div>
+
+        <!-- WIZARD CONVERSACIONAL POR FASES (PASO 1, 2 Y 3) -->
+        <div class="wizard-card" id="wizardCard">
+
+          <!-- FASE 1: MOTIVO DEL VIAJE -->
+          <div id="wizardStep1">
+            <div class="wizard-step-indicator">
+              <span class="step-badge">Paso 1 de 3</span>
+              <span style="font-size:10px; color:#856111; font-weight:700;">Motivo del Viaje</span>
+            </div>
+            <div class="step-question">¿Cuál es el motivo principal de tu estadía?</div>
+            <div class="step-options-grid">
+              <button class="opt-chip" onclick="chooseStep1('Vacaciones de descanso', '🏖️ Vacaciones')">
+                🏖️ Vacaciones
+              </button>
+              <button class="opt-chip" onclick="chooseStep1('Compromisos profesionales y trabajo', '💼 Trabajo')">
+                💼 Trabajo
+              </button>
+              <button class="opt-chip" onclick="chooseStep1('Visita familiar', '👨‍👩‍👧 Familiar')">
+                👨‍👩‍👧 Familiar
+              </button>
+              <button class="opt-chip" onclick="chooseStep1('Una escapada tranquila de fin de semana', '💆 Relax')">
+                💆 Relax
+              </button>
+            </div>
+          </div>
+
+          <!-- FASE 2: CANTIDAD DE HUÉSPEDES (RANGO 1 A 6 REGISTRADO) -->
+          <div id="wizardStep2" style="display:none;">
+            <div class="wizard-step-indicator">
+              <span class="step-badge">Paso 2 de 3</span>
+              <button class="step-back-btn" onclick="goToStep(1)">← Volver</button>
+            </div>
+            <div class="step-question">¿Quiénes te acompañan? (Capacidad máx: 6 personas)</div>
+            <div class="step-options-grid">
+              <button class="opt-chip" onclick="chooseStep2(1, 'Viajo solo')">
+                👤 1 Viajero (Solo)
+              </button>
+              <button class="opt-chip" onclick="chooseStep2(2, 'Viajamos en pareja')">
+                👫 2 Viajeros (En pareja)
+              </button>
+              <button class="opt-chip" onclick="chooseStep2(4, 'Viajamos en familia (4 personas)')">
+                👨‍👩‍👦 3-4 Viajeros (Familia)
+              </button>
+              <button class="opt-chip" onclick="chooseStep2(6, 'Viajamos en grupo (6 personas)')">
+                👥 5-6 Viajeros (Grupo)
+              </button>
+            </div>
+            <div class="step-notice">
+              <span>💡</span> Se sincronizará automáticamente el número de huéspedes arriba.
+            </div>
+          </div>
+
+          <!-- FASE 3: SUGERENCIA DE FECHAS -->
+          <div id="wizardStep3" style="display:none;">
+            <div class="wizard-step-indicator">
+              <span class="step-badge">Paso 3 de 3</span>
+              <button class="step-back-btn" onclick="goToStep(2)">← Volver</button>
+            </div>
+            <div class="step-question">¿Para qué fechas estás planificando tu llegada?</div>
+            <div class="step-options-grid">
+              <button class="opt-chip" onclick="chooseStep3('weekend')">
+                📅 Este fin de semana
+              </button>
+              <button class="opt-chip" onclick="chooseStep3('nextweek')">
+                📅 Próxima semana
+              </button>
+              <button class="opt-chip" onclick="chooseStep3('nextmonth')">
+                📅 Próximo mes
+              </button>
+              <button class="opt-chip" onclick="chooseStep3('custom')">
+                🗓️ Elegiré arriba
+              </button>
+            </div>
+            <div class="step-notice">
+              <span>💡</span> Las fechas sugeridas se autoseleccionarán arriba (también puedes ajustarlas en el calendario).
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CAJA DEL MENSAJE (AUTO-COMPLETADO Y EDITABLE) -->
+        <div class="message-field-box">
+          <div class="message-label-row">
+            <span class="field-label">Mensaje al anfitrión (Mín. 20 car.)</span>
+            <span class="field-counter" id="counterDisp">0 / 500</span>
+          </div>
+          <textarea 
+            id="guestMessageText" 
+            class="smart-textarea" 
+            placeholder="Preséntate con el anfitrión o pulsa 'Preparar mi mensaje' para completarlo con el asistente guiado..."
+            oninput="handleTextChange()"
+          ></textarea>
+          <div class="sub-actions-row">
+            <span id="wizardSyncStatus" style="font-size:9.5px; font-weight:700; color:#059669;"></span>
+            <button class="reset-link" onclick="clearMessage()">Limpiar mensaje</button>
+          </div>
+        </div>
+      </div>
+      <!-- ================= FIN ASISTENTE ================= -->
+
+      <!-- DESGLOSE FINANCIERO -->
+      <div class="financial-section">
+        <div class="fin-row">
+          <span id="disp-nights-label">Estadía (4 noches)</span>
+          <span class="fin-value" id="disp-stay-total">$180 USD</span>
+        </div>
+        <div class="fin-row">
+          <span>Limpieza de alojamiento</span>
+          <span class="fin-value">$15 USD</span>
+        </div>
+        <div class="fin-row">
+          <span>Servicios e Impuestos</span>
+          <span class="badge-inc">INCLUIDOS</span>
+        </div>
+        <div class="fin-deposit-box">
+          <div class="deposit-main-line">
+            <span class="deposit-label">Anticipo de Reserva (20%)</span>
+            <span class="deposit-val" id="disp-deposit">$36 USDT</span>
+          </div>
+          <div class="deposit-sub-line">
+            <span>Saldo al llegar (80% + Limpieza)</span>
+            <span style="font-weight:700; color:#0f172a" id="disp-balance">$159 USD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÓN CTA -->
+      <button class="btn-reserve-cta" onclick="submitBooking()">
+        <span>💬</span> Solicitar Reserva de forma segura
+      </button>
+
+    </div>
+  </main>
+
+  <!-- TOAST ALERTA -->
+  <div id="toastAlert" class="toast-alert">Notificación</div>
+
+  <script>
+    // ESTADO DEL FORMULARIO Y DEL ASISTENTE
+    let guestsCount = 2;
+    let nightsCount = 4;
+    let pricePerNight = 45;
+    let cleaningFee = 15;
+
+    // Respuestas del Wizard
+    let wizardData = {
+      reasonText: '',
+      reasonTag: '',
+      guestsNum: 2,
+      companionsText: '',
+      datesText: 'próximamente',
+      checkinStr: '28 Oct 2026',
+      checkoutStr: '01 Nov 2026'
+    };
+
+    function startWizard() {
+      document.getElementById('helpCard').style.display = 'none';
+      const wizard = document.getElementById('wizardCard');
+      wizard.style.display = 'block';
+      goToStep(1);
+    }
+
+    function toggleHelp() {
+      document.getElementById('wizardCard').style.display = 'none';
+      const help = document.getElementById('helpCard');
+      help.style.display = help.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function goToStep(stepNum) {
+      document.getElementById('wizardStep1').style.display = stepNum === 1 ? 'block' : 'none';
+      document.getElementById('wizardStep2').style.display = stepNum === 2 ? 'block' : 'none';
+      document.getElementById('wizardStep3').style.display = stepNum === 3 ? 'block' : 'none';
+    }
+
+    // PASO 1: MOTIVO
+    function chooseStep1(fullReason, tag) {
+      wizardData.reasonText = fullReason;
+      wizardData.reasonTag = tag;
+      showToast(`Motivo seleccionado: ${tag}`);
+      goToStep(2);
+    }
+
+    // PASO 2: ACOMPAÑANTES & CANTIDAD (SINCRONIZA HUÉSPEDES ARRIBA)
+    function chooseStep2(num, companions) {
+      wizardData.guestsNum = num;
+      wizardData.companionsText = companions;
+
+      // Auto-sincronizar arriba en la tarjeta
+      setGuests(num);
+      highlightGrid();
+
+      showToast(`Huéspedes actualizados: ${num} viajeros`);
+      goToStep(3);
+    }
+
+    // PASO 3: FECHAS (AUTO-SELECCIÓN ARRIBA)
+    function chooseStep3(dateChoice) {
+      const today = new Date();
+
+      if (dateChoice === 'weekend') {
+        wizardData.checkinStr = 'Este Viernes';
+        wizardData.checkoutStr = 'Este Domingo';
+        wizardData.datesText = 'este fin de semana';
+        nightsCount = 2;
+      } else if (dateChoice === 'nextweek') {
+        wizardData.checkinStr = 'Próx. Lunes';
+        wizardData.checkoutStr = 'Próx. Viernes';
+        wizardData.datesText = 'la próxima semana';
+        nightsCount = 4;
+      } else if (dateChoice === 'nextmonth') {
+        wizardData.checkinStr = '01 Nov 2026';
+        wizardData.checkoutStr = '05 Nov 2026';
+        wizardData.datesText = 'el próximo mes';
+        nightsCount = 4;
+      } else {
+        wizardData.checkinStr = 'Elegir arriba';
+        wizardData.checkoutStr = 'Elegir arriba';
+        wizardData.datesText = 'las fechas indicadas';
+      }
+
+      // Sincronizar fechas en UI superior
+      document.getElementById('disp-checkin').innerText = wizardData.checkinStr;
+      document.getElementById('disp-checkout').innerText = wizardData.checkoutStr;
+      highlightGrid();
+      recalcFinance();
+
+      // Generar mensaje final
+      finishWizard();
+    }
+
+    function finishWizard() {
+      document.getElementById('wizardCard').style.display = 'none';
+
+      const textarea = document.getElementById('guestMessageText');
+      const compiledMsg = `¡Hola! ${wizardData.companionsText} por motivo de ${wizardData.reasonText.toLowerCase()} para ${wizardData.datesText}. Nos encantó su propiedad y sus excelentes comodidades; cuidaremos todo con mucho respeto y cumpliremos las normas. Esperamos contar con su aprobación. ¡Muchas gracias!`;
+
+      textarea.value = compiledMsg;
+      textarea.classList.add('filled');
+      handleTextChange();
+
+      document.getElementById('wizardSyncStatus').innerText = '✅ Fechas y huéspedes sincronizados';
+      showToast('✨ Mensaje redactado y datos sincronizados con éxito');
+    }
+
+    // SINCRONIZACIÓN MANUAL Y MATEMÁTICAS
+    function stepManualGuests(delta) {
+      setGuests(Math.max(1, Math.min(6, guestsCount + delta)));
+    }
+
+    function setGuests(num) {
+      guestsCount = num;
+      document.getElementById('disp-guests').innerText = `${guestsCount} ${guestsCount === 1 ? 'Viajero' : 'Viajeros'}`;
+    }
+
+    function highlightGrid() {
+      const grid = document.getElementById('bookingGrid');
+      grid.classList.add('highlight-sync');
+      setTimeout(() => grid.classList.remove('highlight-sync'), 1200);
+    }
+
+    function recalcFinance() {
+      const stayTotal = pricePerNight * nightsCount;
+      const deposit = Math.round(stayTotal * 0.20);
+      const balance = (stayTotal - deposit) + cleaningFee;
+
+      document.getElementById('disp-nights-label').innerText = `Estadía (${nightsCount} ${nightsCount === 1 ? 'noche' : 'noches'})`;
+      document.getElementById('disp-stay-total').innerText = `$${stayTotal} USD`;
+      document.getElementById('disp-deposit').innerText = `$${deposit} USDT`;
+      document.getElementById('disp-balance').innerText = `$${balance} USD`;
+    }
+
+    // MANEJO DEL TEXTAREA
+    function handleTextChange() {
+      const textarea = document.getElementById('guestMessageText');
+      const counter = document.getElementById('counterDisp');
+      const len = textarea.value.trim().length;
+
+      counter.innerText = `${len} / 500`;
+      if (len >= 20) {
+        counter.classList.add('valid');
+        counter.innerText = `${len} / 500 (Válido ✅)`;
+      } else {
+        counter.classList.remove('valid');
+      }
+    }
+
+    function clearMessage() {
+      const textarea = document.getElementById('guestMessageText');
+      textarea.value = '';
+      textarea.classList.remove('filled');
+      document.getElementById('wizardSyncStatus').innerText = '';
+      handleTextChange();
+    }
+
+    function resetAll() {
+      clearMessage();
+      document.getElementById('wizardCard').style.display = 'none';
+      document.getElementById('helpCard').style.display = 'none';
+      setGuests(2);
+      nightsCount = 4;
+      document.getElementById('disp-checkin').innerText = 'Elegir fecha';
+      document.getElementById('disp-checkout').innerText = 'Elegir fecha';
+      recalcFinance();
+      showToast('Simulador reiniciado');
+    }
+
+    function submitBooking() {
+      const textarea = document.getElementById('guestMessageText');
+      const len = textarea.value.trim().length;
+
+      if (len < 20) {
+        showToast('⚠️ Mensaje menor a 20 caracteres. Pulsa "Preparar mi mensaje" para completarlo.');
+        startWizard();
+        return;
+      }
+
+      showToast('🚀 ¡Solicitud enviada de forma segura! (Datos validados al 100%)');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastAlert');
+      toast.innerText = msg;
+      toast.classList.add('visible');
+      setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
