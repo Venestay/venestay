@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth/hooks/AuthContext';
 import AuthModal from '@/features/auth/components/AuthModal';
 import InfoModal, { InfoKey } from '@/components/ui/InfoModal';
 import PasswordReset from '@/features/auth/components/PasswordReset';
-import FloatingWhatsAppButton from '@/components/ui/FloatingWhatsAppButton';
+import FloatingAssistantWidget from '@/features/assistant/components/FloatingAssistantWidget';
 import { CONTACT_CONFIG } from '@/shared/config/contact';
 import { trackEvent } from '@/shared/hooks/useAnalytics';
 
@@ -24,7 +24,6 @@ import {
   ShieldCheck,
   Globe,
   Share2,
-  Map as MapIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { normalizeString } from '@/utils/string-utils';
@@ -321,10 +320,11 @@ const Home: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex space-x-2">
+              <div className="flex items-center space-x-2">
                 <button
                   onClick={() => openInfo('security')}
-                  className="hover:text-brand-navy rounded-2xl border border-gray-100 bg-gray-50 p-3 text-gray-400 transition-all duration-300 hover:bg-white hover:shadow-lg"
+                  className="hover:text-brand-navy rounded-2xl border border-gray-100 bg-gray-50 p-3 text-gray-400 transition-all duration-300 hover:bg-white hover:shadow-lg cursor-pointer"
+                  title="¿Cómo protegemos tu reserva?"
                 >
                   <ShieldCheck className="h-5 w-5" />
                 </button>
@@ -615,17 +615,9 @@ const Home: React.FC = () => {
         />
       )}
 
-      {/* Botón flotante para explorar en Mapa */}
-      <Link
-        to="/mapa"
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-brand-navy/95 text-white hover:bg-brand-500 hover:text-brand-navy shadow-2xl backdrop-blur-md rounded-full px-5 py-3 flex items-center gap-2.5 font-black text-xs uppercase tracking-widest transition-all hover:scale-105 active:scale-95 border border-white/10"
-      >
-        <MapIcon className="h-4 w-4 text-brand-500" />
-        <span>Ver en Mapa</span>
-      </Link>
 
-      {/* Botón flotante CTA de WhatsApp */}
-      <FloatingWhatsAppButton />
+      {/* Asistente Inteligente y Concierge Flotante (Sustituye botón estático de WhatsApp) */}
+      <FloatingAssistantWidget listings={listings} />
     </div>
   );
 };

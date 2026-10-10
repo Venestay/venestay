@@ -33,16 +33,24 @@ _Sprint: S00 / S05 — WhatsApp Bot Resiliente & Simulador Local · Actualizado:
 ## Estado ahora
 
 ```text
-SPRINT    : S05 / S00 (WhatsApp Bot Resiliente & Sincronización Backend)
-QA_GATE   : PASS | Backend Prod Desplegado 100% | Sandbox Flows Creado (public/sandbox/) | 2026-09-16
+SPRINT    : S05 (Asistente Inteligente de Listing & Asistente VeneStay en Home)
+QA_GATE   : PASS | Fases 1, 2 y 3 Completadas (Vitest 14/14, TSC 0, ESLint 0) | 2026-09-25
 BLOQUEANTE: ninguno
 RAMA_LOCAL: qa (sincronizada con cerz30/qa)
 TURNO_REANCLA: 24
 ```
 
-### Entorno Sandbox Creado (2026-09-16):
-- **`public/sandbox/whatsapp_bot_flows.html`**: Creado de forma 100% autónoma sin modificar `public/whatsapp_bot_demo.html`.
-- Incorpora: WhatsApp Flows Datepicker navegable, Galería In-Chat, Escrow 20/80 dinámico, Registro Low-Friction de huésped (foto de documento/cédula vía cámara/archivo o texto, sin CNE), carga real/simulada de voucher y confirmación con código `REF: VEN-XXXXXX`. Consérvanse las 7 plantillas Twilio v2 y las 11 propiedades de Lechería.
+### Módulo Activo: Asistente Inteligente Listing & Home (`SPEC-LISTING-SMART-ASSISTANT-001`):
+- **Fase 1 Completada (2026-09-25):**
+  - Implementado `src/features/listings/utils/listingAssistantEngine.ts`.
+  - Suite de tests unitarios `src/features/listings/utils/__tests__/listingAssistantEngine.test.ts` con 8/8 tests superados al 100% en Vitest.
+- **Fase 2 Completada (2026-09-25):**
+  - Creado `src/features/listings/components/ListingAssistantCard.tsx` (wizard por fases, sincronización de fechas y huéspedes, panel 20/80 y textarea reactivo).
+  - Integrado en `src/features/listings/components/DirectRequestForm.tsx` en reemplazo del textarea estático.
+- **Fase 3 Completada (2026-09-25):**
+  - Creado `src/features/home/components/HomeAssistantModal.tsx` con las 6 preguntas clave de huéspedes, respaldo, modelo 20/80, métodos de pago (Binance, Pago Móvil, etc. sin tasas), y enlace directo a WhatsApp.
+  - Integrado botón disparador en `src/pages/Home.tsx` junto al encabezado de catálogo.
+  - Validación global: `tsc --noEmit` 0 errores, ESLint 0 errores, Vitest 14/14 pasando al 100%.
 
 
 ---
@@ -68,6 +76,7 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 | IAM-GCP-001          | Deploy functions falla      | Compute Default Service Account borrado | ✅ Resuelto       |
 | ENCODING-MYTRIPS-001 | Tildes corruptas en browser | `Out-File -Encoding UTF8` en PowerShell | ✅ Resuelto en qa |
 | RCA-MYTRIPS-001      | Ruta `/mis-viajes` perdida  | `--theirs` en merge App.tsx             | ✅ Resuelto       |
+| PROD-LISTING-CRASH-001 | Crash en Home (images[0])   | Alta listing sin campo `images` vía MCP | ✅ Rollback inmediato (eliminado doc) |
 
 ---
 
@@ -131,6 +140,9 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
+| 2026-10-10 | Rollback de Emergencia Listing Firebase (PROD-LISTING-CRASH-001) | COMPLETADO | PASS | Ejecutado rollback inmediato tras detección de crash en Home (TypeError reading '0' por ausencia de array images). Eliminado el documento listings/listing-1791637500000 de Firestore vía MCP (confirmado 404 Not Found). Producción restaurada al 100%. Fotos editadas permanecen seguras en local (docs/Fotos propiedad editadas/). |
+| 2026-09-25 | Asistente Inteligente de Listing y Home (SPEC-LISTING-SMART-ASSISTANT-001) | COMPLETADO | PASS | Implementado Asistente VeneStay en 3 fases: 1) Engine lógico desacoplado (listingAssistantEngine.ts) con 8/8 tests Vitest. 2) Wizard de 3 fases en DirectRequestForm (motivo, acompañantes con auto-sincronización, fechas con sugerencias en calendario y mensaje formal >50 car.). 3) Modal Asistente VeneStay en Home con 6 preguntas esenciales, métodos de pago sin tasas (Binance, Pago Móvil, etc.) y WhatsApp direct. Validado tsc 0 errores, ESLint 0 errores, Vitest 14/14 pass. Próximo sprint: Evolución conversacional post-aprobación (subir comprobante y PDF por email). |
+| 2026-09-22 | Auditoría Costos Google Secret Manager ($0.72) (SPEC-DOCS-SECRET-MANAGER-COST-AUDIT-001) | COMPLETADO | PASS | Identificada causa del costo mensual ($0.06/versión * 12). Auditoría en vivo de API arrojó 10 secretos (13 versiones activas) con 3 versiones duplicadas por rotación y 2 secretos huérfanos (`firestore-send-email-SMTP_PASSWORD`, `ACTION_CODE_URL`). Creado reporte y comandos de saneamiento en `docs/infrastructure/secret_manager_cost_audit.md`. |
 | 2026-09-22 | Ruta Pública Mapa Interactivo /mapa y Botón Compartir (SPEC-PUBLIC-EXPLORE-MAP-ROUTE-001) | COMPLETADO | PASS | Creada la página pública `src/pages/PublicMapPage.tsx` con rutas `/mapa` y `/map` en `App.tsx`. Centrado panorámico en Lechería (`lat: 10.2030, lng: -64.6880`, `zoom: 14`) con pastillas de precio interactivas (`$XX`) y recuadro emergente `InfoWindow`. Header superior con marca VeneStay, contador en vivo de inventario, botón nativo Compartir (`navigator.share` / `clipboard`) y botón al catálogo. Añadido botón flotante *"Ver en Mapa"* en `Home.tsx`. Verificado con `tsc` (0 errores), ESLint (0 errores) y suites Playwright superadas al 100% (4/4 tests pass). |
 | 2026-09-22 | Recuadro Emergente InfoWindow con Enlace a Propiedad (SPEC-LISTING-MAP-PRICE-POPUP-001) | COMPLETADO | PASS | Implementado recuadro emergente anclado al marcador seleccionado (`InfoWindow` de `@react-google-maps/api`) en `ListingMap.tsx`. Al pulsar el precio, despliega miniatura fotográfica, badge de disponibilidad/actual, precio por noche y título interactivo con enlace `href="/listing/:id"` y `target="_blank"` para abrir la propiedad en una nueva pestaña sin perder el contexto. Verificado con `tsc` (0 errores), ESLint (0 errores) y suite Playwright `tests/e2e/listing-map-properties.spec.ts` superada al 100% (2/2 tests pass). |
 | 2026-09-22 | Mapa Listings con Vecindario y Zoom Dinámico (SPEC-LISTING-MAP-ALL-PROPERTIES-PRICES-001) | COMPLETADO | PASS | Implementada visualización de propiedades publicadas con coordenadas en Google Maps desde el detalle de listing. Adaptabilidad de zoom: zoom >= 14 muestra pastillas SVG con precios ($XX), zoom < 14 muestra pines compactos minimalistas. Clic en marcador despliega tarjeta flotante con vista previa y enlace a ficha. Cero costo adicional en Google Cloud Blaze (0 llamadas a Places/Geocoding API, 0 llamadas adicionales de Map Load por zoom). Suite Playwright tests/e2e/listing-map-properties.spec.ts ejecutada y superada al 100% (2/2 tests pass). |
