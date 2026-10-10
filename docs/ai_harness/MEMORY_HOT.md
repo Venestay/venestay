@@ -76,6 +76,7 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 | IAM-GCP-001          | Deploy functions falla      | Compute Default Service Account borrado | ✅ Resuelto       |
 | ENCODING-MYTRIPS-001 | Tildes corruptas en browser | `Out-File -Encoding UTF8` en PowerShell | ✅ Resuelto en qa |
 | RCA-MYTRIPS-001      | Ruta `/mis-viajes` perdida  | `--theirs` en merge App.tsx             | ✅ Resuelto       |
+| PROD-LISTING-CRASH-001 | Crash en Home (images[0])   | Alta listing sin campo `images` vía MCP | ✅ Rollback inmediato (eliminado doc) |
 
 ---
 
@@ -139,6 +140,7 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
+| 2026-10-10 | Rollback de Emergencia Listing Firebase (PROD-LISTING-CRASH-001) | COMPLETADO | PASS | Ejecutado rollback inmediato tras detección de crash en Home (TypeError reading '0' por ausencia de array images). Eliminado el documento listings/listing-1791637500000 de Firestore vía MCP (confirmado 404 Not Found). Producción restaurada al 100%. Fotos editadas permanecen seguras en local (docs/Fotos propiedad editadas/). |
 | 2026-09-25 | Asistente Inteligente de Listing y Home (SPEC-LISTING-SMART-ASSISTANT-001) | COMPLETADO | PASS | Implementado Asistente VeneStay en 3 fases: 1) Engine lógico desacoplado (listingAssistantEngine.ts) con 8/8 tests Vitest. 2) Wizard de 3 fases en DirectRequestForm (motivo, acompañantes con auto-sincronización, fechas con sugerencias en calendario y mensaje formal >50 car.). 3) Modal Asistente VeneStay en Home con 6 preguntas esenciales, métodos de pago sin tasas (Binance, Pago Móvil, etc.) y WhatsApp direct. Validado tsc 0 errores, ESLint 0 errores, Vitest 14/14 pass. Próximo sprint: Evolución conversacional post-aprobación (subir comprobante y PDF por email). |
 | 2026-09-22 | Auditoría Costos Google Secret Manager ($0.72) (SPEC-DOCS-SECRET-MANAGER-COST-AUDIT-001) | COMPLETADO | PASS | Identificada causa del costo mensual ($0.06/versión * 12). Auditoría en vivo de API arrojó 10 secretos (13 versiones activas) con 3 versiones duplicadas por rotación y 2 secretos huérfanos (`firestore-send-email-SMTP_PASSWORD`, `ACTION_CODE_URL`). Creado reporte y comandos de saneamiento en `docs/infrastructure/secret_manager_cost_audit.md`. |
 | 2026-09-22 | Ruta Pública Mapa Interactivo /mapa y Botón Compartir (SPEC-PUBLIC-EXPLORE-MAP-ROUTE-001) | COMPLETADO | PASS | Creada la página pública `src/pages/PublicMapPage.tsx` con rutas `/mapa` y `/map` en `App.tsx`. Centrado panorámico en Lechería (`lat: 10.2030, lng: -64.6880`, `zoom: 14`) con pastillas de precio interactivas (`$XX`) y recuadro emergente `InfoWindow`. Header superior con marca VeneStay, contador en vivo de inventario, botón nativo Compartir (`navigator.share` / `clipboard`) y botón al catálogo. Añadido botón flotante *"Ver en Mapa"* en `Home.tsx`. Verificado con `tsc` (0 errores), ESLint (0 errores) y suites Playwright superadas al 100% (4/4 tests pass). |

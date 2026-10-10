@@ -6,9 +6,8 @@ import { City, Listing } from '@/types';
 import { useAuth } from '@/features/auth/hooks/AuthContext';
 import AuthModal from '@/features/auth/components/AuthModal';
 import InfoModal, { InfoKey } from '@/components/ui/InfoModal';
-import HomeAssistantModal from '@/features/home/components/HomeAssistantModal';
 import PasswordReset from '@/features/auth/components/PasswordReset';
-import FloatingWhatsAppButton from '@/components/ui/FloatingWhatsAppButton';
+import FloatingAssistantWidget from '@/features/assistant/components/FloatingAssistantWidget';
 import { CONTACT_CONFIG } from '@/shared/config/contact';
 import { trackEvent } from '@/shared/hooks/useAnalytics';
 
@@ -47,7 +46,6 @@ const Home: React.FC = () => {
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const [activeInfoTab, setActiveInfoTab] = useState<InfoKey>('zones');
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
-  const [isHomeAssistantOpen, setIsHomeAssistantOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<'login' | 'register'>(
     'login'
@@ -323,13 +321,6 @@ const Home: React.FC = () => {
               </div>
 
               <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => setIsHomeAssistantOpen(true)}
-                  className="flex items-center gap-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-amber-700 hover:bg-amber-500/20 transition-all duration-300 hover:scale-102 cursor-pointer shadow-xs"
-                >
-                  <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
-                  <span>¿Dudas? Asistente VeneStay</span>
-                </button>
                 <button
                   onClick={() => openInfo('security')}
                   className="hover:text-brand-navy rounded-2xl border border-gray-100 bg-gray-50 p-3 text-gray-400 transition-all duration-300 hover:bg-white hover:shadow-lg cursor-pointer"
@@ -611,11 +602,6 @@ const Home: React.FC = () => {
         tab={activeInfoTab}
       />
 
-      <HomeAssistantModal
-        isOpen={isHomeAssistantOpen}
-        onClose={() => setIsHomeAssistantOpen(false)}
-      />
-
       {resetCode && (
         <PasswordReset
           oobCode={resetCode}
@@ -630,8 +616,8 @@ const Home: React.FC = () => {
       )}
 
 
-      {/* Botón flotante CTA de WhatsApp */}
-      <FloatingWhatsAppButton />
+      {/* Asistente Inteligente y Concierge Flotante (Sustituye botón estático de WhatsApp) */}
+      <FloatingAssistantWidget listings={listings} />
     </div>
   );
 };

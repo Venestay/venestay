@@ -20,7 +20,7 @@ import {
 import * as listingService from '@/services/listing-service';
 import { Listing } from '@/types';
 import { toast } from 'sonner';
-import FloatingWhatsAppButton from '@/components/ui/FloatingWhatsAppButton';
+import FloatingAssistantWidget from '@/features/assistant/components/FloatingAssistantWidget';
 
 // Coordenadas panorámicas exactas de Lechería para abarcar todo el inventario
 const LECHERIA_PANORAMIC_CENTER = {
@@ -319,8 +319,8 @@ export const PublicMapPage: React.FC = () => {
         </div>
       )}
 
-      {/* Botón flotante de WhatsApp para atención inmediata */}
-      <FloatingWhatsAppButton />
+      {/* Asistente Inteligente y Concierge Flotante */}
+      <FloatingAssistantWidget listings={listings} />
     </div>
   );
 };
