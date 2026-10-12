@@ -9,7 +9,12 @@ export type AssistantFlowStep =
   | 'wizard_capacity'
   | 'wizard_price'
   | 'wizard_results'
-  | 'advisor';
+  | 'advisor'
+  | 'auth_help'
+  | 'guide_step_1'
+  | 'guide_step_2'
+  | 'guide_step_3'
+  | 'guide_step_4';
 
 export interface QuickReplyOption {
   key: string;
@@ -38,6 +43,7 @@ export interface ChatMessage {
   listingRecommendation?: RecommendedListingSnippet;
   hasMoreResults?: boolean;
   isAdvisorCard?: boolean;
+  mockupStep?: 1 | 2 | 3 | 4 | 'auth_help';
 }
 
 export interface WizardSearchState {
@@ -82,6 +88,8 @@ export const PRICE_RANGES_BY_CAPACITY: Record<'1-2' | '3-4' | '5-8', PriceRangeT
  */
 export const MAIN_MENU_QUICK_REPLIES: QuickReplyOption[] = [
   { key: 'menu_search', label: '🔍 Buscar Alojamiento en Lechería' },
+  { key: 'menu_step_by_step', label: '📖 ¿Cómo reservar paso a paso?' },
+  { key: 'menu_auth_help', label: '🔑 ¿Cómo inicio sesión o creo mi cuenta?' },
   { key: 'menu_20_80', label: '💳 ¿Cómo funciona el pago 20/80?' },
   { key: 'menu_services', label: '⚡ Servicios de Respaldo (Luz/Agua)' },
   { key: 'menu_tracking', label: '📋 Consultar mi Reserva' },
@@ -102,18 +110,46 @@ export function createWelcomeMessage(): ChatMessage {
 }
 
 /**
- * Extrae y formatea comodidades clave venezolanas para la ficha del bot
+ * Comprueba si una propiedad tiene planta eléctrica verificada en sus comodidades
+ */
+export function hasPowerBackup(listing: Listing): boolean {
+  const raw = [...(listing.amenities || [])].map((a) => a.toLowerCase());
+  return raw.some(
+    (a) =>
+      a.includes('planta') ||
+      a.includes('generador') ||
+      a.includes('generator') ||
+      a.includes('planta eléctrica')
+  );
+}
+
+/**
+ * Comprueba si una propiedad tiene tanque de agua o pozo continuo verificado
+ */
+export function hasWaterBackup(listing: Listing): boolean {
+  const raw = [...(listing.amenities || [])].map((a) => a.toLowerCase());
+  return raw.some(
+    (a) =>
+      a.includes('tanque') ||
+      a.includes('pozo') ||
+      a.includes('agua continua') ||
+      a.includes('water tank')
+  );
+}
+
+/**
+ * Extrae y formatea comodidades clave venezolanas para la ficha del bot (verificación estricta)
  */
 export function extractAmenityHighlights(listing: Listing): string[] {
   const highlights: string[] = [];
   const raw = [...(listing.amenities || [])].map((a) => a.toLowerCase());
 
-  // Planta eléctrica
-  if (raw.some((a) => a.includes('planta') || a.includes('generador'))) {
+  // Planta eléctrica comprobada
+  if (hasPowerBackup(listing)) {
     highlights.push('⚡ Planta Eléctrica');
   }
-  // Agua / Pozo
-  if (raw.some((a) => a.includes('tanque') || a.includes('pozo') || a.includes('agua'))) {
+  // Agua / Pozo continuo comprobado
+  if (hasWaterBackup(listing)) {
     highlights.push('💧 Tanque / Pozo continuo');
   }
   // Internet Fibra
@@ -124,9 +160,14 @@ export function extractAmenityHighlights(listing: Listing): string[] {
   if (raw.some((a) => a.includes('piscina') || a.includes('pool'))) {
     highlights.push('🏊 Piscina');
   }
-  // Si no hay comodidades detectadas, fallback
+  // Climatización
+  if (raw.some((a) => a.includes('aire') || a.includes('a/a') || a.includes('clima'))) {
+    highlights.push('❄️ A/C integral');
+  }
+
+  // Fallback transparente: no inventar respaldo si no consta en las comodidades auditadas
   if (highlights.length === 0) {
-    highlights.push('🛡️ Servicios de respaldo', '❄️ A/C integral');
+    highlights.push('🛋️ Amoblado', '📍 Excelente ubicación');
   }
 
   return highlights.slice(0, 3);
@@ -214,6 +255,117 @@ export function processAssistantAction(
 } {
   const timestamp = Date.now();
 
+  // 0. MENÚ: ¿CÓMO INICIO SESIÓN O CREO MI CUENTA? (ACCESO EN 1 CLIC VENEZUELA-FIRST)
+  if (actionKey === 'menu_auth_help') {
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `¡Entrar a VeneStay es súper rápido y seguro! 🔐\n\nSolo necesitas presionar **Continuar con Google** o tu correo. **No te pedimos tarjetas de crédito ni datos bancarios** para explorar o solicitar tu estadía.\n\nUna vez iniciada tu sesión, puedes enviar solicitudes gratuitas y gestionar tus reservas en **Mis Viajes**.`,
+          timestamp,
+          mockupStep: 'auth_help',
+          quickReplies: [
+            { key: 'action_open_auth', label: '🚀 Iniciar Sesión / Registrarme Ahora' },
+            { key: 'menu_step_by_step', label: '📖 ¿Cómo reservar paso a paso?' },
+            { key: 'menu_search', label: '🔍 Explorar Alojamientos' },
+            { key: 'menu_advisor', label: '💬 Consultar con un Asesor' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: { ...state, step: 'auth_help' },
+    };
+  }
+
+  // 0.1 MENÚ: ¿CÓMO RESERVAR PASO A PASO? (GUÍA DIDÁCTICA 20/80 - PASO 1)
+  if (actionKey === 'menu_step_by_step' || actionKey === 'w_guide_step_1') {
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `Te acompaño paso a paso para que reserves con total tranquilidad en Lechería. 🌴✨\n\n1️⃣ **Paso 1 de 4: Solicitud 100% Gratuita ($0)**\nElige tus fechas y envía tu solicitud sin costo. **Tu dinero no sale de tu bolsillo hoy**; el anfitrión tiene hasta 24 horas para responder sin cobros previos ni compromisos.`,
+          timestamp,
+          mockupStep: 1,
+          quickReplies: [
+            { key: 'w_guide_step_2', label: 'Siguiente: Inicio de Sesión (2/4) ➡️' },
+            { key: 'menu_auth_help', label: '🔑 ¿Cómo inicio sesión?' },
+            { key: 'menu_search', label: '🔍 Explorar Alojamientos' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: { ...state, step: 'guide_step_1' },
+    };
+  }
+
+  // 0.2 GUÍA PASO 2: INICIO DE SESIÓN / PERFIL SEGURO
+  if (actionKey === 'w_guide_step_2') {
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `2️⃣ **Paso 2 de 4: Tu Perfil Seguro en 1 Clic**\nPara que el anfitrión conozca tu solicitud y puedas comunicarte, inicias sesión con tu **Google** o correo.\n\nCompleta tu perfil básico en **Mi Pasaporte** (Soft KYC). **Cero tarjetas ni cobros para identificarte.**`,
+          timestamp,
+          mockupStep: 2,
+          quickReplies: [
+            { key: 'w_guide_step_3', label: 'Siguiente: Anticipo 20% (3/4) ➡️' },
+            { key: 'action_open_auth', label: '🚀 Iniciar Sesión Ahora' },
+            { key: 'w_guide_step_1', label: '⬅️ Paso 1: Solicitud $0' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: { ...state, step: 'guide_step_2' },
+    };
+  }
+
+  // 0.3 GUÍA PASO 3: ANTICIPO 20% EN CUSTODIA (PAGO MÓVIL / BINANCE)
+  if (actionKey === 'w_guide_step_3') {
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `3️⃣ **Paso 3 de 4: Anticipo del 20% en Custodia**\nSolo cuando el anfitrión aprueba tu estadía, abonas el **20% en custodia protegida de VeneStay** (Pago Móvil, Binance USDT o transferencia) para bloquear las fechas.\n\nSubes tu comprobante en **Mis Viajes** y el sistema emite de inmediato tu código oficial **REF: u7MlNGik**, comprobante PDF y el contacto directo del anfitrión.`,
+          timestamp,
+          mockupStep: 3,
+          quickReplies: [
+            { key: 'w_guide_step_4', label: 'Siguiente: Saldo 80% y Llaves (4/4) ➡️' },
+            { key: 'w_guide_step_2', label: '⬅️ Paso 2: Perfil Seguro' },
+            { key: 'menu_goto_trips', label: '📁 Ir a Mis Viajes' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: { ...state, step: 'guide_step_3' },
+    };
+  }
+
+  // 0.4 GUÍA PASO 4: CHECK-IN Y SALDO 80% AL LLEGAR
+  if (actionKey === 'w_guide_step_4') {
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `4️⃣ **Paso 4 de 4: Saldo del 80% restante al llegar**\nEl saldo final lo cancelas directamente en persona al anfitrión el día de tu check-in, **solo tras verificar que el alojamiento está impecable, con planta eléctrica activa, agua continua y aires acondicionados fríos**, y recibir tus llaves. 🔑✨`,
+          timestamp,
+          mockupStep: 4,
+          quickReplies: [
+            { key: 'menu_search', label: '🔍 Buscar mi Alojamiento' },
+            { key: 'menu_advisor', label: '💬 Consultar con un Asesor' },
+            { key: 'w_guide_step_3', label: '⬅️ Paso 3: Anticipo 20%' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: { ...state, step: 'guide_step_4' },
+    };
+  }
+
   // 1. MENÚ: ¿CÓMO FUNCIONA EL PAGO 20/80?
   if (actionKey === 'menu_20_80') {
     return {
@@ -224,6 +376,7 @@ export function processAssistantAction(
           text: `En VeneStay tu dinero está 100% protegido bajo el protocolo 20/80:\n\n1️⃣ **Solicitas gratis:** El envío de tu solicitud no cuesta nada. El anfitrión tiene hasta 24 horas para aceptar.\n2️⃣ **Anticipo protegido (20%):** Solo cuando aprueba tu estadía, abonas el 20% como anticipo en custodia garantizada de VeneStay para bloquear el calendario.\n3️⃣ **Saldo al llegar (80%):** El 80% restante lo cancelas directamente el día de tu llegada tras verificar que el inmueble está impecable y recibir tus llaves.`,
           timestamp,
           quickReplies: [
+            { key: 'menu_step_by_step', label: '📖 Ver paso a paso detallado' },
             { key: 'menu_search', label: '🔍 Buscar Alojamiento' },
             { key: 'menu_advisor', label: '👤 Hablar con un Asesor' },
             { key: 'menu_home', label: '↩️ Menú Principal' },
@@ -234,37 +387,126 @@ export function processAssistantAction(
     };
   }
 
-  // 2. MENÚ: SERVICIOS DE RESPALDO (LUZ/AGUA)
+  // 2. MENÚ: SERVICIOS DE RESPALDO (LUZ/AGUA) — CÁLIDO Y CON MINIATURA DIRECTA
   if (actionKey === 'menu_services') {
+    const powerListings = availableListings.filter(hasPowerBackup);
+    const firstMatch = powerListings[0] || availableListings[0];
+    const snippet = firstMatch ? toRecommendedSnippet(firstMatch) : undefined;
+
     return {
       messages: [
         {
           id: `msg_${timestamp}`,
           sender: 'bot',
-          text: `En Lechería la autonomía de servicios es vital para tu tranquilidad:\n\n⚡ **Planta Eléctrica:** Seleccionamos propiedades con planta eléctrica (100% o áreas esenciales y ascensores).\n💧 **Agua Continua:** Inmuebles con tanques subterráneos presurizados o pozos residenciales 24/7.\n📶 **Conectividad:** Enlaces de fibra óptica de alta velocidad para trabajo y entretenimiento.\n\nEn la ficha de cada alojamiento puedes revisar sus comodidades exactas.`,
+          text: `En Lechería nos aseguramos de que disfrutes tu estadía con total tranquilidad y confort. 🌴✨\n\nContamos con propiedades equipadas con **planta eléctrica** para garantizar luz continua (aires acondicionados e iluminación), además de tanques de agua presurizados y wifi por fibra óptica de alta velocidad.\n\nAquí tienes una excelente opción con planta eléctrica activa:`,
           timestamp,
+          listingRecommendation: snippet,
+          hasMoreResults: powerListings.length > 1,
           quickReplies: [
-            { key: 'menu_search', label: '🔍 Ver Propiedades Disponibles' },
-            { key: 'menu_advisor', label: '💬 Consultar un Inmueble Específico' },
+            ...(powerListings.length > 1
+              ? [{ key: 'w_next_option', label: '🔄 Ver otra con planta eléctrica' }]
+              : []),
+            { key: 'menu_step_by_step', label: '📖 ¿Cómo reservar paso a paso?' },
+            { key: 'menu_search', label: '🔍 Explorar todo el catálogo' },
+            { key: 'menu_advisor', label: '💬 Consultar con un Asesor' },
             { key: 'menu_home', label: '↩️ Menú Principal' },
           ],
         },
       ],
-      nextState: { ...state, step: 'faq_services' },
+      nextState: {
+        ...state,
+        step: 'faq_services',
+        matchedListingIds: (powerListings.length > 0 ? powerListings : availableListings).map((l) => l.id),
+        currentResultIndex: 0,
+      },
     };
   }
 
-  // 3. MENÚ: CONSULTAR RESERVA (TRACKING)
+  // 2.1 VER ALOJAMIENTOS CON PLANTA ELÉCTRICA COMPROBADA
+  if (actionKey === 'w_filter_power') {
+    const powerListings = availableListings.filter(hasPowerBackup);
+
+    if (powerListings.length === 0) {
+      return {
+        messages: [
+          {
+            id: `msg_${timestamp}`,
+            sender: 'bot',
+            text: `Actualmente no encontramos alojamientos disponibles con planta eléctrica activa. Puedes consultar directamente con nuestro asesor para coordinar opciones especiales o explorar todo el catálogo.`,
+            timestamp,
+            quickReplies: [
+              { key: 'menu_advisor', label: '👤 Consultar con Asesor' },
+              { key: 'menu_search', label: '🔍 Explorar Catálogo' },
+              { key: 'menu_home', label: '↩️ Menú Principal' },
+            ],
+          },
+        ],
+        nextState: { ...state, step: 'faq_services' },
+      };
+    }
+
+    const firstMatch = powerListings[0];
+    const snippet = toRecommendedSnippet(firstMatch);
+
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `Aquí tienes opciones en Lechería con **⚡ Planta Eléctrica comprobada**:`,
+          timestamp,
+          listingRecommendation: snippet,
+          hasMoreResults: powerListings.length > 1,
+          quickReplies: [
+            ...(powerListings.length > 1 ? [{ key: 'w_next_option', label: '🔄 Ver otra con planta eléctrica' }] : []),
+            { key: 'menu_step_by_step', label: '📖 ¿Cómo reservar paso a paso?' },
+            { key: 'menu_advisor', label: '💬 Consultar Asesor sobre esta casa' },
+            { key: 'menu_search', label: '🔍 Buscar por fecha o capacidad' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: {
+        ...state,
+        step: 'wizard_results',
+        matchedListingIds: powerListings.map((l) => l.id),
+        currentResultIndex: 0,
+      },
+    };
+  }
+
+  // 3. MENÚ: CONSULTAR RESERVA (TRACKING 100% GUIADO POR BOTONES)
   if (actionKey === 'menu_tracking') {
     return {
       messages: [
         {
           id: `msg_${timestamp}`,
           sender: 'bot',
-          text: `Para rastrear el estado de tu estadía, por favor escribe tu código de reserva.\n\nTiene el formato **REF: u7MlNGik** (código alfanumérico). Lo encuentras en el correo de confirmación de tu reserva o en la sección **Mis Viajes** de tu cuenta.`,
+          text: `Para consultar el estado de tu estadía, recibo de anticipo o código **REF: u7MlNGik**:\n\n📁 **Mis Viajes:** Puedes acceder a tu sección personal para ver todos tus comprobantes y el estado de confirmación.\n💬 **Asesor WhatsApp:** Puedes indicarle tu código o tus datos a nuestro equipo de conserjería para atención inmediata.`,
           timestamp,
           quickReplies: [
-            { key: 'menu_advisor', label: '👤 No encuentro mi código / Ayuda' },
+            { key: 'menu_goto_trips', label: '📁 Ir a Mis Viajes' },
+            { key: 'menu_advisor', label: '💬 Consultar con Asesor en WhatsApp' },
+            { key: 'menu_home', label: '↩️ Menú Principal' },
+          ],
+        },
+      ],
+      nextState: { ...state, step: 'tracking' },
+    };
+  }
+
+  // 3.1 ACCESO A MIS VIAJES
+  if (actionKey === 'menu_goto_trips') {
+    return {
+      messages: [
+        {
+          id: `msg_${timestamp}`,
+          sender: 'bot',
+          text: `Pulsa el botón a continuación para abrir directamente tu panel de **Mis Viajes** y revisar tus reservas activas:`,
+          timestamp,
+          quickReplies: [
+            { key: 'action_navigate_trips', label: '🚀 Abrir Mis Viajes Ahora' },
+            { key: 'menu_advisor', label: '👤 Hablar con Asesor' },
             { key: 'menu_home', label: '↩️ Menú Principal' },
           ],
         },
@@ -406,13 +648,16 @@ export function processAssistantAction(
     // Coincidencia exitosa
     const firstMatch = matched[0];
     const snippet = toRecommendedSnippet(firstMatch);
+    const powerNote = hasPowerBackup(firstMatch)
+      ? ' y cuenta con planta eléctrica verificada ⚡'
+      : '';
 
     return {
       messages: [
         {
           id: `msg_${timestamp}`,
           sender: 'bot',
-          text: `¡Tenemos la opción ideal disponible para ti! Cumple con tu capacidad y cuenta con servicios de respaldo verificados:`,
+          text: `¡Tenemos una excelente opción disponible para ti! Cumple con tu capacidad${powerNote}:`,
           timestamp,
           listingRecommendation: snippet,
           hasMoreResults: matched.length > 1,

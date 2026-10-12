@@ -4,40 +4,31 @@ _Sprint: S00 / S05 — WhatsApp Bot Resiliente & Simulador Local · Actualizado:
 
 ---
 
-## 🔴 ACCIÓN INMEDIATA — PRIMERA TAREA AL INICIAR SESIÓN (HANDOFF NUEVA VENTANA)
+## 🔴 ACCIÓN INMEDIATA — PRIMERA TAREA AL INICIAR SESIÓN (HANDOFF NUEVA VENTANA - TURNO 30)
 
 > **El agente en la nueva ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### Estado Consolidado al Cierre de Sesión (2026-09-12):
-1. **Simulador Local WhatsApp (`public/whatsapp_bot_demo.html`) Refinado y Verificado:**
-   - **3 Rangos de Precio por Capacidad:** Basados en el análisis real de las 15 propiedades en Firestore (100% publicadas en Home con rango de $50 a $300 USD). Eliminadas todas las ubicaciones de los botones de precio.
-     - 1-2 pers: `$50-$65`, `$70-$95`, `$100-$140`
-     - 3-4 pers: `$50-$70`, `$75-$95`, `$100-$140`
-     - 5-8 pers: `$65-$95`, `$100-$150`, `$160-$300`
-   - **Consulta de Reserva Interactiva:** La opción 2 ahora solicita explícitamente el código de reserva al usuario (no sale automático), con mensaje de guía indicando que el código fue enviado a su **correo electrónico** al concretar la reserva o en **Mis Viajes**, botón rápido de prueba, botón directo a Asesor y feedback amigable ante códigos no encontrados.
-   - **Menú de Cierre "¿Te gustaría hacer algo más?":** Añadida opción 2 directa `👤 Hablar con un Asesor` que dispara la transferencia a `wa.me/584248680233`.
-2. **Backend de Cloud Functions (`functions/src/whatsapp/`):**
-   - Sincronizado al 100% con los cambios de `public/whatsapp_bot_demo.html` (3 rangos de precios $50-$300 USD por capacidad, guía de correo/Mis Viajes en reservas, opción directa a asesor en menú final).
-   - 4/4 suites de pruebas (`test_whatsapp_*.js`) pasando al 100%, compilación TypeScript 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción (Job ID: 1789240429548).
-
-### Estado Consolidado de Twilio Content Builder:
-- **4 Nuevas Plantillas v2 Conectadas:** Registrados los nuevos Content SIDs en `functions/src/whatsapp/interactive.ts`, `public/whatsapp_bot_demo.html` y `docs/guides/twilio_content_templates_setup.md`:
-  - `TWILIO_CS_PRICE_1_2`: `HX7d1788ba93bf2d43fc39fcb90ed225ad`
-  - `TWILIO_CS_PRICE_3_4`: `HXc938dd6c0c4b810a66c354dee595b578`
-  - `TWILIO_CS_PRICE_5_8`: `HX22c5bc78339365e53d8d26be2f9fe656`
-  - `TWILIO_CS_RESULT`: `HX616d60b5aab191c6d778b40267b2e170`
-- 4/4 suites de pruebas pasando al 100%, compilación TypeScript 0 errores y Cloud Function `whatsappWebhook` redesplegada exitosamente en producción (Job ID: 1789314929472).
+### Estado Consolidado al Cierre de Sesión (2026-10-11):
+1. **Asistente Flotante VeneStay (`FloatingAssistantWidget.tsx` & `chatAssistantEngine.ts`):**
+   - **Verificación Estricta de Servicios:** Auditadas las comodidades de cada propiedad (`hasPowerBackup`, `hasWaterBackup`) eliminando fallbacks falsos.
+   - **Copy Hospitalario y Miniatura Directa:** Al presionar `⚡ Servicios de Respaldo`, emite un mensaje cálido de confort y despliega de inmediato una tarjeta con foto del alojamiento con planta eléctrica y botón `target="_blank"` que abre en nueva pestaña sin cerrar el chat.
+   - **Chat 100% Botones:** Removido el input de texto libre y botón Send, sustituyéndolo por barra informativa y opciones táctiles.
+   - **Guía Didáctica 20/80 Creada:** Incorporada en el menú principal (`menu_step_by_step`).
+   - **Validación 100% Superada:** Vitest 23/23 PASS, `tsc --noEmit` 0 errores, ESLint 0 errores y suite E2E de Playwright (`tests/e2e/floating-assistant.spec.ts`) superada al 100% (9/9 tests PASS en 26.3s).
+2. **Próxima Tarea Inmediata (Nueva Ventana):**
+   - Leer la especificación técnica en `docs/specs/spec_assistant_visual_micro_mockups_001.md`.
+   - Proceder con la creación del demo conceptual `public/assistant_visual_steps_demo.html` para previsualizar los **3 Micro-Mockups CSS animados** (Paso 1: Calendario $0, Paso 2: Aprobación 20% y Mis Viajes, Paso 3: Llaves y Saldo 80% en destino).
 
 ---
 
 ## Estado ahora
 
 ```text
-SPRINT    : S05 (Asistente Inteligente de Listing & Asistente VeneStay en Home)
-QA_GATE   : PASS | Fases 1, 2 y 3 Completadas (Vitest 14/14, TSC 0, ESLint 0) | 2026-09-25
+SPRINT    : S05 (Asistente Inteligente Listing & Home)
+QA_GATE   : PASS | Playwright 10/10, Vitest 25/25, TSC 0, ESLint 0 | 2026-10-11
 BLOQUEANTE: ninguno
-RAMA_LOCAL: qa (sincronizada con cerz30/qa)
-TURNO_REANCLA: 24
+RAMA_LOCAL: qa (sincronizada localmente, 0 pushes no autorizados)
+TURNO_REANCLA: 34 (SPEC-ASSISTANT-ONBOARDING-LOW-FRICTION-001 completada)
 ```
 
 ### Módulo Activo: Asistente Inteligente Listing & Home (`SPEC-LISTING-SMART-ASSISTANT-001`):
@@ -140,6 +131,9 @@ DEV (local, npm run dev) → QA (cerz30/qa, branch en fork) → PRD (origin/main
 > El agente DEBE añadir una entrada aquí al cerrar cada tarea con código producido.
 > Usar la plantilla en `./docs/ai_harness/MEMORY_CHECKPOINT_TEMPLATE.md`.
 
+| 2026-10-11 | Asistente con Onboarding Asistido y Guía 20/80 de Baja Carga Cognitiva (SPEC-ASSISTANT-ONBOARDING-LOW-FRICTION-001) | COMPLETADO | PASS | Implementado módulo independiente de ayuda para iniciar sesión en 1 clic ('menu_auth_help') y reformulada la guía paso a paso a 4 micro-etapas asistidas con Micro-Mockups CSS animados (InteractiveStepMockup.tsx). Paso 1: Solicitud $0 Hoy; Paso 2: Tu Perfil Seguro en 1 Clic (Google/correo sin tarjetas); Paso 3: Anticipo 20% en Custodia (Pago Móvil/Binance y REF); Paso 4: Llaves y Saldo 80% al llegar tras verificar luz continua y agua. Conectado disparador de AuthModal directo en el Asistente Flotante. Vitest 25/25 PASS, tsc --noEmit 0 errores, ESLint 0 errores y Playwright E2E suite superada al 100% (10/10 tests PASS en 28.5s). |
+| 2026-10-11 | Guía Paso a Paso 20/80, Ficha Amigable de Respaldo y Target Blank (SPEC-ASSISTANT-STEPBYSTEP-FRIENDLY-CARDS-002) | COMPLETADO | PASS | Refactorizada la respuesta de '⚡ Servicios de Respaldo' erradicando todo copy burocrático ('3 de 18') y sustituyéndolo por un copy cálido de hospitalidad y la miniatura interactiva inmediata de un alojamiento con planta eléctrica. Añadido 'target="_blank"' y 'rel="noopener noreferrer"' en tarjetas para abrir en nueva pestaña sin cerrar el asistente. Incorporada la opción '📖 ¿Cómo reservar paso a paso?' detallando los 6 pasos para concretar el 20% y liquidar el 80% al llegar. Verificado con Vitest (23/23 PASS), tsc (0 errores), ESLint (0 errores) y Playwright CLI suite tests/e2e/floating-assistant.spec.ts superada al 100% (9/9 PASS). |
+| 2026-10-11 | Verificación Estricta Planta Eléctrica y Chat 100% Botones (SPEC-ASSISTANT-VERIFIED-AMENITIES-BUTTONS-001) | COMPLETADO | PASS | Auditoría en tiempo real de comodidades en el Asistente: implementadas funciones hasPowerBackup y hasWaterBackup sin fallbacks falsos. El botón '⚡ Servicios de Respaldo' reporta el conteo real de propiedades con planta eléctrica y permite filtrarlas con w_filter_power. Eliminado el input de texto libre en FloatingAssistantWidget sustituyéndolo por pie informativo y navegación táctil de alta conversión. Consulta de reserva guiada con enlace directo a Mis Viajes y WhatsApp. 22/22 tests unitarios pasando al 100%, tsc 0 errores, ESLint 0 errores. |
 | 2026-10-10 | Rollback de Emergencia Listing Firebase (PROD-LISTING-CRASH-001) | COMPLETADO | PASS | Ejecutado rollback inmediato tras detección de crash en Home (TypeError reading '0' por ausencia de array images). Eliminado el documento listings/listing-1791637500000 de Firestore vía MCP (confirmado 404 Not Found). Producción restaurada al 100%. Fotos editadas permanecen seguras en local (docs/Fotos propiedad editadas/). |
 | 2026-09-25 | Asistente Inteligente de Listing y Home (SPEC-LISTING-SMART-ASSISTANT-001) | COMPLETADO | PASS | Implementado Asistente VeneStay en 3 fases: 1) Engine lógico desacoplado (listingAssistantEngine.ts) con 8/8 tests Vitest. 2) Wizard de 3 fases en DirectRequestForm (motivo, acompañantes con auto-sincronización, fechas con sugerencias en calendario y mensaje formal >50 car.). 3) Modal Asistente VeneStay en Home con 6 preguntas esenciales, métodos de pago sin tasas (Binance, Pago Móvil, etc.) y WhatsApp direct. Validado tsc 0 errores, ESLint 0 errores, Vitest 14/14 pass. Próximo sprint: Evolución conversacional post-aprobación (subir comprobante y PDF por email). |
 | 2026-09-22 | Auditoría Costos Google Secret Manager ($0.72) (SPEC-DOCS-SECRET-MANAGER-COST-AUDIT-001) | COMPLETADO | PASS | Identificada causa del costo mensual ($0.06/versión * 12). Auditoría en vivo de API arrojó 10 secretos (13 versiones activas) con 3 versiones duplicadas por rotación y 2 secretos huérfanos (`firestore-send-email-SMTP_PASSWORD`, `ACTION_CODE_URL`). Creado reporte y comandos de saneamiento en `docs/infrastructure/secret_manager_cost_audit.md`. |

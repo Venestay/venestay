@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeneStay — Demo de Micro-Mockups CSS (Guía 20/80)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              gold: '#d4af37',
+              goldLight: '#f6e08c',
+              goldDark: '#997b19',
+              dark: '#070a12',
+              navy: '#0f172a',
+              card: '#111827',
+              border: 'rgba(212, 175, 55, 0.25)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 10%, #111c35 0%, #060911 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Micro-animaciones CSS */
+    @keyframes pulse-subtle {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.02); opacity: 0.95; }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 3s ease-in-out infinite;
+    }
+
+    @keyframes float-key {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(5deg); }
+    }
+    .animate-float-key {
+      animation: float-key 3.5s ease-in-out infinite;
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+    .shine-effect {
+      position: relative;
+      overflow: hidden;
+    }
+    .shine-effect::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      animation: shine 4s infinite ease-in-out;
+    }
+
+    /* Transición suave entre tarjetas */
+    .step-fade {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Scrollbar estilizado */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center p-4 sm:p-6 pb-20">
+
+  <!-- 1. ENCABEZADO SUPERIOR / BARRA DE NAVEGACIÓN DEL DEMO -->
+  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 bg-[#0f172a]/80 backdrop-blur-md border border-amber-500/25 rounded-2xl shadow-2xl mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-[#0f172a] font-black text-lg shadow-md">
+        V
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white">VeneStay Studio</h1>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-amber-500/15 border border-amber-500/30 text-amber-400">
+            S05 · Micro-Mockups
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">Prototipo Visual: Guía Didáctica 20/80 Interactiva</p>
+      </div>
+    </div>
+
+    <!-- Switch de Vistas (Simulador de Chat vs Galería) -->
+    <div class="flex items-center gap-2 bg-[#070a12]/70 p-1.5 rounded-xl border border-slate-800">
+      <button 
+        id="btnViewSimulator"
+        onclick="setViewMode('simulator')"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-[#0f172a] shadow-md flex items-center gap-1.5 cursor-pointer">
+        <span>📱</span> Simulador Chat
+      </button>
+      <button 
+        id="btnViewGallery"
+        onclick="setViewMode('gallery')"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5 cursor-pointer">
+        <span>🖼️</span> Galería Completa (3 Pasos)
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. CONTENEDOR PRINCIPAL -->
+  <main class="w-full max-w-5xl flex flex-col items-center">
+
+    <!-- DESCRIPCIÓN DEL PROTOTIPO -->
+    <div class="w-full text-center mb-8 max-w-2xl">
+      <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-2">
+        Reserva Segura: <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent">Show, Don't Tell</span>
+      </h2>
+      <p class="text-sm text-slate-400 leading-relaxed">
+        Sustitución de bloques de texto por <strong class="text-slate-200">3 Micro-Mockups CSS animados</strong> que caben dentro de la burbuja del Asistente Flotante y guían la reserva sin fricción.
+      </p>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODO 1: SIMULADOR DE CHAT ASISTENTE (VISTA PREDETERMINADA) -->
+    <!-- ======================================================== -->
+    <section id="viewSimulator" class="w-full flex flex-col items-center">
+      
+      <!-- Marco de Teléfono / Widget Flotante -->
+      <div class="w-full max-w-[420px] bg-[#0c1222] border border-amber-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+        
+        <!-- Header del Widget -->
+        <div class="p-3.5 bg-gradient-to-r from-[#0f172a] via-[#162038] to-[#0f172a] border-b border-amber-500/20 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="relative w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-[#0f172a] font-black text-xs shadow-md">
+              V
+              <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 border border-[#0f172a]"></span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xs text-white">Asistente VeneStay</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">En línea</span>
+              </div>
+              <p class="text-[10px] text-slate-400">Guía de Reserva 20/80</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 text-slate-400 text-xs">
+            <span class="px-2 py-0.5 rounded-md bg-[#070a12] border border-slate-800 text-[10px] font-mono font-bold text-amber-400" id="stepCounterBadge">Paso 1 de 3</span>
+          </div>
+        </div>
+
+        <!-- Área de Conversación / Contenido -->
+        <div class="p-4 space-y-3 bg-[#070a12]/90 min-h-[460px] flex flex-col justify-between">
+          
+          <!-- Burbuja Bot con Micro-Mockup dinámico -->
+          <div class="space-y-3">
+            
+            <!-- Mensaje Introductorio breve -->
+            <div class="flex items-start gap-2">
+              <div class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[10px] text-amber-400 font-bold shrink-0 mt-0.5">
+                🤖
+              </div>
+              <div class="bg-[#1e293b]/90 border border-slate-800 rounded-2xl p-3 text-xs text-slate-200 max-w-[92%] leading-relaxed shadow-xs" id="chatIntroMessage">
+                ¡Es muy sencillo! Te muestro en 3 simples pasos cómo aseguras tu alojamiento sin riesgos:
+              </div>
+            </div>
+
+            <!-- CONTENEDOR DEL MICRO-MOCKUP DINÁMICO (RENDERIZADO REACTIVO) -->
+            <div id="dynamicMockupContainer" class="pl-8 w-full">
+              <!-- El contenido del mockup se inyecta vía JS según activeStep -->
+            </div>
+
+          </div>
+
+          <!-- Quick Replies / Navegación Táctil Inferior -->
+          <div class="pt-3 border-t border-slate-800/80 space-y-2" id="tactileButtonsContainer">
+            <!-- Los botones se actualizan según el paso activo -->
+          </div>
+
+        </div>
+
+        <!-- Barra inferior del chat -->
+        <div class="px-4 py-2.5 bg-[#0b101c] border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-400">
+          <span class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Protegido por VeneStay
+          </span>
+          <button onclick="resetSimulator()" class="text-amber-400 hover:text-amber-300 font-bold cursor-pointer text-[10px] flex items-center gap-1">
+            🔄 Reiniciar guía
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Barra de progreso interactiva debajo del simulador -->
+      <div class="mt-6 flex items-center gap-3">
+        <button onclick="setStep(1)" class="step-indicator px-3 py-1 rounded-full text-xs font-bold transition-all bg-amber-500 text-[#0f172a] shadow" id="indStep1">
+          1. Solicitud $0
+        </button>
+        <span class="text-slate-600 text-xs">→</span>
+        <button onclick="setStep(2)" class="step-indicator px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-400 hover:text-white" id="indStep2">
+          2. Anticipo 20%
+        </button>
+        <span class="text-slate-600 text-xs">→</span>
+        <button onclick="setStep(3)" class="step-indicator px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-400 hover:text-white" id="indStep3">
+          3. Saldo 80% & Llaves
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- MODO 2: GALERÍA DE LOS 3 PASOS EN PARALELO (INSPECCIÓN) -->
+    <!-- ======================================================== -->
+    <section id="viewGallery" class="w-full hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+        
+        <!-- TARJETA GALERÍA 1 -->
+        <div class="bg-[#0c1222] border border-amber-500/25 rounded-2xl p-4 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                Paso 1 de 3
+              </span>
+              <span class="text-xs text-slate-400 font-bold">Solicitud Sin Costo</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-1">1. Elige y Solicita Gratis</h3>
+            <p class="text-xs text-slate-400 mb-4">Tu dinero no sale de tu bolsillo hoy. El anfitrión tiene hasta 24h para aceptar.</p>
+            
+            <!-- Render del Mockup 1 -->
+            <div class="mockup-static-1"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+            <span>Costo inicial: <strong class="text-emerald-400 font-bold">$0 USD</strong></span>
+            <span class="text-amber-400 font-semibold">Respuesta: 24h</span>
+          </div>
+        </div>
+
+        <!-- TARJETA GALERÍA 2 -->
+        <div class="bg-[#0c1222] border border-amber-500/25 rounded-2xl p-4 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                Paso 2 de 3
+              </span>
+              <span class="text-xs text-slate-400 font-bold">Custodia VeneStay</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-1">2. Asegura con el 20%</h3>
+            <p class="text-xs text-slate-400 mb-4">Abonas solo el 20% a cuentas protegidas y recibes tu código oficial REF y comprobante.</p>
+            
+            <!-- Render del Mockup 2 -->
+            <div class="mockup-static-2"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+            <span>Anticipo: <strong class="text-amber-400 font-bold">20%</strong></span>
+            <span class="text-emerald-400 font-semibold">REF Oficial Emitido</span>
+          </div>
+        </div>
+
+        <!-- TARJETA GALERÍA 3 -->
+        <div class="bg-[#0c1222] border border-amber-500/25 rounded-2xl p-4 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                Paso 3 de 3
+              </span>
+              <span class="text-xs text-slate-400 font-bold">En Destino</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-1">3. Llaves y Saldo del 80%</h3>
+            <p class="text-xs text-slate-400 mb-4">Pagas el saldo restante en persona el día del check-in, solo tras verificar que todo está impecable.</p>
+            
+            <!-- Render del Mockup 3 -->
+            <div class="mockup-static-3"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+            <span>Saldo: <strong class="text-white font-bold">80% al llegar</strong></span>
+            <span class="text-amber-400 font-semibold">Garantía Presencial</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 3. TEMPLATES HTML DE LOS 3 MICRO-MOCKUPS CSS -->
+  <template id="tmpl-mockup-1">
+    <div class="bg-[#080d1a] border border-amber-500/30 rounded-2xl p-3 shadow-lg shine-effect step-fade">
+      <!-- Mini Cabecera de Alojamiento Simulado -->
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80">
+        <div class="flex items-center gap-1.5">
+          <span class="text-amber-400 text-xs">🏢</span>
+          <span class="text-[11px] font-bold text-slate-200 truncate max-w-[170px]">Residencia Playa Mansa</span>
+        </div>
+        <span class="text-[10px] font-mono text-emerald-400 font-black bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30">
+          $0 HOY
+        </span>
+      </div>
+
+      <!-- Mini Calendario de 7 Días -->
+      <div class="bg-[#04060c] p-2 rounded-xl border border-slate-800 mb-2.5">
+        <div class="flex justify-between items-center mb-1 text-[9px] font-bold text-slate-400">
+          <span>OCTUBRE 2026</span>
+          <span class="text-amber-400">2 noches elegidas</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px]">
+          <span class="text-slate-500 font-semibold">L</span>
+          <span class="text-slate-500 font-semibold">M</span>
+          <span class="text-slate-500 font-semibold">M</span>
+          <span class="text-slate-500 font-semibold">J</span>
+          <span class="text-slate-500 font-semibold">V</span>
+          <span class="text-slate-500 font-semibold">S</span>
+          <span class="text-slate-500 font-semibold">D</span>
+          
+          <span class="text-slate-600 py-0.5">10</span>
+          <span class="text-slate-600 py-0.5">11</span>
+          <!-- Días Seleccionados con Gradiente Dorado -->
+          <span class="bg-gradient-to-r from-amber-500 to-amber-600 text-[#0f172a] font-extrabold rounded-l py-0.5 shadow-sm">12</span>
+          <span class="bg-amber-500 text-[#0f172a] font-extrabold py-0.5">13</span>
+          <span class="bg-gradient-to-r from-amber-500 to-amber-600 text-[#0f172a] font-extrabold rounded-r py-0.5 shadow-sm">14</span>
+          <span class="text-slate-400 py-0.5">15</span>
+          <span class="text-slate-400 py-0.5">16</span>
+        </div>
+      </div>
+
+      <!-- Botón Simulado con Micro-pulso -->
+      <div class="bg-gradient-to-r from-slate-900 to-[#101b33] p-2 rounded-xl border border-amber-500/25 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="text-[11px] font-extrabold text-slate-100">Solicitud 100% Gratuita</span>
+        </div>
+        <span class="text-[10px] font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/30">
+          $0 USD
+        </span>
+      </div>
+
+      <!-- Micro Copy Directo -->
+      <p class="text-[10px] text-slate-400 mt-2 text-center font-medium leading-snug">
+        El anfitrión dispone de hasta <strong class="text-slate-200">24h</strong> para aceptar tu estadía sin compromiso previo.
+      </p>
+    </div>
+  </template>
+
+  <template id="tmpl-mockup-2">
+    <div class="bg-[#080d1a] border border-amber-500/30 rounded-2xl p-3 shadow-lg shine-effect step-fade">
+      <!-- Mini Notificación de Aprobación -->
+      <div class="flex items-center justify-between bg-emerald-950/40 border border-emerald-500/30 p-2 rounded-xl mb-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-emerald-400 text-xs">✅</span>
+          <span class="text-[11px] font-black text-emerald-300">¡Solicitud Aprobada!</span>
+        </div>
+        <span class="text-[9px] font-mono text-slate-400">Hace 10 min</span>
+      </div>
+
+      <!-- Desglose 20% en Custodia -->
+      <div class="bg-[#04060c] p-2.5 rounded-xl border border-slate-800 mb-2.5 space-y-1.5">
+        <div class="flex justify-between items-center text-[10px]">
+          <span class="text-slate-400">Total estadía:</span>
+          <span class="text-slate-200 font-bold">$150 USD</span>
+        </div>
+        <div class="flex justify-between items-center text-[11px] bg-amber-500/10 p-1.5 rounded-lg border border-amber-500/25">
+          <span class="text-amber-300 font-extrabold flex items-center gap-1">
+            <span>🛡️</span> Anticipo 20% (Custodia):
+          </span>
+          <span class="text-amber-400 font-black text-xs">$30 USD</span>
+        </div>
+      </div>
+
+      <!-- Simulación de Carga en Mis Viajes y Código REF -->
+      <div class="bg-gradient-to-r from-slate-900 to-[#101b33] p-2 rounded-xl border border-slate-700/80 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs">📄</span>
+          <div>
+            <div class="text-[10px] font-black text-white flex items-center gap-1">
+              REF: u7MlNGik
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="text-[9px] text-slate-400">Comprobante y PDF emitidos</span>
+          </div>
+        </div>
+        <span class="text-[9px] font-bold text-emerald-400 bg-emerald-900/40 border border-emerald-500/30 px-1.5 py-0.5 rounded">
+          Confirmado
+        </span>
+      </div>
+
+      <!-- Micro Copy Directo -->
+      <p class="text-[10px] text-slate-400 mt-2 text-center font-medium leading-snug">
+        Transfieres vía Pago Móvil, Binance o Zelle. Tu dinero queda <strong class="text-slate-200">protegido en VeneStay</strong>.
+      </p>
+    </div>
+  </template>
+
+  <template id="tmpl-mockup-3">
+    <div class="bg-[#080d1a] border border-amber-500/30 rounded-2xl p-3 shadow-lg shine-effect step-fade">
+      <!-- Mini Cabecera con Icono Flotante -->
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base animate-float-key">🔑</span>
+          <span class="text-[11px] font-black text-slate-100">Check-in Presencial</span>
+        </div>
+        <span class="text-[9px] font-black text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/30">
+          En Destino
+        </span>
+      </div>
+
+      <!-- Lista Visual de Servicios Verificados -->
+      <div class="bg-[#04060c] p-2.5 rounded-xl border border-slate-800 mb-2.5 space-y-1">
+        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+          Inspección con tu Anfitrión:
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-300">
+          <span class="flex items-center gap-1">⚡ Planta eléctrica & Luz</span>
+          <span class="text-emerald-400 font-bold">✓ Activo</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-300">
+          <span class="flex items-center gap-1">💧 Agua presurizada continua</span>
+          <span class="text-emerald-400 font-bold">✓ Comprobado</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-300">
+          <span class="flex items-center gap-1">❄️ Aires acondicionados fríos</span>
+          <span class="text-emerald-400 font-bold">✓ Al 100%</span>
+        </div>
+      </div>
+
+      <!-- Recibo del 80% Final -->
+      <div class="bg-gradient-to-r from-amber-500/10 to-amber-600/10 p-2 rounded-xl border border-amber-500/30 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs">🤝</span>
+          <span class="text-[11px] font-extrabold text-amber-300">Saldo Restante (80%)</span>
+        </div>
+        <span class="text-[10px] font-mono font-black text-white bg-slate-900 px-2 py-0.5 rounded border border-amber-500/30">
+          $120 USD (al llegar)
+        </span>
+      </div>
+
+      <!-- Micro Copy Directo -->
+      <p class="text-[10px] text-slate-400 mt-2 text-center font-medium leading-snug">
+        Liquidas el 80% en persona <strong class="text-slate-200">solo tras verificar que la casa está impecable</strong>.
+      </p>
+    </div>
+  </template>
+
+  <!-- 4. LÓGICA JAVASCRIPT DEL SIMULADOR -->
+  <script>
+    let currentStep = 1;
+
+    const stepData = {
+      1: {
+        intro: "¡Es muy sencillo! Te muestro en 3 simples pasos cómo aseguras tu alojamiento sin riesgos:\n\n**Paso 1:** Selecciona tus fechas y envía tu solicitud. Tu dinero no sale de tu bolsillo hoy.",
+        buttons: [
+          { text: "Siguiente: Anticipo 20% ➡️", step: 2, primary: true },
+          { text: "🔍 Ver Alojamientos en Lechería", link: "/#catalog", primary: false }
+        ]
+      },
+      2: {
+        intro: "**Paso 2:** Al ser aprobada tu estadía, abonas únicamente el **20% en custodia de VeneStay** y subes tu comprobante en Mis Viajes para recibir tu código oficial **REF: u7MlNGik**.",
+        buttons: [
+          { text: "Siguiente: Llegada y Llaves ➡️", step: 3, primary: true },
+          { text: "⬅️ Paso 1: Solicitud $0", step: 1, primary: false }
+        ]
+      },
+      3: {
+        intro: "**Paso 3:** El día de tu llegada recibes tus llaves, inspeccionas los servicios (luz continua y agua) y **pagas el 80% restante en persona** al anfitrión con total tranquilidad.",
+        buttons: [
+          { text: "🔍 Explorar Catálogo con Planta", link: "/#catalog", primary: true },
+          { text: "💬 Hablar con Asesor en WhatsApp", link: "https://wa.me/584120000000", primary: false, external: true },
+          { text: "⬅️ Paso 2: Anticipo 20%", step: 2, primary: false }
+        ]
+      }
+    };
+
+    function renderSimulatorStep(step) {
+      currentStep = step;
+
+      // 1. Actualizar Badge y Contador
+      document.getElementById('stepCounterBadge').textContent = `Paso ${step} de 3`;
+
+      // 2. Actualizar Mensaje del Bot
+      const msgElem = document.getElementById('chatIntroMessage');
+      const introText = stepData[step].intro.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>');
+      msgElem.innerHTML = introText;
+
+      // 3. Inyectar Mockup correspondiente
+      const container = document.getElementById('dynamicMockupContainer');
+      const tmpl = document.getElementById(`tmpl-mockup-${step}`);
+      container.innerHTML = '';
+      container.appendChild(tmpl.content.cloneNode(true));
+
+      // 4. Actualizar Botones Táctiles
+      const btnContainer = document.getElementById('tactileButtonsContainer');
+      btnContainer.innerHTML = '';
+
+      stepData[step].buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.primary
+          ? "w-full py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 text-[#0f172a] shadow-lg hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          : "w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#1e293b] hover:bg-slate-700 text-slate-200 border border-slate-700 active:scale-98 transition-all flex items-center justify-center gap-1.5 cursor-pointer";
+
+        btn.innerHTML = b.text;
+
+        if (b.step) {
+          btn.onclick = () => setStep(b.step);
+        } else if (b.link) {
+          btn.onclick = () => {
+            alert(`Simulación: Redirección a '${b.link}' en la aplicación real.`);
+          };
+        }
+
+        btnContainer.appendChild(btn);
+      });
+
+      // 5. Actualizar Indicadores de Barra Inferior
+      [1, 2, 3].forEach(i => {
+        const ind = document.getElementById(`indStep${i}`);
+        if (i === step) {
+          ind.className = "step-indicator px-3 py-1 rounded-full text-xs font-bold transition-all bg-amber-500 text-[#0f172a] shadow";
+        } else {
+          ind.className = "step-indicator px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-400 hover:text-white";
+        }
+      });
+    }
+
+    function setStep(step) {
+      renderSimulatorStep(step);
+    }
+
+    function resetSimulator() {
+      setStep(1);
+    }
+
+    function setViewMode(mode) {
+      const simView = document.getElementById('viewSimulator');
+      const galView = document.getElementById('viewGallery');
+      const btnSim = document.getElementById('btnViewSimulator');
+      const btnGal = document.getElementById('btnViewGallery');
+
+      if (mode === 'simulator') {
+        simView.classList.remove('hidden');
+        galView.classList.add('hidden');
+        btnSim.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-[#0f172a] shadow-md flex items-center gap-1.5 cursor-pointer";
+        btnGal.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5 cursor-pointer";
+      } else {
+        simView.classList.add('hidden');
+        galView.classList.remove('hidden');
+        btnGal.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-[#0f172a] shadow-md flex items-center gap-1.5 cursor-pointer";
+        btnSim.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5 cursor-pointer";
+        
+        // Renderizar estáticos de galería
+        renderGalleryMockups();
+      }
+    }
+
+    function renderGalleryMockups() {
+      [1, 2, 3].forEach(step => {
+        const container = document.querySelector(`.mockup-static-${step}`);
+        if (container && container.children.length === 0) {
+          const tmpl = document.getElementById(`tmpl-mockup-${step}`);
+          container.appendChild(tmpl.content.cloneNode(true));
+        }
+      });
+    }
+
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSimulatorStep(1);
+    });
+  </script>
+</body>
+</html>
