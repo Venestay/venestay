@@ -229,11 +229,13 @@ Cuando se configure el prompt de sistema del Chatbot o Agente IA de VeneStay, se
 ## 11. Ecosistema Conversacional del Chatbot Web (Flujos, Botones y Sustitución del Botón de WhatsApp)
 
 ### 11.1 Arquitectura de Sustitución del Botón Flotante
-* **Situación Anterior:** Un botón flotante verde en la esquina inferior derecha (`[💬 Haz clic aquí para consultas o reservas]`) que expulsaba al usuario inmediatamente de la web a WhatsApp.
-* **Nueva Experiencia Integrada:** Sustituir dicho botón por un widget conversacional interactivo (Floating Concierge) con avatar dorado, pulso verde de "En línea" y cabecera: **"✨ Asistente VeneStay"**.
-* **Integración Orgánica de WhatsApp:** El canal de WhatsApp ya no flota de manera solitaria compitiendo con la navegación; queda **embebido dentro del chat** como la opción prioritaria de escalamiento a un asesor humano (`wa.me/584248680233`).
+
+- **Situación Anterior:** Un botón flotante verde en la esquina inferior derecha (`[💬 Haz clic aquí para consultas o reservas]`) que expulsaba al usuario inmediatamente de la web a WhatsApp.
+- **Nueva Experiencia Integrada:** Sustituir dicho botón por un widget conversacional interactivo (Floating Concierge) con avatar dorado, pulso verde de "En línea" y cabecera: **"✨ Asistente VeneStay"**.
+- **Integración Orgánica de WhatsApp:** El canal de WhatsApp ya no flota de manera solitaria compitiendo con la navegación; queda **embebido dentro del chat** como la opción prioritaria de escalamiento a un asesor humano (`wa.me/584248680233`).
 
 ### 11.2 Menú Principal y Botones Táctiles de Acción Rápida (Quick Replies)
+
 Al hacer clic en el disparador flotante, el chat se abre con un saludo cálido y una botonera táctil de opciones inmediatas para evitar fricción al escribir:
 
 ```
@@ -251,49 +253,54 @@ Al hacer clic en el disparador flotante, el chat se abre con un saludo cálido y
 ```
 
 ### 11.3 Wizard de Búsqueda Guiada (4 Pasos - Réplica Bot de WhatsApp)
+
 El usuario puede filtrar su alojamiento sin salir de la conversación en 4 pasos táctiles con botones interactivos:
 
 1. **Paso 1: Fechas**
-   * Botones: `[📅 Este fin de semana]` · `[📅 Próxima semana]` · `[🗓️ Fechas flexibles]`
+   - Botones: `[📅 Este fin de semana]` · `[📅 Próxima semana]` · `[🗓️ Fechas flexibles]`
 2. **Paso 2: Capacidad de Huéspedes**
-   * Botones: `[👤 1-2 personas]` · `[👨‍👩‍👧 3-4 personas]` · `[👥 5-8 personas]`
+   - Botones: `[👤 1-2 personas]` · `[👨‍👩‍👧 3-4 personas]` · `[👥 5-8 personas]`
 3. **Paso 3: Rangos de Precios Reales en Lechería (Basado en el inventario real de $50 a $300 USD):**
-   * *Si eligió 1-2 personas:* `[$50 - $65]` · `[$70 - $95]` · `[$100 - $140]`
-   * *Si eligió 3-4 personas:* `[$50 - $70]` · `[$75 - $95]` · `[$100 - $140]`
-   * *Si eligió 5-8 personas:* `[$65 - $95]` · `[$100 - $150]` · `[$160 - $300]`
+   - _Si eligió 1-2 personas:_ `[$50 - $65]` · `[$70 - $95]` · `[$100 - $140]`
+   - _Si eligió 3-4 personas:_ `[$50 - $70]` · `[$75 - $95]` · `[$100 - $140]`
+   - _Si eligió 5-8 personas:_ `[$65 - $95]` · `[$100 - $150]` · `[$160 - $300]`
 4. **Paso 4: Ficha de Recomendación Interactiva:**
-   * Muestra miniatura, nombre del alojamiento, precio por noche con anticipo (20%) y comodidades reales leídas de Firestore (*Planta 100%, pozo/tanque continuo, internet fibra, piscina, etc.*).
-   * Botón de acción primario: `[👉 Ver Alojamiento y Reservar]` (navega directo a `/listing/:id`).
-   * Botones secundarios: `[🔄 Ver otra opción]` · `[💬 Hablar con Asesor sobre esta casa]`.
+   - Muestra miniatura, nombre del alojamiento, precio por noche con anticipo (20%) y comodidades reales leídas de Firestore (_Planta 100%, pozo/tanque continuo, internet fibra, piscina, etc._).
+   - Botón de acción primario: `[👉 Ver Alojamiento y Reservar]` (navega directo a `/listing/:id`).
+   - Botones secundarios: `[🔄 Ver otra opción]` · `[💬 Hablar con Asesor sobre esta casa]`.
 
 ### 11.4 Módulo Interactivo de Consulta de Reserva (Tracking)
-* **Activación:** Al presionar `[📋 Consultar mi Reserva]`.
-* **Mensaje del Bot:**
-  > *"Por favor ingresa tu código de reserva (por ejemplo: `REF: u7MlNGik`). Recuerda que este código fue enviado a tu correo electrónico al concretar tu reserva o puedes ubicarlo en la sección **Mis Viajes** de tu cuenta."*
-* **Flujos de Respuesta según el Estado:**
-  - `PENDING_APPROVAL`: *"Tu solicitud está siendo revisada por el anfitrión (plazo máx. 24h). No se ha realizado ningún cobro."*
-  - `PENDING_PAYMENT`: *"¡Buenas noticias! Tu estadía fue aprobada. Tienes 24 horas para abonar el 20% de anticipo y asegurar tus fechas."*
-  - `AWAITING_VERIFICATION`: *"Recibimos tu comprobante. Nuestro equipo y el anfitrión están validando los fondos."*
-  - `CONFIRMED`: *"¡Tu estadía está confirmada! Check-in listo. Recuerda que el 80% restante se cancela directamente al llegar tras recibir las llaves."*
-  - *No encontrada / Inválida:* *"No encontramos una reserva con ese código. Verifica que tenga el formato `REF: u7MlNGik` o [Habla con un Asesor] para ayudarte a rastrearla."*
+
+- **Activación:** Al presionar `[📋 Consultar mi Reserva]`.
+- **Mensaje del Bot:**
+  > _"Por favor ingresa tu código de reserva (por ejemplo: `REF: u7MlNGik`). Recuerda que este código fue enviado a tu correo electrónico al concretar tu reserva o puedes ubicarlo en la sección **Mis Viajes** de tu cuenta."_
+- **Flujos de Respuesta según el Estado:**
+  - `PENDING_APPROVAL`: _"Tu solicitud está siendo revisada por el anfitrión (plazo máx. 24h). No se ha realizado ningún cobro."_
+  - `PENDING_PAYMENT`: _"¡Buenas noticias! Tu estadía fue aprobada. Tienes 24 horas para abonar el 20% de anticipo y asegurar tus fechas."_
+  - `AWAITING_VERIFICATION`: _"Recibimos tu comprobante. Nuestro equipo y el anfitrión están validando los fondos."_
+  - `CONFIRMED`: _"¡Tu estadía está confirmada! Check-in listo. Recuerda que el 80% restante se cancela directamente al llegar tras recibir las llaves."_
+  - _No encontrada / Inválida:_ _"No encontramos una reserva con ese código. Verifica que tenga el formato `REF: u7MlNGik` o [Habla con un Asesor] para ayudarte a rastrearla."_
 
 ### 11.5 Matriz de Respuestas Táctiles de Alta Conversión (FAQ)
-* **¿Cómo funciona el pago 20/80?:**
-  > *"En VeneStay tu dinero está protegido: 1) Solicitas fechas sin pagar nada hoy. 2) Cuando el anfitrión aprueba, abonas solo el 20% como anticipo en custodia garantizada de VeneStay para bloquear el calendario. 3) El 80% restante lo pagas directamente el día de tu llegada tras verificar que el inmueble está impecable."*
-* **¿Qué métodos de pago aceptan?:**
-  > *"Aceptamos Binance Pay (USDT) y Pago Móvil / transferencias bancarias en moneda nacional para el anticipo del 20%. El 80% restante al llegar puedes coordinarlo en efectivo en divisas (USD), Zelle o transferencia directa con el anfitrión."*
-* **¿Qué respaldo tengo de servicios públicos (Luz/Agua)?:**
-  > *"Todos los alojamientos de nuestro catálogo en Lechería cuentan con respaldo verificado: planta eléctrica (total o áreas esenciales), tanques de agua subterráneos continuos o pozos residenciales, e internet de alta velocidad por fibra óptica."*
-* **¿Puedo cambiar de fechas si surgen imprevistos?:**
-  > *"Sí. El depósito del 20% es 100% reprogramable para futuras fechas en la misma propiedad si lo solicitas con al menos 7 días de anticipación y bajo mutuo acuerdo con el anfitrión."*
+
+- **¿Cómo funciona el pago 20/80?:**
+  > _"En VeneStay tu dinero está protegido: 1) Solicitas fechas sin pagar nada hoy. 2) Cuando el anfitrión aprueba, abonas solo el 20% como anticipo en custodia garantizada de VeneStay para bloquear el calendario. 3) El 80% restante lo pagas directamente el día de tu llegada tras verificar que el inmueble está impecable."_
+- **¿Qué métodos de pago aceptan?:**
+  > _"Aceptamos Binance Pay (USDT) y Pago Móvil / transferencias bancarias en moneda nacional para el anticipo del 20%. El 80% restante al llegar puedes coordinarlo en efectivo en divisas (USD), Zelle o transferencia directa con el anfitrión."_
+- **¿Qué respaldo tengo de servicios públicos (Luz/Agua)?:**
+  > _"Todos los alojamientos de nuestro catálogo en Lechería cuentan con respaldo verificado: planta eléctrica (total o áreas esenciales), tanques de agua subterráneos continuos o pozos residenciales, e internet de alta velocidad por fibra óptica."_
+- **¿Puedo cambiar de fechas si surgen imprevistos?:**
+  > _"Sí. El depósito del 20% es 100% reprogramable para futuras fechas en la misma propiedad si lo solicitas con al menos 7 días de anticipación y bajo mutuo acuerdo con el anfitrión."_
 
 ### 11.6 Embebido Estratégico del Asesor Humano (Escalamiento a WhatsApp)
+
 El botón de WhatsApp se presenta integrado en el chat de forma no invasiva pero siempre accesible en 3 ubicaciones:
+
 1. **Opción 5 del Menú Principal:** Botón directo `[👤 Hablar con un Asesor Humano]`.
 2. **Pie Fijo del Widget:** Un banner inferior sutil con diseño de tarjeta dorada:
    `¿Prefieres atención personalizada? [💬 Escribir al WhatsApp (+58 424 868 0233)]`
 3. **Fallback ante Dudas Complejas o No Reconocidas:**
-   > *"Para darte una respuesta detallada o gestionar solicitudes especiales de fechas, nuestro equipo de conserjería está disponible en vivo por WhatsApp. [👉 Chatear con un Asesor]"*
+   > _"Para darte una respuesta detallada o gestionar solicitudes especiales de fechas, nuestro equipo de conserjería está disponible en vivo por WhatsApp. [👉 Chatear con un Asesor]"_
 
 ---
 

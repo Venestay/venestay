@@ -5,7 +5,6 @@ import {
   Sparkles,
   X,
   MessageCircle,
-  Send,
   RotateCcw,
   ExternalLink,
   ShieldCheck,
@@ -20,8 +19,9 @@ import {
   WizardSearchState,
   createWelcomeMessage,
   processAssistantAction,
-  processTextInput,
 } from '../services/chatAssistantEngine';
+import AuthModal from '@/features/auth/components/AuthModal';
+import { InteractiveStepMockup } from './InteractiveStepMockup';
 
 interface FloatingAssistantWidgetProps {
   listings?: Listing[];
@@ -42,9 +42,9 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
 }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
   const [wizardState, setWizardState] = useState<WizardSearchState>({ step: 'welcome' });
-  const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -71,10 +71,24 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
   const handleResetConversation = () => {
     setMessages([createWelcomeMessage()]);
     setWizardState({ step: 'welcome' });
-    setInputText('');
   };
 
   const handleQuickReplyClick = (replyKey: string, replyLabel: string) => {
+    // Interceptor: Navegación directa a Mis Viajes
+    if (replyKey === 'action_navigate_trips') {
+      trackEvent('click_assistant_navigate_trips', { source: 'floating_assistant_widget' });
+      setIsOpen(false);
+      navigate('/mis-viajes');
+      return;
+    }
+
+    // Interceptor: Abrir Modal de Inicio de Sesión / Registro
+    if (replyKey === 'action_open_auth') {
+      trackEvent('click_assistant_open_auth', { source: 'floating_assistant_widget' });
+      setIsAuthModalOpen(true);
+      return;
+    }
+
     // 1. Agregar mensaje del usuario
     const userMsg = createUserMessage(replyLabel);
     setMessages((prev) => [...prev, userMsg]);
@@ -92,32 +106,6 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
       setWizardState(nextState);
       setIsTyping(false);
     }, 250);
-  };
-
-  const handleSendText = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = inputText.trim();
-    if (!trimmed) return;
-
-    // 1. Agregar mensaje del usuario
-    const userMsg = createUserMessage(trimmed);
-    setMessages((prev) => [...prev, userMsg]);
-    setInputText('');
-    setIsTyping(true);
-
-    // 2. Procesar respuesta del bot
-    setTimeout(() => {
-      const { messages: botMessages, nextState } = processTextInput(trimmed, wizardState);
-      setMessages((prev) => [...prev, ...botMessages]);
-      setWizardState(nextState);
-      setIsTyping(false);
-    }, 280);
-  };
-
-  const handleListingSelect = (listingId: string) => {
-    trackEvent('click_assistant_recommended_listing', { listingId });
-    setIsOpen(false);
-    navigate(`/listing/${listingId}`);
   };
 
   const handleWhatsAppAdvisorClick = () => {
@@ -260,25 +248,52 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
                       >
                         {msg.text}
 
+                        {/* MICRO-MOCKUP VISUAL INTERACTIVO */}
+                        {msg.mockupStep && (
+                          <InteractiveStepMockup step={msg.mockupStep} />
+                        )}
+
                         {/* TARJETA DE RECOMENDACIÓN DE PROPIEDAD */}
                         {msg.listingRecommendation && (
                           <div className="mt-3 pt-3 border-t border-slate-700/60 rounded-xl overflow-hidden">
                             <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-slate-700 mb-2.5">
-                              <img
-                                src={msg.listingRecommendation.imageUrl}
-                                alt={msg.listingRecommendation.title}
-                                className="w-full h-full object-cover"
-                              />
-                              <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#0f172a]/80 backdrop-blur-md border border-amber-500/30 text-[9px] font-black text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                              <a
+                                href={`/listing/${msg.listingRecommendation.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() =>
+                                  trackEvent('click_assistant_recommended_listing', {
+                                    listingId: msg.listingRecommendation!.id,
+                                  })
+                                }
+                                className="block w-full h-full cursor-pointer"
+                              >
+                                <img
+                                  src={msg.listingRecommendation.imageUrl}
+                                  alt={msg.listingRecommendation.title}
+                                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                                />
+                              </a>
+                              <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#0f172a]/80 backdrop-blur-md border border-amber-500/30 text-[9px] font-black text-amber-400 uppercase tracking-wider flex items-center gap-1 pointer-events-none">
                                 <ShieldCheck className="w-3 h-3 text-emerald-400" />
                                 Verificado
                               </div>
                             </div>
 
                             <div className="space-y-1.5">
-                              <h4 className="font-bold text-sm text-white line-clamp-1">
+                              <a
+                                href={`/listing/${msg.listingRecommendation.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() =>
+                                  trackEvent('click_assistant_recommended_listing', {
+                                    listingId: msg.listingRecommendation!.id,
+                                  })
+                                }
+                                className="font-bold text-sm text-white line-clamp-1 hover:text-amber-400 transition-colors block cursor-pointer no-underline"
+                              >
                                 {msg.listingRecommendation.title}
-                              </h4>
+                              </a>
                               <p className="text-[11px] text-slate-400">
                                 {msg.listingRecommendation.location}
                               </p>
@@ -308,15 +323,21 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
                                 </span>
                               </div>
 
-                              {/* Botón Primario para Ir a la Ficha */}
-                              <button
-                                type="button"
-                                onClick={() => handleListingSelect(msg.listingRecommendation!.id)}
-                                className="w-full mt-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-[#0f172a] font-black text-xs shadow-md hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                              {/* Botón Primario para Ir a la Ficha en Nueva Pestaña */}
+                              <a
+                                href={`/listing/${msg.listingRecommendation.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() =>
+                                  trackEvent('click_assistant_recommended_listing', {
+                                    listingId: msg.listingRecommendation!.id,
+                                  })
+                                }
+                                className="w-full mt-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-[#0f172a] font-black text-xs shadow-md hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-1.5 cursor-pointer no-underline"
                               >
                                 <span>Ver Alojamiento y Reservar</span>
                                 <ExternalLink className="w-3.5 h-3.5" />
-                              </button>
+                              </a>
                             </div>
                           </div>
                         )}
@@ -401,36 +422,30 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
                 </a>
               </div>
 
-              {/* INPUT DE TEXTO INFERIOR */}
-              <form
-                onSubmit={handleSendText}
-                className="p-3 bg-[#0f172a] border-t border-slate-800 flex items-center gap-2 shrink-0"
-              >
-                <input
-                  type="text"
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Escribe tu duda o código REF: u7MlNGik..."
-                  className="flex-1 bg-slate-900/90 border border-slate-700 rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-400 transition-colors"
-                />
+              {/* FOOTER INFORMATIVO 100% GUIADO POR BOTONES */}
+              <div className="px-4 py-3 bg-[#0b1120] border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+                <span className="flex items-center gap-1.5 font-medium text-slate-300">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  Navegación guiada por botones
+                </span>
                 <button
-                  type="submit"
-                  disabled={!inputText.trim()}
-                  aria-label="Enviar mensaje"
-                  className={cn(
-                    'p-2.5 rounded-2xl transition-all cursor-pointer shrink-0',
-                    inputText.trim()
-                      ? 'bg-amber-500 text-[#0f172a] shadow-md hover:bg-amber-400 active:scale-95'
-                      : 'bg-slate-800 text-slate-600 cursor-not-allowed'
-                  )}
+                  type="button"
+                  onClick={handleResetConversation}
+                  className="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer transition-colors"
                 >
-                  <Send className="w-4 h-4" />
+                  Menú inicio
                 </button>
-              </form>
+              </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
+
+      {/* 3. MODAL DE AUTENTICACIÓN / REGISTRO INTEGRADO */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+      />
     </>
   );
 };

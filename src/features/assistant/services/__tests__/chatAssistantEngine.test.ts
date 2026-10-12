@@ -7,6 +7,8 @@ import {
   processAssistantAction,
   processTextInput,
   extractAmenityHighlights,
+  hasPowerBackup,
+  hasWaterBackup,
   toRecommendedSnippet,
   WizardSearchState,
 } from '../chatAssistantEngine';
@@ -80,12 +82,14 @@ describe('SPEC-FLOATING-ASSISTANT-WEB-001 — Chat Assistant Engine (Fase 1)', (
   ];
 
   describe('createWelcomeMessage', () => {
-    it('debe generar el saludo con 5 opciones en el menú principal', () => {
+    it('debe generar el saludo con 7 opciones en el menú principal', () => {
       const msg = createWelcomeMessage();
       expect(msg.sender).toBe('bot');
-      expect(msg.quickReplies?.length).toBe(5);
+      expect(msg.quickReplies?.length).toBe(7);
       const keys = msg.quickReplies?.map((q) => q.key);
       expect(keys).toContain('menu_search');
+      expect(keys).toContain('menu_step_by_step');
+      expect(keys).toContain('menu_auth_help');
       expect(keys).toContain('menu_20_80');
       expect(keys).toContain('menu_services');
       expect(keys).toContain('menu_tracking');
@@ -136,12 +140,32 @@ describe('SPEC-FLOATING-ASSISTANT-WEB-001 — Chat Assistant Engine (Fase 1)', (
     });
   });
 
+  describe('hasPowerBackup & hasWaterBackup (Comprobación Veraz)', () => {
+    it('detecta correctamente propiedades con planta eléctrica verificada', () => {
+      expect(hasPowerBackup(mockListings[0])).toBe(true); // Planta eléctrica 100%
+      expect(hasPowerBackup(mockListings[1])).toBe(true); // Generador eléctrico total
+      expect(hasPowerBackup(mockListings[2])).toBe(false); // No tiene planta
+    });
+
+    it('detecta correctamente propiedades con tanque de agua o pozo continuo', () => {
+      expect(hasWaterBackup(mockListings[0])).toBe(true);
+      expect(hasWaterBackup(mockListings[1])).toBe(true);
+      expect(hasWaterBackup(mockListings[2])).toBe(true);
+    });
+  });
+
   describe('extractAmenityHighlights & toRecommendedSnippet', () => {
     it('detecta comodidades críticas de Lechería (planta, agua, fibra)', () => {
       const highlights = extractAmenityHighlights(mockListings[0]);
       expect(highlights.some((h) => h.includes('Planta Eléctrica'))).toBe(true);
       expect(highlights.some((h) => h.includes('Tanque / Pozo'))).toBe(true);
       expect(highlights.some((h) => h.includes('Fibra Óptica'))).toBe(true);
+    });
+
+    it('NO asigna planta eléctrica a propiedades que carecen de ella', () => {
+      const highlights = extractAmenityHighlights(mockListings[2]);
+      expect(highlights.some((h) => h.includes('Planta Eléctrica'))).toBe(false);
+      expect(highlights.some((h) => h.includes('Tanque / Pozo'))).toBe(true);
     });
 
     it('calcula correctamente el depósito del 20% para el snippet', () => {
@@ -168,6 +192,57 @@ describe('SPEC-FLOATING-ASSISTANT-WEB-001 — Chat Assistant Engine (Fase 1)', (
   });
 
   describe('processAssistantAction', () => {
+    it('responde a menu_auth_help con acceso en 1 clic y opción de abrir modal', () => {
+      const state: WizardSearchState = { step: 'welcome' };
+      const { messages, nextState } = processAssistantAction('menu_auth_help', state, mockListings);
+
+      expect(messages.length).toBe(1);
+      expect(messages[0].mockupStep).toBe('auth_help');
+      expect(messages[0].text).toContain('Google');
+      expect(messages[0].text).toContain('No te pedimos tarjetas de crédito');
+      expect(messages[0].quickReplies?.some((q) => q.key === 'action_open_auth')).toBe(true);
+      expect(nextState.step).toBe('auth_help');
+    });
+
+    it('responde a menu_step_by_step iniciando el Paso 1 interactivo ($0 hoy)', () => {
+      const state: WizardSearchState = { step: 'welcome' };
+      const { messages, nextState } = processAssistantAction('menu_step_by_step', state, mockListings);
+
+      expect(messages.length).toBe(1);
+      expect(messages[0].mockupStep).toBe(1);
+      expect(messages[0].text).toContain('Paso 1 de 4: Solicitud 100% Gratuita');
+      expect(messages[0].text).toContain('Tu dinero no sale de tu bolsillo hoy');
+      expect(messages[0].quickReplies?.some((q) => q.key === 'w_guide_step_2')).toBe(true);
+      expect(nextState.step).toBe('guide_step_1');
+    });
+
+    it('navega secuencialmente a través de los 4 pasos interactivos de la guía', () => {
+      let state: WizardSearchState = { step: 'guide_step_1' };
+
+      // Paso 2: Perfil seguro en 1 clic
+      let res = processAssistantAction('w_guide_step_2', state, mockListings);
+      expect(res.messages[0].mockupStep).toBe(2);
+      expect(res.messages[0].text).toContain('Mi Pasaporte');
+      expect(res.messages[0].text).toContain('Cero tarjetas ni cobros para identificarte');
+      expect(res.nextState.step).toBe('guide_step_2');
+      state = res.nextState;
+
+      // Paso 3: Anticipo 20% en custodia y REF
+      res = processAssistantAction('w_guide_step_3', state, mockListings);
+      expect(res.messages[0].mockupStep).toBe(3);
+      expect(res.messages[0].text).toContain('20% en custodia protegida');
+      expect(res.messages[0].text).toContain('REF: u7MlNGik');
+      expect(res.nextState.step).toBe('guide_step_3');
+      state = res.nextState;
+
+      // Paso 4: Llaves y saldo 80% al llegar
+      res = processAssistantAction('w_guide_step_4', state, mockListings);
+      expect(res.messages[0].mockupStep).toBe(4);
+      expect(res.messages[0].text).toContain('Saldo del 80% restante al llegar');
+      expect(res.messages[0].text).toContain('planta eléctrica activa');
+      expect(res.nextState.step).toBe('guide_step_4');
+    });
+
     it('responde a menu_20_80 con la explicación del anticipo y saldo', () => {
       const state: WizardSearchState = { step: 'welcome' };
       const { messages, nextState } = processAssistantAction('menu_20_80', state, mockListings);
@@ -175,7 +250,50 @@ describe('SPEC-FLOATING-ASSISTANT-WEB-001 — Chat Assistant Engine (Fase 1)', (
       expect(messages.length).toBe(1);
       expect(messages[0].text).toContain('20/80');
       expect(messages[0].text).toContain('Anticipo protegido (20%)');
+      expect(messages[0].quickReplies?.some((q) => q.key === 'menu_step_by_step')).toBe(true);
       expect(nextState.step).toBe('faq_20_80');
+    });
+
+    it('entrega mensaje cálido y miniatura directa de alojamiento con planta en menu_services', () => {
+      const state: WizardSearchState = { step: 'welcome' };
+      const { messages, nextState } = processAssistantAction('menu_services', state, mockListings);
+
+      expect(messages.length).toBe(1);
+      expect(messages[0].text).toContain('tranquilidad y confort');
+      expect(messages[0].listingRecommendation).toBeDefined();
+      expect(messages[0].listingRecommendation?.id).toBe('listing-1');
+      expect(messages[0].quickReplies?.some((q) => q.key === 'w_next_option')).toBe(true);
+      expect(nextState.step).toBe('faq_services');
+    });
+
+    it('filtra y recomienda exclusivamente alojamientos con planta eléctrica en w_filter_power', () => {
+      const state: WizardSearchState = { step: 'faq_services' };
+      const { messages, nextState } = processAssistantAction('w_filter_power', state, mockListings);
+
+      expect(messages.length).toBe(1);
+      expect(messages[0].listingRecommendation).toBeDefined();
+      expect(messages[0].listingRecommendation?.id).toBe('listing-1');
+      expect(nextState.matchedListingIds).toEqual(['listing-1', 'listing-2']);
+      expect(nextState.matchedListingIds).not.toContain('listing-3');
+    });
+
+    it('guía el tracking de reservas mediante botones táctiles sin requerir escritura', () => {
+      const state: WizardSearchState = { step: 'welcome' };
+      const { messages, nextState } = processAssistantAction('menu_tracking', state, mockListings);
+
+      expect(messages.length).toBe(1);
+      expect(messages[0].text).toContain('Mis Viajes');
+      expect(messages[0].quickReplies?.some((q) => q.key === 'menu_goto_trips')).toBe(true);
+      expect(messages[0].quickReplies?.some((q) => q.key === 'menu_advisor')).toBe(true);
+      expect(nextState.step).toBe('tracking');
+    });
+
+    it('permite navegación directa a Mis Viajes desde menu_goto_trips', () => {
+      const state: WizardSearchState = { step: 'tracking' };
+      const { messages } = processAssistantAction('menu_goto_trips', state, mockListings);
+
+      expect(messages.length).toBe(1);
+      expect(messages[0].quickReplies?.some((q) => q.key === 'action_navigate_trips')).toBe(true);
     });
 
     it('ejecuta el Wizard completo en 4 pasos', () => {
