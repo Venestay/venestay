@@ -31,7 +31,7 @@ serviceAccountKey.json
 gen-lang-client-0727178605-firebase-adminsdk-fbsvc-e992033e91.json
 
 # Local Tools
-tools/
+/tools/
 
 # Validation outputs
 .validation/
@@ -107,4 +107,9 @@ docs/fotos*/
 *.tiff
 *.hdr
 *.exr
-
+
+
+# Host Acquisition Engine (local leads, exports & Playwright persistent session)
+data/
+output/
+.playwright-session/

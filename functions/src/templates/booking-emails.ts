@@ -1,5 +1,5 @@
 // functions/src/templates/booking-emails.ts
-import { buildEmailWrapper, APP_BASE_URL_PRODUCTION } from './email-layout';
+import { buildEmailWrapper, APP_BASE_URL_PRODUCTION, escapeHtml } from './email-layout';
 
 export interface EmailBooking {
   id?: string;
@@ -141,7 +141,7 @@ export function buildBookingRequestEmailHTML(
     ${booking.guestMessage ? `
     <div class="details-title" style="margin-top: 24px; margin-bottom: 8px;">Mensaje del Huésped</div>
     <div class="note-box">
-      "${booking.guestMessage}"
+      "${escapeHtml(booking.guestMessage)}"
     </div>
     ` : ''}
 
@@ -170,7 +170,7 @@ export function buildPaymentInstructionsEmailHTML(
     ${booking.hostResponseNote ? `
     <div class="details-title">Mensaje del Anfitrión</div>
     <div class="note-box">
-      "${booking.hostResponseNote}"
+      "${escapeHtml(booking.hostResponseNote)}"
     </div>
     ` : ''}
 
@@ -193,7 +193,7 @@ export function buildPaymentInstructionsEmailHTML(
     <div class="details-box" style="background-color: #fafaf9; border: 1px solid #f5f5f4;">
       <div class="details-title" style="color: #0B1120;">Instrucciones de Pago</div>
       <div style="font-size: 13px; color: #44403c; white-space: pre-line; line-height: 1.6; font-weight: 500;">
-        ${booking.paymentInstructions || 'No se especificaron instrucciones.'}
+        ${escapeHtml(booking.paymentInstructions) || 'No se especificaron instrucciones.'}
       </div>
     </div>
 
@@ -234,7 +234,7 @@ export function buildPaymentSubmittedEmailHTML(
       </div>
       <div class="row">
         <span class="row-label">Referencia de Pago</span>
-        <span class="row-value" style="font-family: monospace; font-size: 14px;">${booking.paymentReference || '—'}</span>
+        <span class="row-value" style="font-family: monospace; font-size: 14px;">${escapeHtml(booking.paymentReference) || '—'}</span>
       </div>
       <div class="row">
         <span class="row-label">Fechas del Viaje</span>
@@ -270,7 +270,7 @@ export function buildRejectionEmailHTML(
     ${booking.rejectionReason ? `
     <div class="details-title" style="color: #ef4444;">Motivo del Rechazo</div>
     <div class="note-box">
-      "${booking.rejectionReason}"
+      "${escapeHtml(booking.rejectionReason)}"
     </div>
     ` : ''}
 

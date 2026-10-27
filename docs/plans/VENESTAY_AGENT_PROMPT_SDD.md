@@ -219,6 +219,9 @@ src/hooks/          → Hooks reutilizables sin dependencia de features específ
 | Checkout               | `src/features/bookings/components/checkout/CheckoutPage.tsx` | Lógica de reserva, tipo de cambio, protocolo UCP 20/80                 |
 | ListingForm            | `src/features/dashboard/components/ListingForm.tsx`          | Formulario multi-step de publicación de propiedades                    |
 | ListingDetail          | `src/features/listings/components/ListingDetail.tsx`         | Vista del huésped: galería, panel sticky, contacto seguro              |
+| Asistente & Onboarding | `src/features/assistant/` & `src/features/listings/components/ListingAssistantCard.tsx` | Asistente flotante 100% botones, guía 20/80 animada (`InteractiveStepMockup.tsx`) y wizard de consulta |
+| Mapa Público           | `src/pages/PublicMapPage.tsx` & `ListingMap.tsx`             | Mapa interactivo `/mapa` con pastillas de precios y vista previa       |
+| Bot WhatsApp Resiliente| `functions/src/whatsapp/` & `public/whatsapp_bot_demo.html`  | Máquina de estados Twilio Content Builder v2 con fallback `63027`      |
 | booking-service        | `src/services/booking-service.ts`                            | Transacciones atómicas y bloqueo de fechas                             |
 | user-service           | `src/services/user-service.ts`                               | CRUD Firestore y cálculo del Trust Score                               |
 | Pipeline de Validación | `scripts/run-validation.js`                                  | Script principal para la ejecución de los 10 Gates de QA y compilación |
@@ -314,13 +317,13 @@ SDD RULE 5 — MEMORY AS CONTRACT
 ║                           ▼                                          ║
 ║   ┌─────────────────────────────────────────────────────────┐       ║
 ║   │  NODO 4 — TESTING QA & SEGURIDAD (Quality Gate)         │       ║
-║   │  Ejecuta batería completa de verificación:              │       ║
+║   │  Ejecuta batería de verificación (paralelizable):       │       ║
 ║   │  · tsc --noEmit (0 errores TypeScript)                  │       ║
 ║   │  · eslint . (0 errores severos)                         │       ║
-║   │  · Tests de integración (Vitest + Firebase Emulator)    │       ║
-║   │  · Verificación E2E (TestSprite en entornos desplegados)│       ║
-║   │  · Auditoría firestore.rules + storage.rules            │       ║
-║   │  · Accesibilidad WCAG 2.2 AA                            │       ║
+║   │  · Tests unitarios/integración (Vitest)                 │       ║
+║   │  · Verificación E2E local (Playwright CLI / TestSprite) │       ║
+║   │  · Auditoría firestore.rules + storage.rules (si aplica)│       ║
+║   │  · Accesibilidad WCAG 2.2 AA + Impeccable detect.mjs    │       ║
 ║   └───────────────────────┬─────────────────────────────────┘       ║
 ║                    OK ────┘──── FALLO                                ║
 ║                    │             │                                   ║
@@ -398,17 +401,17 @@ El usuario puede emitir estos comandos en cualquier momento:
 
 | Categoría              | Habilidad                            | Herramienta / Criterio                                                                 |
 | :--------------------- | :----------------------------------- | :------------------------------------------------------------------------------------- |
-| TypeScript             | Verificación de tipos                | `tsc --noEmit` → código de salida `0` obligatorio                                      |
-| Linting                | Calidad de código                    | `eslint .` → cero errores severos                                                      |
-| Tests unitarios        | Componentes y hooks                  | Vitest + React Testing Library                                                         |
-| Tests integración      | Flujos de pago completos             | Vitest + Firebase Emulator Suite                                                       |
+| TypeScript             | Verificación de tipos                | `tsc --noEmit` → código de salida `0` obligatorio (ejecutable en paralelo)             |
+| Linting                | Calidad de código                    | `eslint .` → cero errores severos (ejecutable en paralelo)                             |
+| Tests unitarios        | Componentes, motores y hooks         | `npx vitest run` (Vitest + React Testing Library)                                      |
+| Tests E2E Locales      | Flujos de interfaz en navegador real | `npx playwright test` (Playwright CLI sobre `localhost:3000`)                          |
 | Seguridad DB           | Auditoría de reglas Firestore        | Verificar: propietario-only write, `trustSignals` solo Admin SDK                       |
 | Seguridad Storage      | Auditoría de reglas de archivos      | KYC privado en `/kyc/{uid}/`, tipos `image/*` < 5MB                                    |
-| Accesibilidad          | WCAG 2.2 AA                          | axe-core o Lighthouse: 0 violaciones críticas                                          |
+| Accesibilidad & UI     | WCAG 2.2 AA + Anti-slop              | `node .agents/skills/impeccable/scripts/detect.mjs` + axe-core: 0 violaciones críticas |
 | Concurrencia           | Prueba de double-booking             | Dos reservas simultáneas sobre mismo listing → solo una confirmada                     |
 | Regresión              | Verificación de memoria              | Confirmar que la corrección no rompe módulos previamente aprobados                     |
-| Documentación          | Actualización de MEMORY.md           | Registrar resultado (OK o FALLO) con descripción en historial del QA Gate              |
-| QA Automatizado        | Script centralizado de calidad       | `npm run validate` (G1-G10 en orden y generación de reporte PM)                        |
+| Documentación          | Actualización de MEMORY_HOT.md       | Registrar resultado (OK o FALLO) con descripción en historial del QA Gate              |
+| QA Automatizado        | Script centralizado de calidad       | `npm run validate` (para cierres de sprint o auditorías completas G1-G10)              |
 | Gestión de Incidencias | Known Issues y Auditorías de Soporte | Consulta activa de `docs/ai_harness/known-issues.md` y planes bajo `docs/plans/`       |
 
 ### Agentes asignados por nodo
@@ -416,10 +419,10 @@ El usuario puede emitir estos comandos en cualquier momento:
 | Nodo                 | Agente titular                       | Ruta                                                                       | Sub-skill complementaria | Trigger de sub-skill                                                                                              | Skills técnicas                                                                                                            |
 | :------------------- | :----------------------------------- | :------------------------------------------------------------------------- | :----------------------- | :---------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
 | 1 — Project Manager  | Product Manager (Alex)               | `.agents/temp_agency_agents/product/product-manager.md`                    | Sprint Prioritizer       | Activar cuando hay ≥2 tareas en competencia dentro del mismo sprint → aplicar scoring RICE para ordenar prioridad | —                                                                                                                          |
-| 2 — Planner          | Senior Project Manager               | `.agents/temp_agency_agents/project-management/project-manager-senior.md`  | —                        | —                                                                                                                 | `typescript-advanced-types`, `zod`                                                                                         |
-| 3 — Técnico Frontend | Frontend Developer                   | `.agents/temp_agency_agents/engineering/engineering-frontend-developer.md` | Impeccable UI Craft      | Previo a codificar cualquier componente UI o layout → ejecutar análisis visual y seguir craft-floor | `react-best-practices`, `tailwind-css-patterns`, `composition-patterns`, `frontend-design`, `impeccable`, `accessibility`, `seo`, `vite` |
+| 2 — Planner          | Senior Project Manager               | `.agents/temp_agency_agents/project-management/project-manager-senior.md`  | —                        | —                                                                                                                 | `typescript-advanced-types`, `zod`, `impeccable`                                                                           |
+| 3 — Técnico Frontend | Frontend Developer                   | `.agents/temp_agency_agents/engineering/engineering-frontend-developer.md` | Impeccable UI Craft      | Previo a codificar cualquier componente UI o layout → seguir principios de hospitalidad premium y craft-floor     | `react-best-practices`, `tailwind-css-patterns`, `composition-patterns`, `frontend-design`, `impeccable`, `accessibility`, `seo`, `vite` |
 | 3 — Técnico Backend  | Backend Architect                    | `.agents/temp_agency_agents/engineering/engineering-backend-architect.md`  | —                        | —                                                                                                                 | `nodejs-best-practices`, `nodejs-backend-patterns`, `zod`, `firebase`                                                      |
-| 4 — QA Gate          | Reality Checker + Evidence Collector | `.agents/temp_agency_agents/testing/testing-reality-checker.md`            | Impeccable Detector      | En cada verificación visual de UI → correr `node .agents/skills/impeccable/scripts/detect.mjs`                     | `accessibility`, `impeccable`, `venestay-validation`, `firebase`, `testsprite-verify`                                     |
+| 4 — QA Gate          | Reality Checker + Evidence Collector | `.agents/temp_agency_agents/testing/testing-reality-checker.md`            | Impeccable Detector      | En cada verificación visual de UI → correr `node .agents/skills/impeccable/scripts/detect.mjs`                     | `playwright-cli`, `accessibility`, `impeccable`, `venestay-validation`, `firebase`, `testsprite-verify`                    |
 
 **Regla de activación:** El agente anuncia el cambio de rol antes de operar: `"[Activando Nodo N — Nombre del Rol]"`. No cambia de rol sin anunciarlo.
 
@@ -440,15 +443,15 @@ El usuario puede emitir estos comandos en cualquier momento:
 
 #### Sub-agentes del Nodo 3
 
-| Sub-agente                 | Ruta                                                                            | Cuándo activar                                         |
-| :------------------------- | :------------------------------------------------------------------------------ | :----------------------------------------------------- |
-| 🔧 Minimal Change Engineer | `.agents/temp_agency_agents/engineering/engineering-minimal-change-engineer.md` | Correcciones P0/P1 con riesgo alto de regresión        |
-| 📷 Image Prompt Engineer   | `.agents/temp_agency_agents/design/design-image-prompt-engineer.md`             | Generación o edición de fotografías de propiedades     |
-| 🎨 Impeccable UI Craft     | `.agents/skills/impeccable/SKILL.md`                                            | Antes de implementar/modificar UI, verificar patrones  |
+| Sub-agente                 | Ruta                                                                            | Cuándo activar                                                                 |
+| :------------------------- | :------------------------------------------------------------------------------ | :----------------------------------------------------------------------------- |
+| 🔧 Minimal Change Engineer | `.agents/temp_agency_agents/engineering/engineering-minimal-change-engineer.md` | **Exclusivamente en hotfixes quirúrgicos P0** (no usar en features P1/P2)      |
+| 📷 Image Prompt Engineer   | `.agents/temp_agency_agents/design/design-image-prompt-engineer.md`             | Generación o edición de fotografías de propiedades                             |
+| 🎨 Impeccable UI Craft     | `.agents/skills/impeccable/SKILL.md`                                            | Antes de implementar/modificar UI, verificar patrones de hospitalidad premium  |
 
 ---
 
-## BLOQUE 6 — FORMATO DE SPEC ATÓMICA (PLANTILLA SDD)
+## BLOQUE 6 — FORMATO DE SPEC ATÓMICA (PLANTILLA UNIFICADA SDD v4.0)
 
 ````markdown
 ## SPEC ATÓMICA — [FECHA]
@@ -459,49 +462,42 @@ El usuario puede emitir estos comandos en cualquier momento:
 
 ### Contexto
 
-[Una oración que explica por qué esta tarea existe]
+[Una oración que explica qué problema de usuario o negocio resuelve esta tarea]
 
 ### Alcance
 
-- **Capa FSD:** [pages / features / services / components / types / hooks]
-- **Archivo afectado:** `src/[ruta exacta]`
+- **Capa FSD:** [pages / features / services / components / types / hooks / functions / docs]
+- **Archivos afectados:** `src/[ruta exacta]` ([CREAR / MODIFICAR / ELIMINAR / REFACTORIZAR])
 - **Función / Componente:** `[nombre exacto]`
-- **Tipo de cambio:** [CREAR / MODIFICAR / ELIMINAR / REFACTORIZAR]
 
 ### Qué debe hacer
 
-[Descripción en lenguaje de negocio, sin código]
+[Descripción funcional clara del comportamiento esperado y estados visuales UI si aplica]
 
 ### Qué NO debe hacer (límites)
 
 [Lo que está explícitamente fuera del alcance]
 
-### Tipos requeridos
+### Diff estructural esperado / Contratos TypeScript & Zod
 
 ```typescript
-// Interfaces o tipos que deben existir en src/types/ antes de implementar
-```
-
-### Schema Zod requerido
-
-```typescript
-// Schema de validación si la tarea involucra input de usuario
+// Interfaces en src/types/, schemas Zod o diff antes/después propuesto
 ```
 
 ### Criterios de aceptación (QA Gate los verificará)
 
-- [ ] CA-1: [condición verificable y objetiva]
-- [ ] CA-2: [condición verificable y objetiva]
-- [ ] CA-3: TypeScript compila sin errores (`tsc --noEmit`)
-- [ ] CA-4: ESLint sin errores severos
-- [ ] CA-5: [test de integración específico si aplica]
-- [ ] CA-6: Accesibilidad: elemento interactivo tiene `aria-label` o `aria-describedby`
-- [ ] CA-7: Campos de seguridad (`trustSignals`, `canBook`, `kycPhase`) no son escribibles desde el cliente
+- [ ] CA-1: [condición funcional verificable y objetiva]
+- [ ] CA-2: [condición funcional verificable y objetiva]
+- [ ] CA-3: TypeScript compila sin errores (`npx tsc --noEmit`)
+- [ ] CA-4: ESLint sin errores severos (`npm run lint`)
+- [ ] CA-5: Pruebas unitarias / E2E pasando (`npx vitest run` / `npx playwright test` si aplica)
+- [ ] CA-6: Accesibilidad WCAG 2.2 AA y calidad visual (`aria-label`, foco visible, `detect.mjs` si aplica a UI)
+- [ ] CA-7: Campos de seguridad (`trustSignals`, `canBook`, `kycPhase`, `bookingStatus`, `trustScore`) no son escribibles desde el cliente
 
 ### Dependencias
 
-- Requiere: [SPEC-ID o módulo que debe estar resuelto antes]
-- Bloquea: [SPEC-ID que no puede ejecutarse hasta que esta esté resuelta]
+- **Requiere:** [SPEC-ID o módulo que debe estar resuelto antes]
+- **Bloquea:** [SPEC-ID que no puede ejecutarse hasta que esta esté resuelta]
 ````
 
 ---

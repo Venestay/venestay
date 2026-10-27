@@ -42,34 +42,29 @@ Use this skill whenever:
 - A demo session is being prepared
 - The user asks "what's working / what's broken"
 - The PM needs to assign fixes
-- A new feature was just implemented and needs full regression coverage
+- A new feature was just implemented and needs regression coverage
 - The agent is about to make architectural decisions and needs current project health
 
-**Do not skip this skill** to run validation commands manually. This skill enforces
-the correct order of operations and produces the structured output the PM needs.
+**Agile & Parallel Execution Allowed:** During iterative task verification in Node 4 (QA Gate), you are encouraged to run targeted validations and **parallelize independent gates** (`npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npx playwright test`, `node .agents/skills/impeccable/scripts/detect.mjs`) for maximum speed. Use the full 10-gate report when closing a sprint or performing a comprehensive project audit.
 
 ---
 
-## 2. Validation Pipeline — Execution Order
+## 2. Validation Pipeline — Execution Gates
 
-Run gates in this exact order. If a gate produces BLOCKED errors that prevent
-subsequent gates from running (e.g., TypeScript errors that prevent test execution),
-mark all dependent gates as `BLOCKED (upstream)` and explain why.
+Independent static and test gates (G1, G2, G3, G8, G10) can be executed in parallel to accelerate verification. If an upstream compilation gate fails, classify dependent runtime gates accordingly.
 
 ```
-GATE 1  → TypeScript Compilation       tsc --noEmit
-GATE 2  → ESLint Code Quality          eslint . --max-warnings 0
-GATE 3  → Unit Tests                   vitest run --reporter=verbose
-GATE 4  → Integration Tests            vitest run --config vitest.integration.config.ts
+GATE 1  → TypeScript Compilation (App) npx tsc --noEmit
+GATE 2  → ESLint Code Quality          npm run lint
+GATE 3  → Unit Tests                   npx vitest run
+GATE 4  → Integration Tests (Emulator) vitest run --config vitest.integration.config.ts (SKIPPED if local emulator is intentionally off)
 GATE 5  → Firestore Rules Audit        (see references/firestore-rules-audit.md)
 GATE 6  → Storage Rules Audit          (see references/storage-rules-audit.md)
-GATE 7  → Accessibility Check          axe-core / Lighthouse CI
-GATE 8  → Cloud Functions TypeScript   cd functions && tsc --noEmit
-GATE 9  → Security Scan               (see references/security-checklist.md)
-GATE 10 → Regression: Instant Book     vitest run --grep "instant-book"
+GATE 7  → Accessibility & UI Craft     node .agents/skills/impeccable/scripts/detect.mjs + WCAG 2.2 AA
+GATE 8  → Cloud Functions TypeScript   cd functions && npx tsc --noEmit
+GATE 9  → Security Scan                (see references/security-checklist.md)
+GATE 10 → E2E Browser Verification     npx playwright test (Playwright CLI on localhost:3000)
 ```
-
-Each gate must complete before the next starts. Never parallelize gates.
 
 ---
 

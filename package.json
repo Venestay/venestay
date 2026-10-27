@@ -16,7 +16,10 @@
     "validate:sprint-close": "node scripts/run-validation.cjs --trigger sprint-close",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:auth": "playwright codegen --save-storage=playwright/.auth/user.json localhost:3001"
+    "test:e2e:auth": "playwright codegen --save-storage=playwright/.auth/user.json localhost:3001",
+    "scrape:hosts": "node scripts/host-acquisition/run-pipeline.ts",
+    "scrape:hosts:dry": "node scripts/host-acquisition/run-pipeline.ts --dry-run",
+    "ingest:manual": "node scripts/host-acquisition/manual-ingest.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",

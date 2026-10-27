@@ -1,83 +1,36 @@
 # Modelo Operativo SDD y Asignación de Skills — VeneStay Marketplace
 
-Este documento establece el **Modelo Operativo de Desarrollo Orientado a Especificaciones (SDD)** para VeneStay, integrando formalmente las **11 habilidades de ingeniería (.agents skills)** con los roles organizacionales. El objetivo es estructurar un flujo de trabajo sin regresiones, altamente seguro, estético y técnicamente impecable.
+Este documento establece el **Modelo Operativo de Desarrollo Orientado a Especificaciones (SDD v4.0)** para VeneStay, integrando formalmente las **15 habilidades de ingeniería (`.agents/skills/`)** con los roles y nodos del pipeline. El objetivo es estructurar un flujo de trabajo sin regresiones, altamente seguro, estético y técnicamente impecable.
 
 ---
 
 ## 1. Mapeo de Skills a Roles Técnicos
 
-Cada rol tiene asignadas habilidades específicas del directorio `.agents/skills` que rigen sus decisiones técnicas y garantizan la máxima calidad del producto.
+Cada rol tiene asignadas habilidades específicas del directorio `.agents/skills/` que rigen sus decisiones técnicas y garantizan la máxima calidad del producto.
 
-```mermaid
-graph TD
-    subgraph Roles [Roles de Equipo]
-        PO[Product Owner]
-        UX[UX/UI Designer]
-        LEAD[Lead Software Engineer]
-        FE_Core[Senior FE Engineer]
-        FE_UI[FE Engineer UI]
-        BE[Backend Engineer]
-        SRE[Security & SRE]
-        QA[QA Engineer]
-    end
-
-    subgraph Skills [Skills Asignados]
-        S_SEO[seo]
-        S_FED[frontend-design]
-        S_RBP[react-best-practices]
-        S_ZOD[zod]
-        S_TS[typescript-advanced-types]
-        S_TW[tailwind-css-patterns]
-        S_COMP[composition-patterns]
-        S_NBP[nodejs-backend-patterns]
-        S_NBP_SEC[nodejs-best-practices]
-        S_VITE[vite]
-        S_ACC[accessibility]
-    end
-
-    %% Mapeo
-    UX --> S_FED
-    LEAD --> S_RBP
-    LEAD --> S_TS
-    LEAD --> S_VITE
-    FE_Core --> S_RBP
-    FE_Core --> S_ZOD
-    FE_Core --> S_TS
-    FE_Core --> S_VITE
-    FE_UI --> S_TW
-    FE_UI --> S_COMP
-    FE_UI --> S_SEO
-    BE --> S_NBP
-    BE --> S_NBP_SEC
-    SRE --> S_NBP_SEC
-    QA --> S_ACC
-```
-
-### Tabla Detallada de Asignación y Foco
-
-| Rol | Skill Asignado | Foco Técnico en VeneStay |
+| Rol / Nodo SDD | Skills Asignados | Foco Técnico en VeneStay |
 | :--- | :--- | :--- |
-| **Product Owner (PO)** | *(Estrategia de Negocio)* | Define prioridades, requisitos de conversión y aprueba los criterios de aceptación. No requiere asignación de un skill técnico de implementación. |
-| **UX/UI Product Designer** | `frontend-design` | Creación de interfaces premium y pulidas (como el Pasaporte v2.2), tipografía refinada y paletas HSL consistentes. |
-| **Lead Software Engineer** | `react-best-practices`, `typescript-advanced-types`, `vite` | Supervisión arquitectónica, configuración global del bundler, code reviews y decisiones core de estado. |
-| **Senior Frontend Engineer** | `react-best-practices`, `zod`, `typescript-advanced-types`, `vite` | Arquitectura de hooks (`usePassportForm`), esquemas de validación estrictos, tipado avanzado y optimización de builds. |
-| **Frontend Engineer (UI)** | `tailwind-css-patterns`, `composition-patterns`, `seo` | Composición de componentes, animaciones, estilos e implementación técnica de metatags y structured data. |
-| **Cloud/Backend Engineer** | `nodejs-best-practices`, `nodejs-backend-patterns` | Reglas de Firebase seguras y Cloud Functions. *(Nota: Al no existir un skill nativo de Firebase, usa la base de Node.js + Firebase Docs/MCP)*. |
-| **Security & SRE Specialist** | `nodejs-best-practices` | Auditoría de seguridad (sección 7), protección de secrets, validación de inputs y monitoreo de logs de Firebase. |
-| **QA Automation Engineer** | `accessibility` | Auditoría de navegación por teclado, contraste HSL de colores, textos legibles por lectores de pantalla (WCAG 2.2). |
+| **Product Owner / PM (Nodo 1)** | *(Estrategia de Negocio & RICE)* | Define prioridades, requisitos de conversión y aprueba el alcance en `MEMORY_HOT.md`. |
+| **UX/UI Product Designer (Nodo 2/3)** | `impeccable`, `frontend-design` | Creación de interfaces de hospitalidad premium, jerarquía visual limpia, anti-slop (`detect.mjs`) y paleta Navy/Gold. |
+| **Lead Software Engineer (Nodo 2/3)** | `react-best-practices`, `typescript-advanced-types`, `vite` | Supervisión arquitectónica FSD-lite, configuración del bundler, code reviews y contratos de tipos. |
+| **Senior Frontend Engineer (Nodo 3)** | `react-best-practices`, `zod`, `typescript-advanced-types`, `vite` | Arquitectura de custom hooks (`useXxx`), motores desacoplados (`*Engine.ts`), validación Zod y tipado estricto. |
+| **Frontend Engineer UI (Nodo 3)** | `tailwind-css-patterns`, `composition-patterns`, `impeccable`, `seo` | Composición de componentes declarativos, micro-interacciones (`prefers-reduced-motion`), estilos y SEO estructurado. |
+| **Cloud/Backend Engineer (Nodo 3)** | `firebase`, `nodejs-best-practices`, `nodejs-backend-patterns`, `zod` | Reglas de Firestore/Storage, transacciones atómicas (`runTransaction`) y Cloud Functions v2 (Node 22) vía Admin SDK. |
+| **Security & SRE Specialist (Nodo 4)** | `firebase`, `nodejs-best-practices` | Auditoría de seguridad Admin SDK (`canBook`, `kycPhase`, `trustScore`), protección de secrets y monitoreo GCP. |
+| **QA Automation Engineer (Nodo 4)** | `playwright-cli`, `accessibility`, `impeccable`, `venestay-validation`, `testsprite-verify` | Ejecución paralela de gates (`tsc`, `eslint`, `vitest`), suites E2E en `localhost:3000` (`npx playwright test`) y auditoría WCAG 2.2 AA. |
 
 ---
 
-## 1.1 Fusión de Roles (Fase 1: Piloto 3-4 personas)
+## 1.1 Fusión de Roles (Operación Ágil VeneStay)
 
-Actualmente, VeneStay opera con un equipo reducido para el lanzamiento del piloto en Lechería. Los 8 roles teóricos se condensan de la siguiente manera:
+Los roles teóricos se condensan operativamente en los 4 Nodos del pipeline SDD v4.0:
 
-| Persona | Roles Absorbidos | Skills en Uso |
+| Rol Operativo | Nodos SDD Absorbidos | Skills en Uso |
 | :--- | :--- | :--- |
-| **Founder / PO** | PO + PM + Estrategia SEO | Estrategia de producto, priorización de backlog. |
-| **Lead Developer** | Lead + Senior FE + Backend Firebase | `react-best-practices`, `zod`, `typescript-advanced-types`, `vite`, `nodejs-best-practices` |
-| **Frontend UI Developer** | FE UI + QA Básico + SEO Técnico | `tailwind-css-patterns`, `composition-patterns`, `frontend-design`, `accessibility`, `seo` |
-| **Consultor SRE (Parcial)** | Seguridad + QA Automático | `nodejs-best-practices` (seguridad) |
+| **Founder / PO (Nodo 1)** | PO + PM + Estrategia | Priorización de backlog S05 y aprobación de Specs Atómicas. |
+| **Spec Architect & Lead Dev (Nodo 2/3)** | Planner + Senior FE + Backend Firebase | `typescript-advanced-types`, `zod`, `react-best-practices`, `firebase`, `nodejs-best-practices`, `vite` |
+| **Frontend UI Craft (Nodo 3)** | FE UI + Accesibilidad + SEO Técnico | `impeccable`, `frontend-design`, `tailwind-css-patterns`, `composition-patterns`, `accessibility`, `seo` |
+| **QA Gate & SRE (Nodo 4)** | Seguridad + QA Automatizado E2E | `playwright-cli`, `venestay-validation`, `impeccable` (`detect.mjs`), `accessibility`, `firebase`, `testsprite-verify` |
 
 ---
 
