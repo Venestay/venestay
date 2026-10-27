@@ -8,6 +8,20 @@
 export const APP_BASE_URL_PRODUCTION = 'https://venestay.com';
 
 /**
+ * Escapa caracteres especiales de HTML para prevenir inyecciones (XSS / Phishing)
+ * en plantillas de correo transaccionales.
+ */
+export function escapeHtml(unsafe: string | null | undefined): string {
+  if (!unsafe) return '';
+  return String(unsafe)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+/**
  * Layout / Wrapper común para todos los correos electrónicos de VeneStay.
  * Define la estructura HTML responsiva, tipografía, estilos CSS del sistema de diseño premium,
  * cabecera Navy con logo Oro, pie de página oficial de VeneStay y un contenedor centrado.

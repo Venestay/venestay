@@ -79,7 +79,7 @@ service cloud.firestore {
     function isValidMessage(data) {
       return data.keys().hasAll(['bookingId', 'senderId', 'senderName', 'type', 'status', 'createdAt']) &&
              (data.keys().hasAny(['text', 'imageUrl'])) &&
-             (data.senderId == request.auth.uid || data.senderId == 'system') &&
+             (data.senderId == request.auth.uid) &&
              data.bookingId is string &&
              data.type in ['text', 'image'] &&
              data.status in ['sent', 'read'] &&

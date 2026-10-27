@@ -457,7 +457,29 @@ export const getProofSignedURL = functions.https.onCall(
         const withoutGs = filePath.replace(/gs:\/\/[^/]+\//, '');
         filePath = withoutGs;
       } else if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
-        return { signedUrl: booking.proofUrl };
+        try {
+          const parsed = new URL(filePath);
+          if (['firebasestorage.googleapis.com', 'storage.googleapis.com', 'placehold.co'].includes(parsed.hostname)) {
+            return { signedUrl: booking.proofUrl };
+          }
+        } catch {
+          throw new functions.https.HttpsError('invalid-argument', 'URL de comprobante inválida.');
+        }
+        throw new functions.https.HttpsError('permission-denied', 'Origen de comprobante no permitido.');
+      }
+
+      // Mitigación VULN-002: Anti-Path Traversal y restricción de scope al booking
+      if (filePath.includes('..') || filePath.includes('\\')) {
+        throw new functions.https.HttpsError('permission-denied', 'Ruta de comprobante inválida.');
+      }
+
+      const isAllowedBookingPath =
+        filePath.startsWith(`bookings/${data.bookingId}/`) ||
+        filePath.startsWith(`payment-proofs/${data.bookingId}/`) ||
+        filePath.startsWith(`receipts/${data.bookingId}/`);
+
+      if (!isAllowedBookingPath) {
+        throw new functions.https.HttpsError('permission-denied', 'Acceso denegado al comprobante especificado.');
       }
 
       const bucket = admin.storage().bucket();

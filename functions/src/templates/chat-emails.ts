@@ -1,6 +1,6 @@
-﻿// functions/src/templates/chat-emails.ts
+// functions/src/templates/chat-emails.ts
 // SPEC-CHAT-EMAIL-NOTIFICATION-PRESENCE-001
-import { buildEmailWrapper, APP_BASE_URL_PRODUCTION } from './email-layout';
+import { buildEmailWrapper, APP_BASE_URL_PRODUCTION, escapeHtml } from './email-layout';
 
 export interface ChatEmailContext {
   senderName: string;
@@ -19,22 +19,26 @@ export interface ChatEmailContext {
  */
 export function buildChatMessageEmailHTML(ctx: ChatEmailContext): string {
   const base = ctx.appBaseUrl || APP_BASE_URL_PRODUCTION;
-  const chatUrl = `${base}/mis-viajes?booking=${ctx.bookingId}&tab=chat`;
+  const chatUrl = `${base}/mis-viajes?booking=${encodeURIComponent(ctx.bookingId)}&tab=chat`;
+  const safeRecipientName = escapeHtml(ctx.recipientName);
+  const safeSenderName = escapeHtml(ctx.senderName);
+  const safeListingTitle = escapeHtml(ctx.listingTitle);
+  const safeMessageText = escapeHtml(ctx.messageText);
 
   const content = `
     <div class="title">Tienes un nuevo mensaje</div>
     <div class="text">
-      Hola <strong>${ctx.recipientName}</strong>, <strong>${ctx.senderName}</strong> te ha enviado un mensaje
-      relacionado con tu reserva en <strong>${ctx.listingTitle}</strong>.
+      Hola <strong>${safeRecipientName}</strong>, <strong>${safeSenderName}</strong> te ha enviado un mensaje
+      relacionado con tu reserva en <strong>${safeListingTitle}</strong>.
     </div>
 
     <div class="details-box">
       <div class="details-title">Mensaje recibido</div>
       <div style="background: #f8fafc; border-left: 4px solid #C5A059; border-radius: 8px; padding: 14px 16px; font-size: 14px; color: #334155; line-height: 1.6; font-style: italic;">
-        &ldquo;${ctx.messageText}&rdquo;
+        &ldquo;${safeMessageText}&rdquo;
       </div>
       <div style="margin-top: 12px; font-size: 12px; color: #94a3b8;">
-        &mdash; ${ctx.senderName}
+        &mdash; ${safeSenderName}
       </div>
     </div>
 

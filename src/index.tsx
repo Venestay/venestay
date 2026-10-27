@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from '@/App';
 import { AuthProvider } from '@/features/auth/hooks/AuthContext';
+import { initWebMCP } from '@/features/webmcp';
+
+initWebMCP();
 
 // SPA Resiliency: Auto-reload on chunk load/dynamic import failures (common after new deployments)
 const handleChunkError = () => {
