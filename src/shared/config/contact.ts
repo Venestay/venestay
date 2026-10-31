@@ -18,6 +18,11 @@ export const CONTACT_CONFIG = {
       ariaLabel: 'Consultas o reservas en VeneStay por WhatsApp (abre WhatsApp)',
     },
   },
+  instagram: {
+    url: import.meta.env.VITE_INSTAGRAM_URL ?? 'https://www.instagram.com/venestay/',
+    handle: '@venestay',
+    ariaLabel: 'Visitar perfil oficial de VeneStay en Instagram (abre en una nueva pestaña)',
+  },
   policy: {
     effectiveDate: 'Julio 2025',
     version: '1.0',

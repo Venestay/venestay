@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeneStay Studio — Kit de Publicación Instagram</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0b1120',
+              gold: '#c5a059',
+              500: '#c5a059',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#070b14] text-slate-100 min-h-screen py-6 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+
+  <!-- =====================================================================
+       HEADER SUPERIOR CON IDENTIDAD DE MARCA
+       ===================================================================== -->
+  <header class="w-full max-w-6xl mb-6 bg-slate-900/90 backdrop-blur-md border border-slate-800/80 p-5 sm:p-6 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+      <div class="h-12 w-12 rounded-2xl bg-brand-navy border border-brand-gold/50 flex items-center justify-center text-brand-gold font-extrabold text-xl shrink-0 shadow-md">
+        VS
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+            VeneStay Studio <span class="text-brand-gold font-bold text-sm">· Instagram Growth</span>
+          </h1>
+          <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-extrabold border border-emerald-500/30 uppercase tracking-widest hidden sm:inline-block">
+            Datos Verificados
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">Guía interactiva paso a paso para publicar propiedades de Lechería con éxito</p>
+      </div>
+    </div>
+
+    <!-- SELECTOR DE PROPIEDAD -->
+    <div class="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
+      <button onclick="selectCampaign('opcion_c')" id="nav_btn_c" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all bg-brand-gold text-brand-navy shadow-md">
+        Penthouse ($90)
+      </button>
+      <button onclick="selectCampaign('opcion_a')" id="nav_btn_a" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all bg-slate-900 text-slate-400 hover:text-white">
+        Casa Bote ($300)
+      </button>
+      <a id="btnOpenWeb" href="https://venestay.com/?listingId=listing-1790057834483" target="_blank" class="p-2 text-slate-400 hover:text-brand-gold transition-colors" title="Ver en venestay.com">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       LAYOUT PRINCIPAL: TELÉFONO FIJO (IZQUIERDA) + WIZARD GUIADO (DERECHA)
+       ===================================================================== -->
+  <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- COLUMNA IZQUIERDA (5 COLS): SIMULADOR DEL TELÉFONO -->
+    <div class="lg:col-span-5 flex flex-col items-center lg:sticky lg:top-6">
+      
+      <!-- SUBHEADER SIMULADOR -->
+      <div class="w-full max-w-[390px] mb-2.5 flex items-center justify-between px-2 text-xs">
+        <span class="font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Simulador Móvil en Vivo
+        </span>
+        <span class="text-[10px] text-slate-400">Desliza o usa ◀ ▶</span>
+      </div>
+
+      <!-- DISPOSITIVO MÓVIL (FRAME) -->
+      <div class="w-full max-w-[390px] bg-black rounded-[42px] p-3 shadow-2xl border-4 border-slate-800 ring-1 ring-white/10 relative">
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-4 bg-slate-900 rounded-full z-30"></div>
+
+        <div class="bg-black rounded-[34px] overflow-hidden border border-neutral-800 text-neutral-100 flex flex-col">
+          
+          <!-- STATUS BAR -->
+          <div class="pt-3 pb-1 px-6 flex justify-between items-center text-[10px] font-bold text-neutral-400 select-none">
+            <span>9:41</span>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <div class="w-4 h-2 border border-neutral-400 rounded-xs p-0.5 flex items-center">
+                <div class="h-full w-full bg-neutral-200 rounded-3xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APP BAR -->
+          <div class="px-3 py-2 flex items-center justify-between border-b border-neutral-900">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full p-[2px] bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600">
+                <div class="w-full h-full rounded-full bg-brand-navy flex items-center justify-center text-brand-gold font-black text-xs">
+                  VS
+                </div>
+              </div>
+              <div class="leading-tight">
+                <div class="flex items-center gap-1">
+                  <span class="text-xs font-bold text-white tracking-tight">venestay</span>
+                  <svg class="w-3 h-3 text-sky-500 fill-sky-500" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <p class="text-[9px] text-neutral-400 font-medium">Lechería, Anzoátegui</p>
+              </div>
+            </div>
+            <span class="text-[9px] bg-neutral-900 border border-neutral-800 text-neutral-300 px-2 py-0.5 rounded font-semibold">
+              🎵 Audio viral
+            </span>
+          </div>
+
+          <!-- CARRUSEL 1:1 -->
+          <div class="relative w-full aspect-square bg-neutral-950 overflow-hidden select-none">
+            <div id="carouselTrack" class="w-full h-full flex transition-transform duration-300 ease-out">
+              <!-- Inyectado por JS -->
+            </div>
+
+            <!-- CONTADOR -->
+            <div id="slideCounter" class="absolute top-2.5 right-2.5 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded-full text-[9px] font-bold text-white tracking-widest z-20">
+              1/5
+            </div>
+
+            <!-- FLECHAS -->
+            <button onclick="prevSlide()" aria-label="Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center transition-all z-20">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button onclick="nextSlide()" aria-label="Siguiente" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center transition-all z-20">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- ACCIONES -->
+          <div class="px-3 pt-2.5 pb-2 flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <button onclick="toggleLike()" class="text-rose-500">
+                <svg id="likeIcon" class="w-5 h-5" fill="#f43f5e" stroke="#f43f5e" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+              <button class="text-white hover:text-neutral-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              </button>
+              <button class="text-white hover:text-neutral-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              </button>
+            </div>
+
+            <!-- DOTS -->
+            <div class="flex items-center gap-1.5" id="dotsContainer">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-gold dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-neutral-600 dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-neutral-600 dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-neutral-600 dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-neutral-600 dot"></span>
+            </div>
+
+            <button class="text-white hover:text-brand-gold">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            </button>
+          </div>
+
+          <!-- LIKES -->
+          <div class="px-3 text-[11px] font-bold text-white">
+            150 Me gusta
+          </div>
+
+          <!-- CAPTION SNIPPET -->
+          <div class="px-3 pt-1 pb-3 text-[11px] leading-relaxed text-neutral-200">
+            <span class="font-bold text-white mr-1">venestay</span>
+            <span id="phoneCaptionText"></span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOTÓN DIRECTO DE DESCARGA DE LÁMINA 5 CORREGIDA -->
+      <button onclick="downloadInfographicPNG()" class="w-full max-w-[390px] mt-3.5 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-brand-gold hover:bg-[#b5924b] text-brand-navy font-extrabold text-xs uppercase tracking-wider shadow-lg transition-all active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Descargar Lámina #5 (PNG 1080×1080)</span>
+      </button>
+    </div>
+
+    <!-- COLUMNA DERECHA (7 COLS): WIZARD GUIADO PASO A PASO -->
+    <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6">
+
+      <!-- BARRA DE PROGRESO DEL WIZARD (TABS DE PASOS) -->
+      <div>
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-400 mb-2">
+          <span>GUÍA DE PUBLICACIÓN RÁPIDA</span>
+          <span id="wizardStepIndicator" class="text-brand-gold">PASO 1 DE 4</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="goToStep(1)" id="step_tab_1" class="py-2.5 px-2 rounded-xl text-[11px] font-extrabold transition-all border text-center flex flex-col items-center gap-0.5 bg-brand-gold/15 text-brand-gold border-brand-gold/40">
+            <span class="text-sm">🎯</span>
+            <span class="truncate w-full">1. Propiedad</span>
+          </button>
+          <button onclick="goToStep(2)" id="step_tab_2" class="py-2.5 px-2 rounded-xl text-[11px] font-extrabold transition-all border text-center flex flex-col items-center gap-0.5 bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700">
+            <span class="text-sm">📸</span>
+            <span class="truncate w-full">2. Fotos</span>
+          </button>
+          <button onclick="goToStep(3)" id="step_tab_3" class="py-2.5 px-2 rounded-xl text-[11px] font-extrabold transition-all border text-center flex flex-col items-center gap-0.5 bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700">
+            <span class="text-sm">✍️</span>
+            <span class="truncate w-full">3. Texto</span>
+          </button>
+          <button onclick="goToStep(4)" id="step_tab_4" class="py-2.5 px-2 rounded-xl text-[11px] font-extrabold transition-all border text-center flex flex-col items-center gap-0.5 bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700">
+            <span class="text-sm">🚀</span>
+            <span class="truncate w-full">4. Embudo DM</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PASO 1: CONTEXTO Y ELECCIÓN DE PROPIEDAD
+           ================================================================= -->
+      <div id="wizard_panel_1" class="space-y-4">
+        <div class="border-b border-slate-800 pb-3">
+          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>Paso 1:</span> Confirma la Propiedad a Publicar
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Elige cuál de los dos inmuebles auditados vas a publicar hoy:</p>
+        </div>
+
+        <!-- SELECTOR DE TARJETAS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div onclick="selectCampaign('opcion_c')" id="card_sel_c" class="cursor-pointer p-4 rounded-2xl border-2 transition-all bg-slate-950 border-brand-gold relative shadow-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-black uppercase tracking-wider text-brand-gold">Opción C · Relación Precio/Valor</span>
+              <span id="badge_active_c" class="text-[9px] bg-brand-gold text-brand-navy px-1.5 py-0.5 rounded font-black">ACTIVA</span>
+            </div>
+            <div class="text-sm font-extrabold text-white">Penthouse Vista Bahía</div>
+            <div class="text-xs text-slate-400 mt-1">Rooftop con BBQ · 3 Hab (8 pers)</div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-lg font-black text-white">$90 USD</span>
+              <span class="text-[10px] text-slate-400">/ noche (Reserva con $18)</span>
+            </div>
+          </div>
+
+          <div onclick="selectCampaign('opcion_a')" id="card_sel_a" class="cursor-pointer p-4 rounded-2xl border-2 transition-all bg-slate-950 border-slate-800 hover:border-slate-700">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Opción A · Gama Alta Náutica</span>
+              <span id="badge_active_a" class="hidden text-[9px] bg-brand-gold text-brand-navy px-1.5 py-0.5 rounded font-black">ACTIVA</span>
+            </div>
+            <div class="text-sm font-extrabold text-white">Casa Bote con Muelle</div>
+            <div class="text-xs text-slate-400 mt-1">Planta Eléctrica · Canal · Piscina</div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-lg font-black text-white">$300 USD</span>
+              <span class="text-[10px] text-slate-400">/ noche (Reserva con $60)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGLAS DE ORO DEL NEGOCIO (CONTEXTO CLAVE) -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5 text-xs">
+          <div class="text-[11px] font-extrabold text-brand-gold uppercase tracking-wider">
+            🛡️ Lo que debes saber antes de publicar (Modelo VeneStay):
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            • <strong>Solicitud $0 hoy:</strong> El huésped solicita fechas gratis en la web. Solo abona el <strong>20% en custodia de VeneStay</strong> cuando el dueño confirma, y el <strong>80% restante en persona al recibir las llaves</strong>.
+          </p>
+          <p id="ruleAuditNote" class="text-amber-200 leading-relaxed bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
+            <!-- Dinámico -->
+          </p>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button onclick="goToStep(2)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-gold hover:bg-[#b5924b] text-brand-navy font-extrabold text-xs shadow-md transition-all">
+            <span>Siguiente: Guardar Fotos</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PASO 2: DESCARGA DE IMÁGENES EN ORDEN
+           ================================================================= -->
+      <div id="wizard_panel_2" class="space-y-4 hidden">
+        <div class="border-b border-slate-800 pb-3">
+          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>Paso 2:</span> Descarga las 5 Láminas del Carrusel
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Sube estas 5 imágenes en el orden exacto del 1 al 5 para maximizar la retención:</p>
+        </div>
+
+        <div id="wizardSlideList" class="space-y-2.5 text-xs">
+          <!-- Inyectado por JS -->
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="goToStep(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+            Atrás
+          </button>
+          <button onclick="goToStep(3)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-gold hover:bg-[#b5924b] text-brand-navy font-extrabold text-xs shadow-md transition-all">
+            <span>Siguiente: Copiar Texto</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PASO 3: TEXTO DE LA PUBLICACIÓN + CHECKLIST APP
+           ================================================================= -->
+      <div id="wizard_panel_3" class="space-y-4 hidden">
+        <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>Paso 3:</span> Copia el Texto y Sube desde tu Móvil
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Texto persuasivo con gatillos mentales adaptados a Venezuela:</p>
+          </div>
+          <button onclick="copyTextById('wizardCaptionBox', '¡Caption copiado al portapapeles!')" class="px-3.5 py-1.5 rounded-xl bg-brand-gold hover:bg-[#b5924b] text-brand-navy font-extrabold text-xs shadow-md transition-all shrink-0">
+            Copiar Texto
+          </button>
+        </div>
+
+        <textarea id="wizardCaptionBox" readonly rows="8" class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-200 font-mono leading-relaxed focus:outline-none"></textarea>
+
+        <!-- CHECKLIST ALGORITMO INSTAGRAM -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2 text-xs">
+          <div class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider">
+            📱 Al publicar desde la App de Instagram (3 Trucos):
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-slate-300">
+            <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+              <span class="font-bold text-white block">1. Música Viral</span>
+              <span class="text-[11px] text-slate-400">Pon audio instrumental al 15% para entrar en Reels.</span>
+            </div>
+            <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+              <span class="font-bold text-white block">2. Ubicación</span>
+              <span class="text-[11px] text-slate-400">Marca <em>Lechería, Anzoátegui</em> siempre.</span>
+            </div>
+            <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+              <span class="font-bold text-white block">3. Sin Bots</span>
+              <span class="text-[11px] text-slate-400">Publica desde la app nativa, nunca con apps raras.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="goToStep(2)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+            Atrás
+          </button>
+          <button onclick="goToStep(4)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-gold hover:bg-[#b5924b] text-brand-navy font-extrabold text-xs shadow-md transition-all">
+            <span>Siguiente: Activar Embudo</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PASO 4: ACTIVACIÓN EN COMENTARIOS, HISTORIAS Y DM
+           ================================================================= -->
+      <div id="wizard_panel_4" class="space-y-4 hidden">
+        <div class="border-b border-slate-800 pb-3">
+          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>Paso 4:</span> Cierre y Conversión (Primeros 15 Minutos)
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Activa las 3 acciones inmediatas para convertir vistas en reservas y anfitriones:</p>
+        </div>
+
+        <!-- 1. COMENTARIO FIJADO -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-brand-gold uppercase text-[11px]">1. Primer Comentario Fijado (Algoritmo)</span>
+            <button onclick="copyTextById('wizardPinnedBox', '¡Comentario fijado copiado!')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-brand-gold text-[11px] font-bold border border-slate-700">
+              Copiar
+            </button>
+          </div>
+          <textarea id="wizardPinnedBox" readonly rows="2" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 font-mono leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <!-- 2. HISTORIA CON LINK -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sky-400 uppercase text-[11px]">2. Compartir en Historias (Stories)</span>
+            <button onclick="copyStoryLink()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold border border-slate-700">
+              Copiar URL para Sticker
+            </button>
+          </div>
+          <p class="text-slate-300 text-[11px] leading-relaxed">
+            Comparte el post en tu Historia y agrega el <strong>Sticker de Enlace</strong> con esta URL:
+            <code id="wizardStoryUrl" class="text-brand-gold bg-slate-900 px-1.5 py-0.5 rounded text-[10px] block mt-1 truncate"></code>
+          </p>
+        </div>
+
+        <!-- 3. RESPUESTAS POR DM -->
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-emerald-400 uppercase text-[11px]">3. Guiones de Respuesta por DM</span>
+            <div class="flex gap-1">
+              <button onclick="switchDmTab('guest')" id="btnDmGuest" class="px-2.5 py-1 rounded-lg bg-brand-gold text-brand-navy font-black text-[10px]">Viajeros</button>
+              <button onclick="switchDmTab('host')" id="btnDmHost" class="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 font-bold text-[10px]">Propietarios</button>
+            </div>
+          </div>
+
+          <div id="boxDmGuest">
+            <div class="flex justify-between items-center mb-1 text-[10px] text-slate-400">
+              <span>Para enviar a quienes comenten la palabra clave de reserva:</span>
+              <button onclick="copyTextById('wizardDmGuest', '¡Guion para viajero copiado!')" class="text-brand-gold font-bold underline">Copiar DM</button>
+            </div>
+            <textarea id="wizardDmGuest" readonly rows="4" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-[11px] text-slate-200 font-mono leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <div id="boxDmHost" class="hidden">
+            <div class="flex justify-between items-center mb-1 text-[10px] text-slate-400">
+              <span>Para enviar a quienes comenten <strong>FUNDADOR</strong> o pregunten por registrar inmueble:</span>
+              <button onclick="copyTextById('wizardDmHost', '¡Guion para anfitrión copiado!')" class="text-brand-gold font-bold underline">Copiar DM</button>
+            </div>
+            <textarea id="wizardDmHost" readonly rows="4" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-[11px] text-slate-200 font-mono leading-relaxed focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="goToStep(3)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+            Atrás
+          </button>
+          <div class="text-xs text-emerald-400 font-extrabold flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <span>¡Kit Completo y Listo!</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- CANVAS OCULTO PARA GENERAR LA LÁMINA 5 EN 1080x1080 PNG CORREGIDA -->
+  <canvas id="exportCanvas" width="1080" height="1080" class="hidden"></canvas>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-emerald-500 text-brand-navy font-extrabold text-xs px-4 py-3 rounded-xl shadow-2xl transition-all transform translate-y-20 opacity-0 flex items-center gap-2 z-50">
+    <svg class="w-4 h-4 text-brand-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastText">¡Copiado exitosamente!</span>
+  </div>
+
+  <!-- =====================================================================
+       LÓGICA INTERACTIVA DEL WIZARD Y CANVAS 1080x1080 CORREGIDO
+       ===================================================================== -->
+  <script>
+    const CAMPAIGNS = {
+      opcion_c: {
+        id: 'opcion_c',
+        listingId: 'listing-1790057834483',
+        title: 'Penthouse Vista Bahía — Terraza Rooftop con BBQ',
+        residenceTag: 'Residencias Vista Bahía · Casco Central',
+        location: 'Carrera 7, Casco Central, Lechería',
+        pricePerNight: 90,
+        depositAmount: 18,
+        capacityText: '3 Hab (Hasta 8 pers)',
+        backupHighlight: '💧 Tanque de Agua Propio',
+        auditNote: '✅ VERACIDAD AUDITADA: Cuenta con Tanque de Agua Propio, Piscina y Terraza Rooftop con BBQ. NO tiene planta eléctrica en su ficha web, por lo que el copy resalta su autonomía de agua, amplitud para 8 personas y tarifa accesible de $90/noche.',
+        infographicTitle: 'Penthouse en Lechería sin Sorpresas',
+        infographicBullets: [
+          { icon: '💧', bold: 'Tanque de agua propio', text: 'para suministro continuo' },
+          { icon: '🌅', bold: 'Terraza Rooftop con BBQ', text: 'y vista a la bahía de Playa Mansa' },
+          { icon: '🛡️', bold: 'Solicitud $0 hoy', text: '· Pagas 20% al aprobar y 80% al llegar' }
+        ],
+        slides: [
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1790057834483%2F1790058998993-4d4o9v-01_Rooftop_Vista_Panoramica.jpeg?alt=media&token=82dfe12a-731f-46c7-96cd-47dcde4c5838',
+            badge: '🌅 Terraza Rooftop Panorámica',
+            purpose: 'Lámina 1 (Gancho Visual): Frena el scroll mostrando la terraza privada.'
+          },
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1790057834483%2F1790058987351-l1onn6-03_Rooftop_Comedor_Parrillera.jpeg?alt=media&token=d6a3d622-fe09-402e-9186-63f836c7cb53',
+            badge: '🍖 Parrillera BBQ & Comedor Exterior',
+            purpose: 'Lámina 2 (Deseo): Imaginar un asado en familia viendo el atardecer.'
+          },
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1790057834483%2F1790058875864-c1ctc0-07_Concepto_Abierto_Sala_Cocina.jpeg?alt=media&token=a431433c-cdcc-4845-9bf0-d16367c83ccc',
+            badge: '🛋️ Sala Climatizada & Cocina Equipada',
+            purpose: 'Lámina 3 (Confort): Muestra espacios amplios y cocina moderna.'
+          },
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1790057834483%2F1790058789107-4jii5z-10_Dormitorio_1_Master_Azul.jpeg?alt=media&token=5192d0c0-47e0-4ac2-a4a3-cd734c65d32c',
+            badge: '🛏️ 3 Habitaciones (Hasta 8 Personas)',
+            purpose: 'Lámina 4 (Capacidad): Camas impecables con A/A para grupos grandes.'
+          }
+        ],
+        captionPreview: '¿Hacer una parrillada al atardecer en tu propia terraza con vista a la bahía de Lechería? Es posible y está en pleno Casco Central. 🌅🥩✨...',
+        captionPlain: `¿Hacer una parrillada al atardecer en tu propia terraza con vista a la bahía de Lechería? Es posible y está en pleno Casco Central. 🌅🥩✨
+
+A pasos del boulevard de Playa Mansa, este Penthouse en Residencias Vista Bahía fue pensado para familias o grupos que buscan espacio real, comodidad y total independencia:
+
+▪️ Terraza Rooftop privada: Con parrillera BBQ, comedor al aire libre y vista panorámica a la bahía.
+▪️ Capacidad para 8 personas: 3 habitaciones amplias, baños modernos y cocina de concepto abierto totalmente equipada.
+▪️ Servicio garantizado: Tanque de agua propio, aire acondicionado en todos los ambientes, lavadora/secadora, piscina residencial y WiFi.
+▪️ Tarifa oficial en web: $90 USD / noche (mínimo 2 noches · equivale a solo $11.25 por persona/noche en grupo de 8).
+
+🛡️ ¿CÓMO RESERVAS CON RESPALDO EN VENESTAY.COM?
+1️⃣ Solicitud $0 hoy: Eliges tus fechas en la web e inicias sesión con Google (sin tarjetas ni cobros previos).
+2️⃣ Anticipo del 20% en custodia ($18/noche): Solo cuando el propietario confirma la fecha, abonas el 20% para bloquear el calendario (Pago Móvil, Binance USDT o transferencia).
+3️⃣ Saldo del 80% al llegar: Cancelas directamente al anfitrión el día del check-in al recibir tus llaves.
+
+🔑 ¿TIENES UN APARTAMENTO O VILLA EN LECHERÍA?
+Filtramos a los huéspedes mediante nuestro Pasaporte de Confianza y te conectamos solo reservas confirmadas bajo el esquema 20/80. Únete gratis al Programa de Propietarios Fundadores.
+
+👉 Comenta BAHIA (si quieres reservar) o FUNDADOR (si eres propietario) y te enviamos el enlace directo por DM, o entra ya en el link de nuestra biografía: venestay.com 📲
+.
+.
+.
+#VeneStay #Lecheria #PlayaMansa #Anzoategui #AlquilerVacacionalLecheria #PenthouseLecheria #TurismoVenezuela #CascoCentralLecheria #HospedajeVenezuela`,
+        pinnedComment: `📍 ¿Quieres ver el calendario disponible de este Penthouse ($90/noche) o tienes una propiedad en Lechería? Comenta BAHIA (viajeros) o FUNDADOR (propietarios) aquí abajo y te enviamos el acceso directo por DM 👇`,
+        dmGuest: `¡Hola! 👋 Qué gusto saludarte desde VeneStay 🇻🇪. Aquí tienes la ficha oficial del Penthouse Vista Bahía en Lechería ($90/noche, hasta 8 personas, terraza con BBQ y tanque de agua):\n\n🔗 Ver fotos y solicitar fechas ($0 hoy): https://venestay.com/?listingId=listing-1790057834483\n\n📲 O si prefieres atención directa por WhatsApp: https://wa.me/584248680233?text=Hola%20VeneStay,%20vi%20el%20Penthouse%20Vista%20Bahia%20en%20Instagram%20y%20quiero%20consultar%20disponibilidad`,
+        dmHost: `¡Hola! 👋 Gracias por tu interés en el Programa de Propietarios Fundadores de VeneStay en Lechería 🔑.\n\nEn VeneStay promocionamos tu propiedad sin costo de inscripción, verificamos la identidad del huésped y aseguramos cada fecha con el 20% de anticipo (tú recibes el 80% al entregar las llaves).\n\n👉 Conoce cómo funciona aquí: https://venestay.com/host-guide\n📲 O escríbenos directo a nuestro WhatsApp de Anfitriones: https://wa.me/584248680233?text=Me%20gustaria%20ingresar%20mi%20propiedad%20a%20Venestay%20como%20Propietario%20Fundador`
+      },
+
+      opcion_a: {
+        id: 'opcion_a',
+        listingId: 'listing-1780275845612',
+        title: 'Casa Bote Exclusiva — Muelle Privado & Planta Eléctrica',
+        residenceTag: 'Conjunto Casas Bote A · Lechería',
+        location: 'Av. Daniel Camejo Octavio, Casas Bote A, Lechería',
+        pricePerNight: 300,
+        depositAmount: 60,
+        capacityText: '3 Hab · Muelle y Piscina',
+        backupHighlight: '⚡ Planta Eléctrica + Agua',
+        auditNote: '✅ VERACIDAD AUDITADA: Cuenta con Planta Eléctrica propia (foto real en la Lámina 4), Muelle Privado con acceso al canal, Piscina y Parrillera BBQ. Ideal para público de alto poder adquisitivo que exige cero cortes de luz.',
+        infographicTitle: 'Casa Bote con Respaldo Total',
+        infographicBullets: [
+          { icon: '⚡', bold: 'Planta Eléctrica propia', text: 'verificada en ficha (cero cortes)' },
+          { icon: '⚓', bold: 'Muelle privado y piscina', text: 'con salida directa al canal navegable' },
+          { icon: '🛡️', bold: 'Solicitud $0 hoy', text: '· Apartas con 20% y pagas 80% al llegar' }
+        ],
+        slides: [
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276580750-s9uhiq-Exterior.jpeg?alt=media&token=0fc99c3f-911d-41f5-abe8-ce83f3c1e0a9',
+            badge: '⚓ Casa Bote con Muelle Privado',
+            purpose: 'Lámina 1 (Aspiracional): Fachada náutica de alto impacto frente al canal.'
+          },
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276595918-nlwu5l-piscina.jpeg?alt=media&token=70c0c264-805c-43a4-992b-122504fa48b7',
+            badge: '🏊 Piscina & Área de Descanso',
+            purpose: 'Lámina 2 (Deseo): Área de piscina privada para compartir.'
+          },
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276610958-cj5vcr-sala-cocina.png?alt=media&token=b14e9276-64fa-4453-937e-9cb269f96a0c',
+            badge: '🛋️ Sala-Cocina de Lujo Equipada',
+            purpose: 'Lámina 3 (Confort): Sala y cocina de primer nivel.'
+          },
+          {
+            imageUrl: 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0727178605.firebasestorage.app/o/listings%2Flisting-1780275845612%2F1780276600917-mz4z72-planta_electrica.jpeg?alt=media&token=25e2fd12-2f30-4ff9-ac71-2bda52d3e896',
+            badge: '⚡ Planta Eléctrica Propia Verificada',
+            purpose: 'Lámina 4 (Prueba Real): Foto auténtica de la planta eléctrica en la casa.'
+          }
+        ],
+        captionPreview: '¿Ir a Lechería sin preocuparte por la luz ni por anuncios fantasma? En esta Casa Bote la tranquilidad viene con pruebas. ⚡🚤✨...',
+        captionPlain: `¿Ir a Lechería sin preocuparte por la luz ni por anuncios fantasma? En esta Casa Bote la tranquilidad viene con pruebas. ⚡🚤✨
+
+Sabemos que al buscar hospedaje de alto nivel en Venezuela tienes dos grandes preguntas: ¿es 100% real la propiedad? y ¿qué pasa si se va la electricidad?
+
+En VeneStay auditamos cada alojamiento y te mostramos con fotos reales su respaldo operativo:
+
+🏡 CASA BOTE EXCLUSIVA (Conjunto Casas Bote A — Lechería):
+▪️ ⚓ Muelle privado con acceso directo al canal navegable.
+▪️ ⚡ Planta eléctrica propia (desliza a la foto 4 para verla en nuestra galería).
+▪️ 🏊 Piscina, parrillera BBQ, 3 habitaciones, 3 baños, purificador de agua y WiFi.
+▪️ 💰 Tarifa oficial en web: $300 USD / noche (estadía mínima 2 noches).
+
+🛡️ ¿CÓMO RESERVAS CON SEGURIDAD EN VENESTAY.COM?
+1️⃣ Solicitud $0 hoy: Eliges tus fechas en nuestra web sin cargos previos.
+2️⃣ Anticipo del 20% en custodia ($60/noche): Solo cuando el propietario aprueba tu estadía, apartas tu fecha mediante Pago Móvil, Binance USDT o transferencia.
+3️⃣ Saldo del 80% al llegar: Lo entregas directamente en el check-in al recibir las llaves y constatar que todo está impecable.
+
+🔑 ¿ERES PROPIETARIO EN CASAS BOTE, PUEBLO VIEJO O EL MORRO?
+Únete a los Propietarios Fundadores de VeneStay. Filtramos a los huéspedes con nuestro Pasaporte de Confianza y solo te conectamos reservas reales bajo el esquema 20/80.
+
+👉 Comenta BOTE (si quieres reservar) o FUNDADOR (si tienes una propiedad) y te enviamos el acceso directo por DM, o visita venestay.com 📲
+.
+.
+.
+#VeneStay #Lecheria #CasasBote #Anzoategui #AlquilerVacacionalLecheria #ElMorroLecheria #PuebloViejoLecheria #TurismoVenezuela #YatesLecheria`,
+        pinnedComment: `📍 ¿Quieres consultar fechas para esta Casa Bote con Planta Eléctrica o tienes una propiedad en Lechería? Comenta BOTE (viajeros) o FUNDADOR (propietarios) aquí abajo y te escribimos al DM 👇`,
+        dmGuest: `¡Hola! 👋 Qué gusto saludarte desde VeneStay 🇻🇪. Aquí tienes el enlace directo a la Casa Bote Exclusiva en Casas Bote A ($300/noche, muelle privado, piscina y planta eléctrica propia):\n\n🔗 Ver galería y solicitar fechas ($0 hoy): https://venestay.com/?listingId=listing-1780275845612\n\n📲 O escríbenos directo por WhatsApp para atención personalizada: https://wa.me/584248680233?text=Hola%20VeneStay,%20vi%20la%20Casa%20Bote%20en%20Instagram%20y%20quiero%20consultar%20disponibilidad`,
+        dmHost: `¡Hola! 👋 Gracias por tu interés en el Programa de Propietarios Fundadores de VeneStay en Lechería 🔑.\n\nEn VeneStay promocionamos tu propiedad sin costo de inscripción, verificamos la identidad del huésped y aseguramos cada fecha con el 20% de anticipo (tú recibes el 80% al entregar las llaves).\n\n👉 Conoce cómo funciona aquí: https://venestay.com/host-guide\n📲 O escríbenos directo a nuestro WhatsApp de Anfitriones: https://wa.me/584248680233?text=Me%20gustaria%20ingresar%20mi%20propiedad%20a%20Venestay%20como%20Propietario%20Fundador`
+      }
+    };
+
+    let activeKey = 'opcion_c';
+    let currentSlide = 0;
+    const totalSlides = 5;
+    let currentWizardStep = 1;
+
+    function selectCampaign(key) {
+      activeKey = key;
+      currentSlide = 0;
+      const data = CAMPAIGNS[key];
+
+      // Botones Nav
+      const btnC = document.getElementById('nav_btn_c');
+      const btnA = document.getElementById('nav_btn_a');
+      const cardC = document.getElementById('card_sel_c');
+      const cardA = document.getElementById('card_sel_a');
+      const badgeC = document.getElementById('badge_active_c');
+      const badgeA = document.getElementById('badge_active_a');
+
+      if (key === 'opcion_c') {
+        btnC.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all bg-brand-gold text-brand-navy shadow-md';
+        btnA.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all bg-slate-900 text-slate-400 hover:text-white';
+        cardC.className = 'cursor-pointer p-4 rounded-2xl border-2 transition-all bg-slate-950 border-brand-gold relative shadow-lg';
+        cardA.className = 'cursor-pointer p-4 rounded-2xl border-2 transition-all bg-slate-950 border-slate-800 hover:border-slate-700';
+        badgeC.classList.remove('hidden');
+        badgeA.classList.add('hidden');
+      } else {
+        btnA.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all bg-brand-gold text-brand-navy shadow-md';
+        btnC.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all bg-slate-900 text-slate-400 hover:text-white';
+        cardA.className = 'cursor-pointer p-4 rounded-2xl border-2 transition-all bg-slate-950 border-brand-gold relative shadow-lg';
+        cardC.className = 'cursor-pointer p-4 rounded-2xl border-2 transition-all bg-slate-950 border-slate-800 hover:border-slate-700';
+        badgeA.classList.remove('hidden');
+        badgeC.classList.add('hidden');
+      }
+
+      document.getElementById('btnOpenWeb').href = `https://venestay.com/?listingId=${data.listingId}`;
+      document.getElementById('ruleAuditNote').innerText = data.auditNote;
+      document.getElementById('phoneCaptionText').innerText = data.captionPreview;
+
+      // Render Carrusel Teléfono
+      const track = document.getElementById('carouselTrack');
+      const photoSlides = data.slides.map(s => `
+        <div class="w-full h-full flex-shrink-0 relative">
+          <img src="${s.imageUrl}" alt="${s.badge}" class="w-full h-full object-cover">
+          <div class="absolute bottom-2.5 left-2.5 bg-brand-navy/90 backdrop-blur-md border border-brand-gold/40 text-brand-gold text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded shadow">
+            ${s.badge}
+          </div>
+        </div>
+      `).join('');
+
+      const bullets = data.infographicBullets.map(b => `
+        <div class="flex items-center gap-2 bg-white/5 p-2 rounded-xl border border-white/5 text-[10px]">
+          <span>${b.icon}</span>
+          <span><strong>${b.bold}</strong> ${b.text}</span>
+        </div>
+      `).join('');
+
+      const slide5 = `
+        <div class="w-full h-full flex-shrink-0 bg-brand-navy p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-brand-gold/10 rounded-full blur-xl"></div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-black tracking-widest text-brand-gold uppercase">Garantía VeneStay</span>
+              <span class="text-[9px] font-bold text-white/60 bg-white/5 px-2 py-0.5 rounded">${data.residenceTag}</span>
+            </div>
+            <h3 class="text-sm font-black text-white leading-snug mb-2.5">${data.infographicTitle}</h3>
+            <div class="space-y-1.5 text-white/85">${bullets}</div>
+          </div>
+          <div class="border-t border-white/10 pt-2 flex items-center justify-between">
+            <div>
+              <span class="text-[8px] text-white/40 block">Tarifa en Web</span>
+              <span class="text-base font-black text-brand-gold">$${data.pricePerNight} <span class="text-[9px] text-white/60">USD/noche</span></span>
+            </div>
+            <div class="text-right">
+              <span class="text-[8px] text-white/40 block">Reserva en</span>
+              <span class="text-[10px] font-black text-white">venestay.com</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      track.innerHTML = photoSlides + slide5;
+
+      // Render Lista Paso 2 (Fotos)
+      const listEl = document.getElementById('wizardSlideList');
+      const photoItems = data.slides.map((s, idx) => `
+        <div onclick="jumpToSlide(${idx})" class="cursor-pointer flex items-center justify-between gap-3 bg-slate-950 p-3 rounded-2xl border border-slate-800 hover:border-slate-700 transition-all">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 font-extrabold flex items-center justify-center text-[10px] shrink-0">#${idx + 1}</span>
+            <img src="${s.imageUrl}" alt="${s.badge}" class="w-10 h-10 rounded-xl object-cover border border-slate-700 shrink-0">
+            <div>
+              <div class="text-xs font-bold text-white">${s.badge}</div>
+              <div class="text-[10px] text-slate-400">${s.purpose}</div>
+            </div>
+          </div>
+          <a href="${s.imageUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-[11px] font-bold text-brand-gold border border-slate-800 shrink-0">
+            Abrir HD
+          </a>
+        </div>
+      `).join('');
+
+      const item5 = `
+        <div onclick="jumpToSlide(4)" class="cursor-pointer flex items-center justify-between gap-3 bg-slate-950 p-3 rounded-2xl border border-brand-gold/40 hover:border-brand-gold transition-all">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-brand-navy border border-brand-gold/60 text-brand-gold font-extrabold flex items-center justify-center text-[10px] shrink-0">#5</span>
+            <div class="w-10 h-10 rounded-xl bg-brand-navy border border-brand-gold/40 flex items-center justify-center text-brand-gold font-black text-[10px] shrink-0">
+              20/80
+            </div>
+            <div>
+              <div class="text-xs font-bold text-brand-gold">Lámina 5: Garantía VeneStay (PNG 1080×1080)</div>
+              <div class="text-[10px] text-slate-400">Diseño oficial cuadrado listo para publicar.</div>
+            </div>
+          </div>
+          <button onclick="downloadInfographicPNG(); event.stopPropagation()" class="px-3 py-1.5 rounded-xl bg-brand-gold hover:bg-[#b5924b] text-[11px] font-extrabold text-brand-navy shrink-0">
+            Descargar
+          </button>
+        </div>
+      `;
+
+      listEl.innerHTML = photoItems + item5;
+
+      // Textos Paso 3 y 4
+      document.getElementById('wizardCaptionBox').value = data.captionPlain;
+      document.getElementById('wizardPinnedBox').value = data.pinnedComment;
+      document.getElementById('wizardStoryUrl').innerText = `https://venestay.com/?listingId=${data.listingId}`;
+      document.getElementById('wizardDmGuest').value = data.dmGuest;
+      document.getElementById('wizardDmHost').value = data.dmHost;
+
+      updateCarousel();
+    }
+
+    // NAVEGACIÓN DEL WIZARD (PASO 1 A 4)
+    function goToStep(stepNumber) {
+      currentWizardStep = stepNumber;
+      document.getElementById('wizardStepIndicator').innerText = `PASO ${stepNumber} DE 4`;
+
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`wizard_panel_${i}`);
+        const tab = document.getElementById(`step_tab_${i}`);
+        if (i === stepNumber) {
+          panel.classList.remove('hidden');
+          tab.className = 'py-2.5 px-2 rounded-xl text-[11px] font-extrabold transition-all border text-center flex flex-col items-center gap-0.5 bg-brand-gold/15 text-brand-gold border-brand-gold/40 shadow-sm';
+        } else {
+          panel.classList.add('hidden');
+          tab.className = 'py-2.5 px-2 rounded-xl text-[11px] font-extrabold transition-all border text-center flex flex-col items-center gap-0.5 bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700';
+        }
+      }
+    }
+
+    // TABS DM
+    function switchDmTab(type) {
+      const btnG = document.getElementById('btnDmGuest');
+      const btnH = document.getElementById('btnDmHost');
+      const boxG = document.getElementById('boxDmGuest');
+      const boxH = document.getElementById('boxDmHost');
+
+      if (type === 'guest') {
+        btnG.className = 'px-2.5 py-1 rounded-lg bg-brand-gold text-brand-navy font-black text-[10px]';
+        btnH.className = 'px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 font-bold text-[10px]';
+        boxG.classList.remove('hidden');
+        boxH.classList.add('hidden');
+      } else {
+        btnH.className = 'px-2.5 py-1 rounded-lg bg-brand-gold text-brand-navy font-black text-[10px]';
+        btnG.className = 'px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 font-bold text-[10px]';
+        boxH.classList.remove('hidden');
+        boxG.classList.add('hidden');
+      }
+    }
+
+    // CARRUSEL
+    function updateCarousel() {
+      const track = document.getElementById('carouselTrack');
+      const counter = document.getElementById('slideCounter');
+      const dots = document.querySelectorAll('.dot');
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      counter.innerText = `${currentSlide + 1}/${totalSlides}`;
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.classList.remove('bg-neutral-600');
+          dot.classList.add('bg-brand-gold');
+        } else {
+          dot.classList.remove('bg-brand-gold');
+          dot.classList.add('bg-neutral-600');
+        }
+      });
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      updateCarousel();
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      updateCarousel();
+    }
+
+    function jumpToSlide(idx) {
+      currentSlide = idx;
+      updateCarousel();
+    }
+
+    function toggleLike() {
+      // visual demo
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').innerText = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyTextById(elementId, toastMsg) {
+      const el = document.getElementById(elementId);
+      navigator.clipboard.writeText(el.value).then(() => {
+        showToast(toastMsg);
+      });
+    }
+
+    function copyStoryLink() {
+      const data = CAMPAIGNS[activeKey];
+      navigator.clipboard.writeText(`https://venestay.com/?listingId=${data.listingId}`).then(() => {
+        showToast('¡URL para Sticker de Historia copiada!');
+      });
+    }
+
+    // =========================================================================
+    // CANVAS 1080x1080 CON ALINEACIÓN Y OPACIDAD PERFECTORAS (IMPECCABLE AUDIT)
+    // =========================================================================
+    function downloadInfographicPNG() {
+      const data = CAMPAIGNS[activeKey];
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // 1. Fondo Navy Oficial
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // 2. Marco exterior sutil dorado
+      ctx.strokeStyle = 'rgba(197, 160, 89, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(50, 50, 980, 980);
+
+      // 3. Encabezado de Marca
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#c5a059';
+      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('GARANTÍA OFICIAL VENESTAY · LECHERÍA', 90, 130);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(data.residenceTag, 90, 170);
+
+      // 4. Título Principal (con tamaño ajustado para evitar desborde lateral)
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 42px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(data.infographicTitle, 90, 248, 860);
+
+      // 5. Cajas de Beneficios con Íconos Visibles y Centrados
+      let yBox = 300;
+      const boxW = 900;
+      const boxH = 125;
+
+      data.infographicBullets.forEach((b) => {
+        // Caja de fondo
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.beginPath();
+        ctx.roundRect(90, yBox, boxW, boxH, 20);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Badge circular dorado traslúcido para el ícono
+        const circleX = 155;
+        const circleY = yBox + 62;
+        ctx.fillStyle = 'rgba(197, 160, 89, 0.18)';
+        ctx.beginPath();
+        ctx.arc(circleX, circleY, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#c5a059';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Ícono emoji perfectamente visible y centrado
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '38px sans-serif';
+        ctx.fillStyle = '#ffffff'; // Opacidad 100% garantizada
+        ctx.fillText(b.icon, circleX, circleY + 2);
+
+        // Textos del beneficio
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+
+        ctx.fillStyle = '#c5a059';
+        ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(b.bold, 215, yBox + 54);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(b.text, 215, yBox + 94);
+
+        yBox += 145;
+      });
+
+      // 6. Línea divisoria inferior
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, 755);
+      ctx.lineTo(990, 755);
+      ctx.stroke();
+
+      // 7. Separador vertical entre precio y web (evita colisiones)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(540, 785);
+      ctx.lineTo(540, 975);
+      ctx.stroke();
+
+      // 8. Columna Izquierda: Tarifa y Noches (Estructura Vertical sin Colisiones)
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('TARIFA TRANSPARENTE EN WEB', 90, 808);
+
+      ctx.fillStyle = '#c5a059';
+      ctx.font = '800 62px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`$${data.pricePerNight} USD`, 90, 888);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('/ noche · estadía mín. 2 noches', 90, 938);
+
+      // 9. Columna Derecha: Reserva con $0 y Dominio Web
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('SOLICITUD $0 HOY EN', 570, 808);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 48px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('venestay.com', 570, 882);
+
+      ctx.fillStyle = '#c5a059';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Pagas 20% al aprobar · 80% al llegar', 570, 936);
+
+      // 10. Descarga Directa PNG
+      const link = document.createElement('a');
+      link.download = `venestay_lamina5_${data.id}_1080x1080.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      showToast('¡Lámina #5 descargada con alineación perfecta!');
+    }
+
+    // Iniciar en Opción C y Paso 1
+    selectCampaign('opcion_c');
+    goToStep(1);
+  </script>
+</body>
+</html>
