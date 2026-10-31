@@ -29,6 +29,23 @@ import { motion, AnimatePresence } from 'motion/react';
 import { normalizeString } from '@/utils/string-utils';
 
 
+const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
 const Home: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -458,10 +475,26 @@ const Home: React.FC = () => {
                   financiera a través de pagos P2P.
                 </p>
                 <div className="flex space-x-6">
-                  <button className="hover:text-brand-500 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/50 transition-all hover:bg-white">
+                  <a
+                    href={CONTACT_CONFIG.instagram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={CONTACT_CONFIG.instagram.ariaLabel}
+                    data-analytics="footer_instagram"
+                    className="hover:text-brand-500 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/50 transition-all hover:bg-white"
+                  >
+                    <InstagramIcon className="h-5 w-5" />
+                  </a>
+                  <button
+                    aria-label="Sitio web de VeneStay"
+                    className="hover:text-brand-500 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/50 transition-all hover:bg-white"
+                  >
                     <Globe className="h-5 w-5" />
                   </button>
-                  <button className="hover:text-brand-500 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/50 transition-all hover:bg-white">
+                  <button
+                    aria-label="Compartir enlace de VeneStay"
+                    className="hover:text-brand-500 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/50 transition-all hover:bg-white"
+                  >
                     <Share2 className="h-5 w-5" />
                   </button>
                 </div>
