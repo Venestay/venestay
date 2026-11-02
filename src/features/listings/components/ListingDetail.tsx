@@ -247,24 +247,18 @@ export const ListingDetail: React.FC<ListingDetailProps> = (props) => {
                         const reviewSummary = getListingReviewSummary(currentListing, reviews);
                         return (
                           <div className="mb-6 flex flex-wrap items-center gap-3">
-                            <div className="bg-brand-navy group flex items-center overflow-hidden rounded-2xl border border-white/10 px-4 py-2 text-white shadow-lg">
-                              <Star className="text-brand-500 fill-brand-500 mr-2 h-4 w-4 shrink-0" />
-                              {reviewSummary.hasReviews ? (
-                                <>
-                                  <span className="text-sm font-black tracking-tight">
-                                    {reviewSummary.formattedRating}
-                                  </span>
-                                  <div className="mx-2 h-4 w-px bg-white/20" />
-                                  <span className="text-[11px] font-black tracking-wider text-white/70 uppercase">
-                                    {reviewSummary.badgeText}
-                                  </span>
-                                </>
-                              ) : (
-                                <span className="text-[11px] font-black tracking-wider text-white/90 uppercase">
+                            {reviewSummary.isRatingVisible && (
+                              <div className="bg-brand-navy group flex items-center overflow-hidden rounded-2xl border border-white/10 px-4 py-2 text-white shadow-lg">
+                                <Star className="text-brand-500 fill-brand-500 mr-2 h-4 w-4 shrink-0" />
+                                <span className="text-sm font-black tracking-tight">
+                                  {reviewSummary.formattedRating}
+                                </span>
+                                <div className="mx-2 h-4 w-px bg-white/20" />
+                                <span className="text-[11px] font-black tracking-wider text-white/70 uppercase">
                                   {reviewSummary.badgeText}
                                 </span>
-                              )}
-                            </div>
+                              </div>
+                            )}
                             {currentListing.isVerified && (
                               <span className="text-brand-navy bg-brand-500/10 border-brand-500/20 flex items-center rounded-2xl border px-4 py-2 text-[10px] leading-none font-black tracking-widest uppercase">
                                 <CheckCircle2 className="text-brand-500 mr-2 h-4 w-4" />{' '}

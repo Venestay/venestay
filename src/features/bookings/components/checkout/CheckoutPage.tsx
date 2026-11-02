@@ -1172,11 +1172,15 @@ const CheckoutPage: React.FC = () => {
                       <span className="text-brand-500 text-[10px] font-black tracking-widest uppercase">
                         {listing.propertyType || 'Propiedad'}
                       </span>
-                      <span className="text-gray-300">|</span>
-                      <div className="text-brand-navy flex items-center text-[10px] font-black">
-                        <Star className="text-brand-500 fill-brand-500 mr-1 h-3 w-3 shrink-0" />
-                        {getListingReviewSummary(listing).panelRatingText}
-                      </div>
+                      {getListingReviewSummary(listing).isRatingVisible && (
+                        <>
+                          <span className="text-gray-300">|</span>
+                          <div className="text-brand-navy flex items-center text-[10px] font-black">
+                            <Star className="text-brand-500 fill-brand-500 mr-1 h-3 w-3 shrink-0" />
+                            {getListingReviewSummary(listing).panelRatingText}
+                          </div>
+                        </>
+                      )}
                     </div>
                     <h3 className="text-brand-navy text-2xl leading-tight font-black">
                       {listing.title}

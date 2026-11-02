@@ -156,12 +156,14 @@ export const DirectRequestForm: React.FC<DirectRequestFormProps> = ({
               El anfitrión responderá en menos de 24 horas. Sin cargos previos.
             </span>
           </div>
-          <div className="flex items-center gap-1 bg-brand-navy/2 border border-brand-navy/6 rounded-xl px-2.5 py-1.5 shrink-0 select-none">
-            <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
-            <span className="text-brand-navy text-[11px] font-extrabold">
-              {getListingReviewSummary(listing).panelRatingText}
-            </span>
-          </div>
+          {getListingReviewSummary(listing).isRatingVisible && (
+            <div className="flex items-center gap-1 bg-brand-navy/2 border border-brand-navy/6 rounded-xl px-2.5 py-1.5 shrink-0 select-none">
+              <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
+              <span className="text-brand-navy text-[11px] font-extrabold">
+                {getListingReviewSummary(listing).panelRatingText}
+              </span>
+            </div>
+          )}
         </div>
         <div className="flex select-none">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-gold/[0.07] border border-brand-gold/[0.18] px-3.5 py-1 text-[10.5px] font-bold text-[#b08f23] tracking-wide">
