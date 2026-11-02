@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-10-31 · Turno desde último re-anclaje: 2_
+_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-11-01 · Turno desde último re-anclaje: 4_
 
 ---
 
@@ -87,6 +87,8 @@ TURNO_REANCLA: 2 (Re-anclaje ejecutado en Turno 8)
 
 | Fecha | Tarea / Spec | Estado | QA | Resumen |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-01 | Umbral de Reseñas en Detalle (`SPEC-LISTING-DETAIL-HIDE-LOW-REVIEWS-002`) | COMPLETADO | PASS | Ocultados badges de calificación y estrellas en ListingDetail, BookingPanel, DirectRequestForm, ListingReviews y Checkout cuando una propiedad tiene menos de 3 reseñas (MIN_REVIEWS_FOR_RATING = 3). TSC 0, ESLint 0, Vitest 39/39, Playwright 6/6 PASS. |
+| 2026-11-01 | Ocultar "0 evaluaciones" en Cards (`SPEC-LISTINGS-HIDE-ZERO-REVIEWS-001`) | COMPLETADO | PASS | Ocultada estrella y etiqueta en ListingCard cuando la propiedad no tiene evaluaciones (hasReviews: false). En reviews.ts cardRatingText retorna vacío si reviewsCount === 0. TSC 0, ESLint 0, Vitest 39/39 PASS. |
 | 2026-10-31 | Corrección PNG 1080x1080 & Wizard UX Impeccable (SPEC-MKT-INSTAGRAM-WIZARD-IMPECCABLE-003) | COMPLETADO | PASS | Corregida alineación y opacidad del Canvas 1080x1080 (cero colisiones de texto) y rediseñadas las instrucciones en un Wizard amigable de 4 pasos (Progessive Disclosure) en public/instagram_mockup_opcion_c.html. TSC 0, ESLint 0. |
 | 2026-10-31 | Estudio & Manual Instagram Marketing (`SPEC-MKT-INSTAGRAM-STUDIO-EXPORT-002`) | COMPLETADO | PASS | Actualizado `public/instagram_mockup_opcion_c.html` con guía completa para marketing externo, selector Opción C ($90) / Opción A ($300), exportador PNG 1080×1080 de Lámina #5 y guiones DM. TSC 0, ESLint 0. |
 | 2026-10-30 | Enlace e Ícono Instagram Footer (`SPEC-FOOTER-INSTAGRAM-LINK-001`) | COMPLETADO | PASS | Configurado `CONTACT_CONFIG.instagram` y renderizado botón SVG accesible en el footer de `Home.tsx`. TSC 0, ESLint 0, Vitest 39/39. |

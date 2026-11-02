@@ -46,16 +46,18 @@ export const ListingReviews: React.FC<ListingReviewsProps> = ({
         </h3>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2">
-            <Star className="text-brand-500 fill-brand-500 h-4 w-4 shrink-0" />
-            <span className="text-sm font-black text-brand-navy">
-              {reviewSummary.hasReviews ? reviewSummary.formattedRating : reviewSummary.panelRatingText}
-            </span>
-          </div>
+          {reviewSummary.isRatingVisible && (
+            <div className="flex items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2">
+              <Star className="text-brand-500 fill-brand-500 h-4 w-4 shrink-0" />
+              <span className="text-sm font-black text-brand-navy">
+                {reviewSummary.formattedRating}
+              </span>
+            </div>
+          )}
           <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-            {reviewSummary.hasReviews
+            {reviewSummary.reviewsCount > 0
               ? `${reviewSummary.reviewsCount} ${reviewSummary.reviewsCount === 1 ? 'Reseña Total' : 'Reseñas Totales'}`
-              : '0 Reseñas Totales'}
+              : 'Sin reseñas aún'}
           </span>
         </div>
       </div>

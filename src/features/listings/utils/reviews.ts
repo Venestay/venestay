@@ -1,8 +1,11 @@
+export const MIN_REVIEWS_FOR_RATING = 3;
+
 export interface ListingReviewSummary {
   reviewsCount: number;
   rating: number;
   hasReviews: boolean;
   isNew: boolean;
+  isRatingVisible: boolean;
   formattedRating: string;
   badgeText: string;
   cardRatingText: string;
@@ -24,9 +27,8 @@ interface ReviewItem {
  * 
  * Rules:
  * - If loaded reviews array is present and non-empty, calculates the exact average rating.
- * - If reviewsCount > 0: displays actual rating (e.g. 4.9) and pluralized review count.
- * - If reviewsCount === 0 and listing is new (<= 30 days): displays "Nuevo" / "Nueva propiedad".
- * - If reviewsCount === 0 and listing is not new (> 30 days or legacy): displays "0 reseñas" / "0 evaluaciones" without fake star numbers.
+ * - Minimum 3 reviews (MIN_REVIEWS_FOR_RATING) required to display average rating badges (isRatingVisible = true).
+ * - If reviewsCount < MIN_REVIEWS_FOR_RATING: badges and panel ratings remain hidden (empty strings).
  */
 export function getListingReviewSummary(
   listing?: ListingRatingSource | null,
@@ -38,10 +40,11 @@ export function getListingReviewSummary(
       rating: 0,
       hasReviews: false,
       isNew: false,
+      isRatingVisible: false,
       formattedRating: '0',
-      badgeText: '0 reseñas',
-      cardRatingText: '0 evaluaciones',
-      panelRatingText: '0 reseñas',
+      badgeText: '',
+      cardRatingText: '',
+      panelRatingText: '',
     };
   }
 
@@ -58,6 +61,7 @@ export function getListingReviewSummary(
 
   const rating = Number(rawRating.toFixed(1));
   const hasReviews = reviewsCount > 0;
+  const isRatingVisible = reviewsCount >= MIN_REVIEWS_FOR_RATING;
 
   let isNew = false;
   if (listing.createdAt) {
@@ -72,20 +76,12 @@ export function getListingReviewSummary(
   let cardRatingText = '';
   let panelRatingText = '';
 
-  if (hasReviews) {
+  if (isRatingVisible) {
     const pluralText = reviewsCount === 1 ? 'reseña' : 'reseñas';
     const pluralCard = reviewsCount === 1 ? 'evaluación' : 'evaluaciones';
     badgeText = `${reviewsCount} ${pluralText}`;
     cardRatingText = `${rating} (${reviewsCount} ${pluralCard})`;
     panelRatingText = `${rating}`;
-  } else if (isNew) {
-    badgeText = 'Nueva propiedad';
-    cardRatingText = 'Nuevo';
-    panelRatingText = 'Nuevo';
-  } else {
-    badgeText = '0 reseñas';
-    cardRatingText = '0 evaluaciones';
-    panelRatingText = '0 reseñas';
   }
 
   return {
@@ -93,7 +89,8 @@ export function getListingReviewSummary(
     rating,
     hasReviews,
     isNew,
-    formattedRating: hasReviews ? rating.toFixed(1) : '0',
+    isRatingVisible,
+    formattedRating: isRatingVisible ? rating.toFixed(1) : '0',
     badgeText,
     cardRatingText,
     panelRatingText,

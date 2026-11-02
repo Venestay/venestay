@@ -253,12 +253,14 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1 bg-brand-navy/2 border border-brand-navy/6 rounded-xl px-2.5 py-1.5 shrink-0 select-none">
-                        <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
-                        <span className="text-brand-navy text-[11px] font-extrabold">
-                          {reviewSummary.panelRatingText}
-                        </span>
-                      </div>
+                      {reviewSummary.isRatingVisible && (
+                        <div className="flex items-center gap-1 bg-brand-navy/2 border border-brand-navy/6 rounded-xl px-2.5 py-1.5 shrink-0 select-none">
+                          <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
+                          <span className="text-brand-navy text-[11px] font-extrabold">
+                            {reviewSummary.panelRatingText}
+                          </span>
+                        </div>
+                      )}
 
                       <button
                         onClick={togglePanel}
@@ -540,14 +542,17 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
 
                 <div className="h-8 w-px bg-slate-100" />
 
-                <div className="flex items-center gap-1 select-none">
-                  <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
-                  <span className="text-brand-navy text-[12px] font-extrabold">
-                    {reviewSummary.panelRatingText}
-                  </span>
-                </div>
-
-                <div className="h-8 w-px bg-slate-100" />
+                {reviewSummary.isRatingVisible && (
+                  <>
+                    <div className="flex items-center gap-1 select-none">
+                      <Star className="text-brand-500 fill-brand-500 h-3.5 w-3.5" />
+                      <span className="text-brand-navy text-[12px] font-extrabold">
+                        {reviewSummary.panelRatingText}
+                      </span>
+                    </div>
+                    <div className="h-8 w-px bg-slate-100" />
+                  </>
+                )}
 
                 <button
                   onClick={handleBooking}
