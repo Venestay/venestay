@@ -1,6 +1,7 @@
 import {
   collection,
   addDoc,
+  deleteDoc,
   serverTimestamp,
   query,
   where,
@@ -13,13 +14,18 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
+export type ReviewSource = 'web_verified' | 'whatsapp_concierge' | 'magic_link';
+export type ReviewSessionChannel = 'web' | 'whatsapp_magic_link';
+
 export interface ReviewSession {
   id?: string;
   bookingId: string;
   guestId: string;
+  guestName?: string;
   propertyId: string;
   status: 'PENDING' | 'SUBMITTED' | 'EXPIRED';
   ucpVerified: boolean;
+  channel?: ReviewSessionChannel;
   expiresAt: Timestamp | FieldValue;
   createdAt: Timestamp | FieldValue;
 }
@@ -32,6 +38,18 @@ export interface Review {
   comment: string;
   createdAt: Timestamp | FieldValue;
   reviewSessionId: string;
+  source?: ReviewSource;
+  createdByAdminId?: string;
+  stayDate?: string;
+}
+
+export interface CreateConciergeReviewInput {
+  listingId: string;
+  guestName: string;
+  rating: number;
+  comment: string;
+  stayDate?: string;
+  adminUid: string;
 }
 
 /**
@@ -147,4 +165,66 @@ export const getListingReviews = async (listingId: string) => {
     id: doc.id,
     ...doc.data()
   })) as (Review & { id: string })[];
+};
+
+/**
+ * Recalcula y sincroniza `rating` y `reviewsCount` en el documento `listings/{listingId}`.
+ * Debe invocarse tras crear o eliminar una reseña desde el panel de Administración.
+ */
+export const syncListingReviewStats = async (listingId: string): Promise<{ rating: number; reviewsCount: number }> => {
+  const reviews = await getListingReviews(listingId);
+  const reviewsCount = reviews.length;
+  const rawAvg =
+    reviewsCount > 0
+      ? reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviewsCount
+      : 0;
+  const rating = Number(rawAvg.toFixed(1));
+
+  const listingRef = doc(db, 'listings', listingId);
+  await updateDoc(listingRef, {
+    rating,
+    reviewsCount,
+    updatedAt: new Date().toISOString(),
+  });
+
+  return { rating, reviewsCount };
+};
+
+/**
+ * Crea una reseña verificada Concierge (recibida por WhatsApp) directamente desde el Admin Dashboard,
+ * sin requerir cuenta Auth del huésped ni sesión previa, y sincroniza las estadísticas del listing.
+ */
+export const createConciergeReview = async (input: CreateConciergeReviewInput) => {
+  const trimmedName = input.guestName.trim();
+  const trimmedComment = input.comment.trim();
+
+  const createdAtValue = input.stayDate
+    ? Timestamp.fromDate(new Date(`${input.stayDate}T12:00:00`))
+    : serverTimestamp();
+
+  const reviewDoc: Review = {
+    listingId: input.listingId,
+    guestId: `concierge_${Date.now()}`,
+    guestName: trimmedName,
+    rating: input.rating,
+    comment: trimmedComment,
+    createdAt: createdAtValue,
+    reviewSessionId: 'admin_whatsapp_concierge',
+    source: 'whatsapp_concierge',
+    createdByAdminId: input.adminUid,
+    ...(input.stayDate ? { stayDate: input.stayDate } : {}),
+  };
+
+  const docRef = await addDoc(collection(db, 'reviews'), reviewDoc);
+  const stats = await syncListingReviewStats(input.listingId);
+
+  return { id: docRef.id, ...stats };
+};
+
+/**
+ * Elimina una reseña por su ID y recalcula las estadísticas del listing asociado.
+ */
+export const deleteConciergeReview = async (reviewId: string, listingId: string) => {
+  await deleteDoc(doc(db, 'reviews', reviewId));
+  return await syncListingReviewStats(listingId);
 };

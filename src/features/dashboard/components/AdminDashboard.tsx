@@ -45,6 +45,7 @@ import GuestRequestVerificationDrawer from './GuestRequestVerificationDrawer';
 // Rule: bundle-dynamic-imports
 const ListingForm = React.lazy(() => import('./ListingForm'));
 const KYCAuditPanel = React.lazy(() => import('./KYCAuditPanel'));
+const ConciergeReviewsPanel = React.lazy(() => import('./ConciergeReviewsPanel'));
 
 
 const AdminDashboard: React.FC = () => {
@@ -84,6 +85,7 @@ const AdminDashboard: React.FC = () => {
   const [listingToDelete, setListingToDelete] = useState<Listing | null>(null);
   const [kycPendingCount, setKycPendingCount] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
+  const [selectedReviewListingId, setSelectedReviewListingId] = useState<string | null>(null);
 
 
   const location = useLocation();
@@ -646,7 +648,34 @@ const AdminDashboard: React.FC = () => {
                   }}
                   user={user}
                   profileData={profileData}
+                  onOpenReviews={isAdmin ? (listingId) => {
+                    setSelectedReviewListingId(listingId);
+                    setActiveTab('reviews');
+                  } : undefined}
                 />
+              </motion.div>
+            ) : activeTab === 'reviews' && isAdmin ? (
+              <motion.div
+                key="reviews"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Suspense fallback={
+                  <div className="flex justify-center items-center py-20">
+                    <div className="text-center space-y-4">
+                      <Loader2 className="h-8 w-8 animate-spin text-brand-500 mx-auto" />
+                      <p className="text-xs text-gray-500 font-bold">Cargando gestor de reseñas...</p>
+                    </div>
+                  </div>
+                }>
+                  <ConciergeReviewsPanel
+                    listings={listings}
+                    adminUid={user?.uid || 'admin'}
+                    initialListingId={selectedReviewListingId}
+                  />
+                </Suspense>
               </motion.div>
             ) : activeTab === 'kyc_audit' ? (
               <motion.div

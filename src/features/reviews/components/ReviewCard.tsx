@@ -35,48 +35,43 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="group relative overflow-hidden rounded-3xl border border-gray-800 bg-[#0B1120]/50 p-6 backdrop-blur-sm transition-all hover:border-[#C5A059]/30"
+      className="group relative overflow-hidden rounded-[28px] border border-gray-100 bg-white p-6 shadow-md transition-all duration-300 hover:border-[#c5a059]/40 hover:shadow-lg"
     >
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-gray-700 to-gray-900 text-sm font-bold text-white shadow-inner">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b1120] text-sm font-black text-[#c5a059] shadow-sm">
             {guestName.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h4 className="text-sm font-bold text-gray-100">{guestName}</h4>
-            <p className="text-[10px] text-gray-500 uppercase tracking-widest">
+            <h4 className="text-base font-black tracking-tight text-[#0b1120]">{guestName}</h4>
+            <p className="mt-0.5 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
               {format(date, "d 'de' MMMM, yyyy", { locale: es })}
             </p>
           </div>
         </div>
 
         {isVerified && (
-          <div className="flex items-center gap-1.5 rounded-full bg-[#C5A059]/10 px-3 py-1 border border-[#C5A059]/20">
-            <ShieldCheck className="h-3 w-3 text-[#C5A059]" />
-            <span className="text-[9px] font-black text-[#C5A059] uppercase tracking-tighter">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#c5a059]/30 bg-[#0b1120] px-3 py-1.5 shadow-xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#c5a059]" />
+            <span className="text-[9px] font-black tracking-wider text-[#c5a059] uppercase">
               Estancia Verificada
             </span>
           </div>
         )}
       </div>
 
-      <div className="mt-4 flex gap-0.5">
+      <div className="mt-4 flex gap-1">
         {[...Array(5)].map((_, i) => (
           <Star 
             key={i} 
-            className={`h-3 w-3 ${i < rating ? 'fill-[#C5A059] text-[#C5A059]' : 'text-gray-700'}`} 
+            className={`h-4 w-4 ${i < rating ? 'fill-[#c5a059] text-[#c5a059]' : 'text-gray-200'}`} 
           />
         ))}
       </div>
 
-      <p className="mt-4 text-sm leading-relaxed text-gray-400 group-hover:text-gray-300 transition-colors">
-        "{comment}"
+      <p className="mt-4 text-sm leading-relaxed font-medium text-[#0b1120]/85">
+        &ldquo;{comment}&rdquo;
       </p>
-
-      {/* Decorative accent */}
-      <div className="absolute bottom-0 right-0 h-16 w-16 opacity-0 group-hover:opacity-10 transition-opacity pointer-events-none">
-        <div className="absolute -bottom-4 -right-4 h-full w-full rounded-full bg-[#C5A059] blur-2xl" />
-      </div>
     </motion.div>
   );
 };
