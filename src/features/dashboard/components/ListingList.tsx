@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, Edit2, Trash2, Plus, CalendarDays, Link2 } from 'lucide-react';
+import { MapPin, Edit2, Trash2, Plus, CalendarDays, Link2, Star } from 'lucide-react';
 import { Listing } from '@/types';
 import HostCalendarManager from './HostCalendarManager';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -14,6 +14,7 @@ interface ListingListProps {
   user: { uid?: string; displayName?: string; photoURL?: string } | null;
   /** profileData from AuthContext — Firestore profile, takes priority over Firebase Auth user object */
   profileData?: { displayName?: string | null; photoURL?: string | null } | null;
+  onOpenReviews?: (listingId: string) => void;
 }
 
 const ListingList: React.FC<ListingListProps> = ({
@@ -22,6 +23,7 @@ const ListingList: React.FC<ListingListProps> = ({
   handleDeleteListing,
   user,
   profileData,
+  onOpenReviews,
 }) => {
   const [now] = useState(() => Date.now());
   const [calendarListing, setCalendarListing] = useState<Listing | null>(null);
@@ -120,6 +122,17 @@ const ListingList: React.FC<ListingListProps> = ({
                 >
                   <Link2 className="h-4 w-4" />
                 </button>
+                {onOpenReviews && (
+                  <button
+                    onClick={() => onOpenReviews(listing.id)}
+                    className="flex items-center justify-center gap-1 rounded-xl bg-[#0b1120] px-3 py-2.5 text-[10px] font-black text-[#c5a059] transition-colors hover:bg-[#c5a059] hover:text-[#0b1120]"
+                    title="Cargar o gestionar reseñas de WhatsApp"
+                    aria-label={`Gestionar reseñas de ${listing.title}`}
+                  >
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    <span>{listing.reviewsCount ?? 0}</span>
+                  </button>
+                )}
                 <button
                   onClick={() => handleDeleteListing(listing.id)}
                   className="flex items-center justify-center rounded-xl bg-gray-50 p-2.5 text-red-500 transition-colors hover:bg-red-50"

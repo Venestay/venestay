@@ -114,6 +114,15 @@ service cloud.firestore {
              data.comment is string && data.comment.size() <= 2000;
     }
 
+    function isValidConciergeReview(data) {
+      return data.keys().hasAll(['listingId', 'guestId', 'guestName', 'rating', 'comment', 'createdAt', 'reviewSessionId', 'source']) &&
+             data.source == 'whatsapp_concierge' &&
+             data.listingId is string && data.listingId.size() <= 128 &&
+             data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 100 &&
+             (data.rating is int || data.rating is float) && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 2000;
+    }
+
     // --- match Blocks ---
 
     // Review Sessions (Token of trust)
@@ -130,12 +139,14 @@ service cloud.firestore {
     // Reviews (Publicly readable, restricted writing)
     match /reviews/{reviewId} {
       allow read: if true;
-      allow create: if isSignedIn() && 
-                    isValidReview(incoming()) && 
-                    // Verify the session exists, is pending, and belongs to the user
-                    exists(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)) &&
-                    get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.status == 'PENDING' &&
-                    get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.guestId == request.auth.uid;
+      allow create: if isSignedIn() && (
+                    (isAdmin() && isValidConciergeReview(incoming())) ||
+                    (isValidReview(incoming()) && 
+                     // Verify the session exists, is pending, and belongs to the user
+                     exists(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)) &&
+                     get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.status == 'PENDING' &&
+                     get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.guestId == request.auth.uid)
+                  );
       allow update, delete: if isAdmin();
     }
 

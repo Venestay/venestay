@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { useChatNotifications } from '@/features/bookings/hooks/useChatNotifications';
 
-export type DashboardTab = 'bookings' | 'listings' | 'profile' | 'kyc_audit';
+export type DashboardTab = 'bookings' | 'listings' | 'reviews' | 'profile' | 'kyc_audit';
 
 interface DashboardHeaderProps {
   activeTab: DashboardTab;
@@ -78,6 +78,19 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             )}
           >
             {isAdmin ? 'Propiedades' : 'Mis Propiedades'}
+          </button>
+        )}
+        {isAdmin && (
+          <button
+            onClick={() => setActiveTab('reviews')}
+            className={cn(
+              'rounded-xl px-6 py-2.5 text-[10px] font-black tracking-widest uppercase transition-all',
+              activeTab === 'reviews'
+                ? 'bg-brand-500 text-brand-navy shadow-lg'
+                : 'text-white/60 hover:text-white'
+            )}
+          >
+            Reseñas WA
           </button>
         )}
         {isAdmin && (
