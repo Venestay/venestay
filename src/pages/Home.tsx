@@ -546,7 +546,7 @@ const Home: React.FC = () => {
                       onClick={() => openInfo('ucp')}
                       className="hover:text-brand-500 text-left text-sm font-bold text-white/30 transition-colors"
                     >
-                      UCP 20/80
+                      Custodia Segura 20/80
                     </button>
                   </li>
                   <li>

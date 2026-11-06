@@ -67,6 +67,14 @@ export const updateBlockedDates = async (
  * Obtiene el listing y valida que el token coincida.
  * Devuelve null si no existe o el token es inválido.
  */
+export const updateListingDetails = async (
+  listingId: string,
+  data: Partial<Listing>
+): Promise<void> => {
+  const docRef = doc(db, 'listings', listingId);
+  await updateDoc(docRef, data);
+};
+
 export const getListingByIdAndToken = async (id: string, token: string): Promise<Listing | null> => {
   const listing = await getListingById(id);
   if (listing && listing.calendarAccessToken === token) {

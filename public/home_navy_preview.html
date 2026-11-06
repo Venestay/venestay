@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="navy-yacht">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeneStay — Prototipo Marketing Home (Propuesta 1: Mochima Yacht Club)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fdfcf7',
+              100: '#f9f5e6',
+              200: '#f1e6c2',
+              300: '#e6d194',
+              400: '#d9b866',
+              500: '#c5a059',
+              600: '#a88447',
+              navy: '#0B1120',
+            },
+            yacht: {
+              canvas: '#0F1E36',    /* Fondo Principal Azul Marino Náutico */
+              surface: '#162A4A',   /* Superficie Secundaria Midnight Blue */
+              elevated: '#1E365D',  /* Hover / Píldoras elevadas */
+              deep: '#091324',      /* Footer profundo */
+              sand: '#FDFCF7',      /* Blanco Arena Cálido */
+              sky: '#38BDF8',       /* Acento Costero Sky Cyan */
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root,
+    html[data-theme="navy-yacht"] {
+      --bg-canvas: #0F1E36;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #193156 0%, #0F1E36 55%, #0B1629 100%);
+      --bg-nav: rgba(15, 30, 54, 0.92);
+      --border-nav: rgba(197, 160, 89, 0.18);
+      --bg-search: #162A4A;
+      --bg-search-hover: #1D355C;
+      --border-search: rgba(197, 160, 89, 0.28);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --bg-card-info: rgba(22, 42, 74, 0.65);
+      --border-card: rgba(197, 160, 89, 0.20);
+      --pill-active-bg: #C5A059;
+      --pill-active-text: #0B1120;
+      --pill-idle-bg: #162A4A;
+      --pill-idle-border: rgba(255, 255, 255, 0.12);
+      --pill-idle-text: #CBD5E1;
+      --pill-disabled-bg: rgba(22, 42, 74, 0.4);
+      --pill-disabled-text: rgba(148, 163, 184, 0.4);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #E6D194;
+      --accent-coastal: #38BDF8;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #162A4A;
+      --shield-btn-border: rgba(197, 160, 89, 0.25);
+      --shield-btn-text: #E6D194;
+      --price-color: #FFFFFF;
+      --price-badge-bg: rgba(56, 189, 248, 0.12);
+      --price-badge-text: #38BDF8;
+    }
+
+    /* Variante 1B: Lienzo Azul Marino + Fichas Arena Clara */
+    html[data-theme="navy-sand-cards"] {
+      --bg-canvas: #0F1E36;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #193156 0%, #0F1E36 55%, #0B1629 100%);
+      --bg-nav: rgba(15, 30, 54, 0.95);
+      --border-nav: rgba(197, 160, 89, 0.22);
+      --bg-search: #FDFCF7;
+      --bg-search-hover: #FFFFFF;
+      --border-search: rgba(197, 160, 89, 0.45);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --bg-card-info: #FDFCF7;
+      --border-card: rgba(197, 160, 89, 0.35);
+      --pill-active-bg: #C5A059;
+      --pill-active-text: #0B1120;
+      --pill-idle-bg: #162A4A;
+      --pill-idle-border: rgba(255, 255, 255, 0.14);
+      --pill-idle-text: #E2E8F0;
+      --pill-disabled-bg: rgba(22, 42, 74, 0.4);
+      --pill-disabled-text: rgba(148, 163, 184, 0.4);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #E6D194;
+      --accent-coastal: #0284C7;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #162A4A;
+      --shield-btn-border: rgba(197, 160, 89, 0.25);
+      --shield-btn-text: #E6D194;
+      --price-color: #0B1120;
+      --price-badge-bg: rgba(197, 160, 89, 0.15);
+      --price-badge-text: #8A6A3B;
+    }
+
+    /* Home Actual (Blanco Original en Producción) */
+    html[data-theme="current-white"] {
+      --bg-canvas: #FFFFFF;
+      --bg-canvas-gradient: none;
+      --bg-nav: #FFFFFF;
+      --border-nav: #F3F4F6;
+      --bg-search: #F9FAFB;
+      --bg-search-hover: #FFFFFF;
+      --border-search: #E5E7EB;
+      --text-primary: #0B1120;
+      --text-secondary: #4B5563;
+      --text-muted: #9CA3AF;
+      --bg-card-info: transparent;
+      --border-card: transparent;
+      --pill-active-bg: #0B1120;
+      --pill-active-text: #FFFFFF;
+      --pill-idle-bg: #FFFFFF;
+      --pill-idle-border: #F3F4F6;
+      --pill-idle-text: #9CA3AF;
+      --pill-disabled-bg: rgba(249, 250, 251, 0.5);
+      --pill-disabled-text: #D1D5DB;
+      --accent-gold: #C5A059;
+      --accent-gold-light: #C5A059;
+      --accent-coastal: #C5A059;
+      --logo-check-stroke: #050B18;
+      --shield-btn-bg: #F9FAFB;
+      --shield-btn-border: #F3F4F6;
+      --shield-btn-text: #9CA3AF;
+      --price-color: #0B1120;
+      --price-badge-bg: transparent;
+      --price-badge-text: #6B7280;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-canvas-gradient);
+      color: var(--text-primary);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .theme-navbar {
+      background-color: var(--bg-nav);
+      border-bottom: 1px solid var(--border-nav);
+      backdrop-filter: blur(16px);
+    }
+
+    .theme-searchbar {
+      background-color: var(--bg-search);
+      border: 1px solid var(--border-search);
+      transition: all 0.3s ease;
+    }
+    .theme-searchbar:hover {
+      background-color: var(--bg-search-hover);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.35);
+      border-color: var(--accent-gold);
+    }
+
+    .theme-card-body {
+      background-color: var(--bg-card-info);
+      border: 1px solid var(--border-card);
+      transition: all 0.35s ease;
+    }
+
+    html[data-theme="navy-yacht"] .listing-card:hover .theme-card-body {
+      background-color: rgba(28, 53, 94, 0.9);
+      border-color: rgba(197, 160, 89, 0.45);
+      box-shadow: 0 16px 32px -12px rgba(5, 11, 24, 0.6);
+    }
+
+    html[data-theme="navy-sand-cards"] .theme-card-body {
+      color: #0B1120;
+    }
+    html[data-theme="navy-sand-cards"] .card-title {
+      color: #0B1120 !important;
+    }
+    html[data-theme="navy-sand-cards"] .card-meta {
+      color: #475569 !important;
+    }
+    html[data-theme="navy-sand-cards"] .search-input-text {
+      color: #0B1120 !important;
+    }
+    html[data-theme="navy-sand-cards"] .search-label-text {
+      color: rgba(11, 17, 32, 0.65) !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#c5a059] selection:text-[#0b1120]">
+
+  <!-- =====================================================================
+       BARRA SUPERIOR DE LABORATORIO MARKETING (NO EXISTE EN PROD)
+  ====================================================================== -->
+  <div class="sticky top-0 z-50 border-b border-[#c5a059]/30 bg-[#070d19]/95 px-4 py-2.5 text-white backdrop-blur-xl shadow-2xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#c5a059]/20 border border-[#c5a059]/40 px-3 py-1 text-[10px] font-black tracking-widest text-[#e6d194] uppercase">
+          <span class="h-2 w-2 rounded-full bg-[#c5a059] animate-pulse"></span>
+          Laboratorio Marketing
+        </span>
+        <span class="text-xs font-bold text-slate-300 hidden md:inline">
+          Propuesta 1: <strong class="text-white">“Mochima Yacht Club”</strong> (Hospitalidad Costera)
+        </span>
+      </div>
+
+      <!-- Conmutador de Variantes en Vivo -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-theme-yacht"
+          onclick="setTheme('navy-yacht')"
+          class="rounded-full px-3.5 py-1.5 text-[11px] font-black tracking-wider uppercase transition-all bg-[#c5a059] text-[#0b1120] shadow-lg"
+        >
+          1A · Full Azul Marino (#0F1E36)
+        </button>
+        <button
+          id="btn-theme-sand"
+          onclick="setTheme('navy-sand-cards')"
+          class="rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          1B · Marino + Fichas Arena (#FDFCF7)
+        </button>
+        <button
+          id="btn-theme-white"
+          onclick="setTheme('current-white')"
+          class="rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          Comparar: Home Actual (Blanco)
+        </button>
+
+        <div class="h-4 w-[1px] bg-white/15 mx-1 hidden sm:block"></div>
+
+        <button
+          id="btn-toggle-hero"
+          onclick="toggleHero()"
+          class="rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-3 py-1.5 text-[10px] font-black tracking-widest text-[#38bdf8] uppercase transition-all hover:bg-[#38bdf8]/20"
+        >
+          Hero Banner: OFF
+        </button>
+        <button
+          onclick="togglePaletteDrawer()"
+          class="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10px] font-black tracking-widest text-slate-200 uppercase transition-all hover:bg-white/15"
+        >
+          Ver Códigos HEX ▾
+        </button>
+      </div>
+    </div>
+
+    <!-- Gaveta Desplegable de Especificación de Color (Mochima Yacht Club) -->
+    <div id="palette-drawer" class="mx-auto mt-3 hidden max-w-7xl border-t border-white/10 pt-3 pb-1">
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#0F1E36] border border-white/20 shadow-inner"></div>
+          <div>
+            <p class="text-[10px] font-black text-white uppercase">#0F1E36</p>
+            <p class="text-[9px] text-slate-400">Fondo Nautical Navy</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#162A4A] border border-[#c5a059]/40 shadow-inner"></div>
+          <div>
+            <p class="text-[10px] font-black text-white uppercase">#162A4A</p>
+            <p class="text-[9px] text-slate-400">Superficie / Cards</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#C5A059] shadow-inner"></div>
+          <div>
+            <p class="text-[10px] font-black text-[#e6d194] uppercase">#C5A059</p>
+            <p class="text-[9px] text-slate-400">Oro VeneStay (Primario)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#E6D194] shadow-inner"></div>
+          <div>
+            <p class="text-[10px] font-black text-white uppercase">#E6D194</p>
+            <p class="text-[9px] text-slate-400">Arena Dorada (Realce)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#38BDF8] shadow-inner"></div>
+          <div>
+            <p class="text-[10px] font-black text-[#38bdf8] uppercase">#38BDF8</p>
+            <p class="text-[9px] text-slate-400">Sky Cyan Costero</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#FDFCF7] border border-white/20 shadow-inner"></div>
+          <div>
+            <p class="text-[10px] font-black text-white uppercase">#FDFCF7</p>
+            <p class="text-[9px] text-slate-400">Blanco Vela (Texto)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CLON DEL HOME DE VENESTAY (Navbar + Filtros + Catálogo + Footer)
+  ====================================================================== -->
+  <nav class="theme-navbar py-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center justify-between md:h-20">
+        <!-- Logo VeneStay -->
+        <a href="#" class="group flex shrink-0 items-center rounded-xl px-2 py-1">
+          <div class="relative mr-2.5 flex h-10 w-10 items-center justify-center transition-transform group-hover:scale-110">
+            <svg viewBox="0 0 100 100" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 50L50 20L85 50" stroke="#c5a059" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M68 35V25H75V40" fill="#c5a059" />
+              <rect x="44" y="38" width="12" height="12" fill="#c5a059" opacity="0.85" />
+              <line x1="50" y1="38" x2="50" y2="50" stroke="#0F1E36" stroke-width="1.2" />
+              <line x1="44" y1="44" x2="56" y2="44" stroke="#0F1E36" stroke-width="1.2" />
+              <path d="M30 60L48 78L90 35" stroke="var(--logo-check-stroke)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="hidden text-2xl font-black tracking-tighter sm:block" style="color: var(--text-primary)">
+            Vene<span class="text-[#c5a059]">Stay</span>
+          </span>
+        </a>
+
+        <!-- Buscador Desktop -->
+        <div class="relative mx-8 hidden max-w-xl grow lg:flex">
+          <div class="theme-searchbar flex w-full items-center rounded-full">
+            <div class="flex-1 cursor-text border-r px-5 py-2.5" style="border-color: var(--border-nav)">
+              <label class="search-label-text block text-[10px] font-black tracking-wider uppercase" style="color: var(--accent-gold)">
+                Destino
+              </label>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="¿A dónde vas? (Ej. Lechería, Casa Bote...)"
+                oninput="filterBySearch(this.value)"
+                class="search-input-text w-full bg-transparent text-sm font-semibold placeholder:opacity-50 focus:outline-none"
+                style="color: var(--text-primary)"
+              />
+            </div>
+            <div class="relative flex-1 cursor-pointer px-5 py-2.5">
+              <p class="search-label-text text-[10px] font-black tracking-wider uppercase" style="color: var(--accent-gold)">
+                Estancia
+              </p>
+              <p class="search-input-text truncate text-sm font-medium opacity-75" style="color: var(--text-secondary)">
+                Añadir fechas
+              </p>
+            </div>
+            <div class="flex cursor-pointer items-center py-1.5 pr-2 pl-3">
+              <div class="rounded-full bg-[#c5a059] p-2.5 text-[#0b1120] shadow-md transition-all duration-300 hover:scale-105 hover:bg-[#e6d194]">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones de Usuario -->
+        <div class="flex items-center space-x-3">
+          <button
+            class="hidden items-center space-x-2 rounded-full border px-4 py-2 text-xs font-black tracking-wider uppercase transition sm:flex"
+            style="border-color: var(--border-search); color: var(--text-secondary); background-color: rgba(255,255,255,0.03)"
+          >
+            <span>Ser Anfitrión</span>
+          </button>
+
+          <button
+            class="flex items-center space-x-2.5 rounded-full border p-2 px-3 shadow-sm transition-all hover:border-[#c5a059]"
+            style="background-color: var(--bg-search); border-color: var(--border-search)"
+          >
+            <svg class="h-5 w-5" style="color: var(--text-secondary)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#c5a059] text-xs font-black text-[#0b1120]">
+              VS
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Categorías / Ciudades -->
+      <div class="no-scrollbar mt-2 flex items-center space-x-4 overflow-x-auto border-t py-4" style="border-color: var(--border-nav)">
+        <!-- Todos (Activo) -->
+        <button
+          id="city-All"
+          onclick="setCity('All')"
+          class="city-pill flex items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase transition-all duration-300 scale-105 shadow-xl"
+          style="background-color: var(--pill-active-bg); border-color: var(--pill-active-bg); color: var(--pill-active-text);"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+          </svg>
+          <span>Todos</span>
+        </button>
+
+        <!-- Lechería (Disponible) -->
+        <button
+          id="city-Lecheria"
+          onclick="setCity('Lecheria')"
+          class="city-pill flex items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase transition-all duration-300 hover:border-[#c5a059]"
+          style="background-color: var(--pill-idle-bg); border-color: var(--pill-idle-border); color: var(--pill-idle-text);"
+        >
+          <svg class="h-5 w-5 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>
+          </svg>
+          <span>Lechería</span>
+        </button>
+
+        <!-- Ciudades Próximamente -->
+        <button disabled class="relative flex cursor-not-allowed items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase" style="background-color: var(--pill-disabled-bg); border-color: transparent; color: var(--pill-disabled-text);">
+          <span class="absolute -top-1 -right-1 z-10 rounded-full bg-amber-500 px-1.5 py-0.5 text-[6px] font-black tracking-tighter text-[#0b1120] shadow-sm">PRÓXIMAMENTE</span>
+          <span>Caracas</span>
+        </button>
+
+        <button disabled class="relative flex cursor-not-allowed items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase" style="background-color: var(--pill-disabled-bg); border-color: transparent; color: var(--pill-disabled-text);">
+          <span class="absolute -top-1 -right-1 z-10 rounded-full bg-amber-500 px-1.5 py-0.5 text-[6px] font-black tracking-tighter text-[#0b1120] shadow-sm">PRÓXIMAMENTE</span>
+          <span>Margarita</span>
+        </button>
+
+        <button disabled class="relative flex cursor-not-allowed items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase" style="background-color: var(--pill-disabled-bg); border-color: transparent; color: var(--pill-disabled-text);">
+          <span class="absolute -top-1 -right-1 z-10 rounded-full bg-amber-500 px-1.5 py-0.5 text-[6px] font-black tracking-tighter text-[#0b1120] shadow-sm">PRÓXIMAMENTE</span>
+          <span>Falcón</span>
+        </button>
+
+        <button disabled class="relative flex cursor-not-allowed items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase" style="background-color: var(--pill-disabled-bg); border-color: transparent; color: var(--pill-disabled-text);">
+          <span class="absolute -top-1 -right-1 z-10 rounded-full bg-amber-500 px-1.5 py-0.5 text-[6px] font-black tracking-tighter text-[#0b1120] shadow-sm">PRÓXIMAMENTE</span>
+          <span>Maracaibo</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 lg:px-8">
+
+    <!-- HERO BANNER (Conmutable desde la barra de Marketing) -->
+    <div id="hero-banner" class="group relative mb-16 hidden min-h-[60vh] items-center overflow-hidden rounded-[40px] border-4 border-[#c5a059]/30 shadow-2xl">
+      <div class="absolute inset-0 bg-[#091324]">
+        <img
+          src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=80"
+          alt="Luxury Venezuela"
+          class="h-full w-full object-cover opacity-45 transition-transform duration-1000 group-hover:scale-105"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0F1E36]/95 via-[#0F1E36]/60 to-transparent"></div>
+      </div>
+
+      <div class="relative flex w-full max-w-3xl flex-col justify-center p-8 md:p-16">
+        <div class="mb-6 flex items-center space-x-2 text-xs font-black tracking-[0.4em] text-[#e6d194] uppercase">
+          <span>✦ Experiencias Costeras Verificadas</span>
+        </div>
+        <h2 class="mb-6 text-4xl leading-[1.12] font-black tracking-tight text-white md:text-6xl uppercase">
+          Encuentra tu próximo <br />
+          <span class="text-[#c5a059]">Alquiler Vacacional</span> <br />
+          en Lechería
+        </h2>
+        <p class="mb-8 max-w-2xl text-lg leading-relaxed font-medium text-slate-200">
+          Propiedades inspeccionadas, reserva garantizada con el 20% y atención Concierge VIP para disfrutar sin preocupaciones.
+        </p>
+        <div class="flex flex-col items-start gap-4 sm:flex-row">
+          <a
+            href="#listings-grid"
+            class="flex items-center justify-center rounded-full bg-[#c5a059] px-8 py-4 font-black text-[#0b1120] shadow-lg transition-all duration-300 hover:scale-105 hover:bg-[#e6d194]"
+          >
+            Explorar alojamientos →
+          </a>
+          <button class="rounded-full border border-white/40 bg-white/5 px-6 py-4 font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/15">
+            ¿Cómo protegemos tu reserva?
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CABECERA DE SECCIÓN -->
+    <div id="listings-grid" class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <div class="mb-2.5 flex items-center space-x-2.5">
+          <div class="h-[2px] w-8 bg-[#c5a059]"></div>
+          <span class="text-[11px] font-black tracking-[0.25em] uppercase text-[#c5a059]">
+            Nuestra Selección · Costa Oriental
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight" style="color: var(--text-primary)">
+          Propiedades Destacadas
+        </h1>
+        <p class="mt-2 flex items-center gap-2 text-xs font-bold tracking-widest uppercase" style="color: var(--text-secondary)">
+          <span class="inline-block h-2 w-2 rounded-full bg-[#38bdf8]"></span>
+          Explorando <span id="listings-count">4</span> estancias verificadas en Lechería
+        </p>
+      </div>
+
+      <!-- Píldora de Garantía UCP 20/80 + Escudo -->
+      <div class="flex items-center space-x-3">
+        <div
+          class="hidden sm:flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-xs font-bold"
+          style="background-color: var(--shield-btn-bg); border-color: var(--shield-btn-border); color: var(--text-secondary)"
+        >
+          <span class="text-[#c5a059] font-black">20/80</span>
+          <span>Reserva hoy con 20% · 80% en Check-in</span>
+        </div>
+        <button
+          class="rounded-2xl border p-3 transition-all duration-300 hover:scale-105 cursor-pointer"
+          style="background-color: var(--shield-btn-bg); border-color: var(--shield-btn-border); color: var(--shield-btn-text)"
+          title="¿Cómo protegemos tu reserva?"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- GRILLA DE PROPIEDADES (Clon 1:1 de ListingCard con realce Azul Marino) -->
+    <div id="cards-container" class="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+
+      <!-- CARD 1: Penthouse Vista Bahía $90 -->
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Penthouse Vista Bahía Lechería">
+        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80"
+            alt="Penthouse Vista Bahía"
+            class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+
+          <!-- Botón Favorito -->
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </button>
+
+          <!-- Badges Superiores -->
+          <div class="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-2">
+            <div class="flex items-center gap-1 rounded-lg bg-amber-400/95 px-2.5 py-1 text-[10px] font-black text-[#0b1120] shadow-md">
+              <span>🔥</span> Muy solicitado
+            </div>
+            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
+              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
+            </div>
+          </div>
+
+          <!-- CTA Hover -->
+          <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+              Explorar Estancia
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
+              Penthouse Vista Bahía
+            </h3>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center text-xs font-bold" style="color: var(--accent-gold-light)">
+              <svg class="mr-1 h-3.5 w-3.5 fill-[#c5a059] text-[#c5a059]" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>4.95 · 12 evaluaciones</span>
+            </div>
+            <div class="flex items-center text-[10px] font-bold tracking-widest uppercase" style="color: var(--accent-coastal)">
+              <span>📍 Lechería</span>
+            </div>
+          </div>
+
+          <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
+            6 huéspedes · 3 hab · 3 camas · <span class="text-[#38bdf8]">Planta Eléctrica</span>
+          </p>
+
+          <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
+            <div class="flex items-baseline space-x-1">
+              <span class="card-title text-2xl font-black" style="color: var(--price-color)">$90</span>
+              <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
+            </div>
+            <span
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+            >
+              Reserva con $18 (20%)
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 2: Casa Bote Exclusiva $300 -->
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Casa Bote Exclusiva Muelle Privado Lechería">
+        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80"
+            alt="Casa Bote Exclusiva"
+            class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </button>
+
+          <div class="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-2">
+            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
+              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
+            </div>
+          </div>
+
+          <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+              Explorar Estancia
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
+              Casa Bote Exclusiva · Muelle Privado
+            </h3>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center text-xs font-bold" style="color: var(--accent-gold-light)">
+              <svg class="mr-1 h-3.5 w-3.5 fill-[#c5a059] text-[#c5a059]" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>5.0 · 8 evaluaciones</span>
+            </div>
+            <div class="flex items-center text-[10px] font-bold tracking-widest uppercase" style="color: var(--accent-coastal)">
+              <span>📍 Lechería</span>
+            </div>
+          </div>
+
+          <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
+            10 huéspedes · 4 hab · 6 camas · <span class="text-[#38bdf8]">Planta 100%</span>
+          </p>
+
+          <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
+            <div class="flex items-baseline space-x-1">
+              <span class="card-title text-2xl font-black" style="color: var(--price-color)">$300</span>
+              <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
+            </div>
+            <span
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+            >
+              Reserva con $60 (20%)
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 3: Suite Marina Golf $120 -->
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Suite Marina Canales El Morro Lechería">
+        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"
+            alt="Suite Marina Canales"
+            class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </button>
+
+          <div class="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-2">
+            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
+              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
+            </div>
+          </div>
+
+          <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+              Explorar Estancia
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
+              Suite Marina · Canales El Morro
+            </h3>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center text-xs font-bold" style="color: var(--accent-gold-light)">
+              <svg class="mr-1 h-3.5 w-3.5 fill-[#c5a059] text-[#c5a059]" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>4.90 · 6 evaluaciones</span>
+            </div>
+            <div class="flex items-center text-[10px] font-bold tracking-widest uppercase" style="color: var(--accent-coastal)">
+              <span>📍 Lechería</span>
+            </div>
+          </div>
+
+          <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
+            4 huéspedes · 2 hab · 2 camas · <span class="text-[#38bdf8]">Pet Friendly</span>
+          </p>
+
+          <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
+            <div class="flex items-baseline space-x-1">
+              <span class="card-title text-2xl font-black" style="color: var(--price-color)">$120</span>
+              <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
+            </div>
+            <span
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+            >
+              Reserva con $24 (20%)
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 4: Terraza Sunset Playa Mansa $75 -->
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Terraza Sunset Playa Mansa Lechería">
+        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=900&q=80"
+            alt="Terraza Sunset Playa Mansa"
+            class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </button>
+
+          <div class="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-2">
+            <div class="flex items-center gap-1 rounded-lg bg-amber-400/95 px-2.5 py-1 text-[10px] font-black text-[#0b1120] shadow-md">
+              <span>🔥</span> Muy solicitado
+            </div>
+            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
+              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
+            </div>
+          </div>
+
+          <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+              Explorar Estancia
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
+              Terraza Sunset · Playa Mansa
+            </h3>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center text-xs font-bold" style="color: var(--accent-gold-light)">
+              <svg class="mr-1 h-3.5 w-3.5 fill-[#c5a059] text-[#c5a059]" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>4.88 · 5 evaluaciones</span>
+            </div>
+            <div class="flex items-center text-[10px] font-bold tracking-widest uppercase" style="color: var(--accent-coastal)">
+              <span>📍 Lechería</span>
+            </div>
+          </div>
+
+          <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
+            4 huéspedes · 2 hab · 2 camas · <span class="text-[#38bdf8]">Vista al Mar</span>
+          </p>
+
+          <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
+            <div class="flex items-baseline space-x-1">
+              <span class="card-title text-2xl font-black" style="color: var(--price-color)">$75</span>
+              <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
+            </div>
+            <span
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+            >
+              Reserva con $15 (20%)
+            </span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- FOOTER + BANNER DE ANFITRIONES (Clon de Home.tsx) -->
+  <footer class="relative overflow-hidden bg-[#091324] px-4 pt-20 pb-12 border-t border-[#c5a059]/20">
+    <!-- Host Banner -->
+    <div class="mx-auto mb-20 max-w-7xl">
+      <div class="group relative flex flex-col items-center justify-between gap-10 overflow-hidden rounded-[40px] bg-gradient-to-r from-[#c5a059] via-[#d9b866] to-[#c5a059] p-8 shadow-2xl md:flex-row md:p-16">
+        <div class="relative z-10 max-w-xl text-center md:text-left">
+          <h3 class="mb-4 text-3xl leading-tight font-black text-[#0b1120] md:text-5xl">
+            ¿Tienes un espacio de lujo en Venezuela?
+          </h3>
+          <p class="text-lg font-bold text-[#0b1120]/80">
+            Únete a nuestra exclusiva red de anfitriones y empieza a recibir huéspedes verificados.
+          </p>
+        </div>
+        <a
+          href="#registrar"
+          class="relative z-10 inline-block rounded-2xl bg-[#0F1E36] px-10 py-5 text-sm font-black tracking-widest text-white uppercase shadow-xl transition-all hover:scale-105"
+        >
+          Registrar Propiedad
+        </a>
+      </div>
+    </div>
+
+    <div class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-12">
+      <div class="space-y-6 md:col-span-5">
+        <div class="flex items-center">
+          <span class="text-3xl font-black tracking-tighter text-white">
+            Vene<span class="text-[#c5a059]">Stay</span>
+          </span>
+        </div>
+        <p class="max-w-md text-base leading-relaxed font-medium text-slate-400">
+          Elevando el estándar de los alquileres vacacionales en Venezuela. Conectividad, seguridad jurídica y eficiencia financiera.
+        </p>
+      </div>
+
+      <div class="space-y-4 md:col-span-3">
+        <h4 class="text-xs font-black tracking-widest text-[#c5a059] uppercase">Descubrir</h4>
+        <ul class="space-y-3 text-sm font-bold text-slate-400">
+          <li><a href="#" class="hover:text-white">Zonas Premium · Lechería</a></li>
+          <li><a href="#" class="hover:text-white">Guía de Inversión</a></li>
+          <li><a href="#" class="hover:text-white">¿Cómo publicar?</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-4 md:col-span-4">
+        <h4 class="text-xs font-black tracking-widest text-[#c5a059] uppercase">Confianza & Soporte</h4>
+        <ul class="space-y-3 text-sm font-bold text-slate-400">
+          <li><a href="#" class="hover:text-white">Modelo de Reserva 20/80</a></li>
+          <li><a href="#" class="hover:text-white">Verificación Presencial</a></li>
+          <li><a href="#" class="hover:text-white">Concierge WhatsApp 24/7</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-16 flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 md:flex-row">
+      <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">
+        © 2026 VeneStay · Prototipo de Validación Marketing (Propuesta 1: Mochima Yacht Club)
+      </p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS INTERACTIVOS DEL PROTOTIPO -->
+  <script>
+    function setTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+
+      const buttons = {
+        'navy-yacht': document.getElementById('btn-theme-yacht'),
+        'navy-sand-cards': document.getElementById('btn-theme-sand'),
+        'current-white': document.getElementById('btn-theme-white'),
+      };
+
+      Object.keys(buttons).forEach((key) => {
+        const btn = buttons[key];
+        if (key === themeName) {
+          btn.className = 'rounded-full px-3.5 py-1.5 text-[11px] font-black tracking-wider uppercase transition-all bg-[#c5a059] text-[#0b1120] shadow-lg';
+        } else {
+          btn.className = 'rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all bg-white/10 text-slate-300 hover:bg-white/20';
+        }
+      });
+    }
+
+    function toggleHero() {
+      const hero = document.getElementById('hero-banner');
+      const btn = document.getElementById('btn-toggle-hero');
+      const isHidden = hero.classList.contains('hidden');
+      if (isHidden) {
+        hero.classList.remove('hidden');
+        hero.classList.add('flex');
+        btn.textContent = 'Hero Banner: ON';
+        btn.classList.add('bg-[#38bdf8]', 'text-[#0b1120]');
+      } else {
+        hero.classList.add('hidden');
+        hero.classList.remove('flex');
+        btn.textContent = 'Hero Banner: OFF';
+        btn.classList.remove('bg-[#38bdf8]', 'text-[#0b1120]');
+      }
+    }
+
+    function togglePaletteDrawer() {
+      const drawer = document.getElementById('palette-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function setCity(city) {
+      const allBtn = document.getElementById('city-All');
+      const lechBtn = document.getElementById('city-Lecheria');
+      if (city === 'All') {
+        allBtn.style.backgroundColor = 'var(--pill-active-bg)';
+        allBtn.style.borderColor = 'var(--pill-active-bg)';
+        allBtn.style.color = 'var(--pill-active-text)';
+        lechBtn.style.backgroundColor = 'var(--pill-idle-bg)';
+        lechBtn.style.borderColor = 'var(--pill-idle-border)';
+        lechBtn.style.color = 'var(--pill-idle-text)';
+      } else {
+        lechBtn.style.backgroundColor = 'var(--pill-active-bg)';
+        lechBtn.style.borderColor = 'var(--pill-active-bg)';
+        lechBtn.style.color = 'var(--pill-active-text)';
+        allBtn.style.backgroundColor = 'var(--pill-idle-bg)';
+        allBtn.style.borderColor = 'var(--pill-idle-border)';
+        allBtn.style.color = 'var(--pill-idle-text)';
+      }
+    }
+
+    function filterBySearch(query) {
+      const normalized = query.toLowerCase().trim();
+      const cards = document.querySelectorAll('.listing-card');
+      let visible = 0;
+      cards.forEach((card) => {
+        const title = (card.getAttribute('data-title') || '').toLowerCase();
+        if (!normalized || title.includes(normalized)) {
+          card.style.display = 'flex';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      document.getElementById('listings-count').textContent = String(visible);
+    }
+  </script>
+</body>
+</html>
+

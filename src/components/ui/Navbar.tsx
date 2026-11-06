@@ -112,7 +112,7 @@ const Navbar: React.FC<NavbarProps> = ({
       icon: <Umbrella className="h-5 w-5" />,
       isAvailable: false,
     },
-    { name: 'Falcon', label: 'Falcon', icon: <Wind className="h-5 w-5" />, isAvailable: false },
+    { name: 'Falcon', label: 'Falcón', icon: <Wind className="h-5 w-5" />, isAvailable: false },
     {
       name: 'Maracaibo',
       label: 'Maracaibo',

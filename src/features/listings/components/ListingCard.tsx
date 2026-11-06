@@ -9,6 +9,36 @@ interface ListingCardProps {
   onClick: (listing: Listing) => void;
 }
 
+const getHighConversionBadges = (listing: Listing): string[] => {
+  const badges: string[] = [];
+  const haystacks = [
+    ...(listing.amenities || []),
+    listing.title || '',
+    listing.description || ''
+  ].map((s) => s.toLowerCase());
+
+  const has = (terms: string[]) =>
+    haystacks.some((h) => terms.some((t) => h.includes(t)));
+
+  if (has(['planta eléctrica', 'planta electrica', 'planta 100%'])) {
+    badges.push('⚡ Planta Eléctrica');
+  }
+  if (has(['tanque', 'tanque de agua', 'agua permanente', 'tanque 24/7'])) {
+    badges.push('💧 Tanque 24/7');
+  }
+  if (has(['acceso a playa', 'acceso directo a playa', 'frente al mar', 'cerca de la playa', 'vista al mar'])) {
+    badges.push('🌊 Acceso a Playa');
+  }
+  if (has(['rooftop', 'bbq', 'parrillera'])) {
+    badges.push('🍖 Rooftop BBQ');
+  }
+  if (has(['muelle', 'muelle privado', 'canal', 'canales'])) {
+    badges.push('⚓ Muelle Privado');
+  }
+
+  return badges.slice(0, 2);
+};
+
 const isHighlyDemanded = (blockedDates?: string[]): boolean => {
   if (!blockedDates || blockedDates.length === 0) return false;
 
@@ -32,6 +62,7 @@ const isHighlyDemanded = (blockedDates?: string[]): boolean => {
 
 const ListingCard: React.FC<ListingCardProps> = ({ listing, onClick }) => {
   const reviewSummary = getListingReviewSummary(listing);
+  const conversionBadges = getHighConversionBadges(listing);
 
   return (
     <Link
@@ -119,11 +150,27 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onClick }) => {
         </div>
 
         <p className="text-[11px] font-semibold text-gray-400">
-          {listing.maxGuests} huéspedes · {listing.bedrooms} hab · {listing.beds} camas ·{' '}
-          <span className="text-brand-navy/60">
-            {listing.isPetFriendly ? 'Pet Friendly' : 'No Pets'}
-          </span>
+          {listing.maxGuests} huéspedes · {listing.bedrooms} hab · {listing.beds} camas
+          {listing.isPetFriendly && (
+            <>
+              {' · '}
+              <span className="text-brand-navy/70 font-bold">🐾 Pet Friendly</span>
+            </>
+          )}
         </p>
+
+        {conversionBadges.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {conversionBadges.map((badge) => (
+              <span
+                key={badge}
+                className="inline-flex items-center rounded-md bg-gray-50 border border-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-col pt-2">
           <div className="flex items-baseline space-x-1">
