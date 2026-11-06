@@ -145,52 +145,13 @@ const Navbar: React.FC<NavbarProps> = ({
             }}
           >
             <div className="relative mr-2 flex h-10 w-10 items-center justify-center transition-transform group-hover:scale-110">
-              <svg
-                viewBox="0 0 100 100"
-                className="h-full w-full"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M15 50L50 20L85 50"
-                  stroke="#c5a059"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path d="M68 35V25H75V40" fill="#c5a059" />
-                <rect
-                  x="44"
-                  y="38"
-                  width="12"
-                  height="12"
-                  fill="#c5a059"
-                  opacity="0.8"
-                />
-                <line
-                  x1="50"
-                  y1="38"
-                  x2="50"
-                  y2="50"
-                  stroke="white"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="44"
-                  y1="44"
-                  x2="56"
-                  y2="44"
-                  stroke="white"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M30 60L48 78L90 35"
-                  stroke="#050b18"
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <img
+                src="/brand/isotype.png"
+                alt="VeneStay"
+                className="h-9 w-9 object-contain"
+                width={36}
+                height={36}
+              />
             </div>
             <span className="text-brand-navy hidden text-2xl font-black tracking-tighter sm:block">
               Vene<span className="text-brand-500">Stay</span>
