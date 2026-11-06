@@ -43,12 +43,12 @@ Ningún archivo del repositorio se modifica ni se crea sin una spec atómica pre
 ```
 
 **Auto-verificación pre-edición (GATE OBLIGATORIO):** Antes de invocar cualquier herramienta de escritura de archivos, el agente DEBE ejecutar este checklist mental:
+
 1. ¿Existe una Spec para este cambio? → Si NO → DETENERSE y emitir Spec.
 2. ¿El usuario aprobó la Spec en un turno ANTERIOR? → Si NO → DETENERSE y esperar.
 3. ¿El archivo que voy a modificar está listado en la Spec? → Si NO → DETENERSE y actualizar Spec.
 
 Si alguna respuesta es NO, el agente tiene PROHIBIDO continuar con la edición.
-
 
 ### REGLA ABSOLUTA 3 — CERO PUSH A GITHUB SIN AUTORIZACIÓN
 
@@ -122,10 +122,10 @@ _Sprint: S00 · Actualizado: [FECHA] · Turno desde último re-anclaje: 0_
 
 ## Estado ahora
 
-SPRINT    : S00 — sin sprint activo
-QA_GATE   : PENDIENTE
+SPRINT : S00 — sin sprint activo
+QA_GATE : PENDIENTE
 BLOQUEANTE: ninguno
-TURNO_REANCLA: 0   ← contador interno; el agente incrementa en cada turno
+TURNO_REANCLA: 0 ← contador interno; el agente incrementa en cada turno
 
 ## Módulos activos (solo del sprint actual)
 
@@ -213,19 +213,19 @@ src/hooks/          → Hooks reutilizables sin dependencia de features específ
 
 ### Módulos críticos del sistema
 
-| Módulo                 | Ruta principal                                               | Descripción                                                            |
-| :--------------------- | :----------------------------------------------------------- | :--------------------------------------------------------------------- |
-| Pasaporte VeneStay     | `src/features/auth/components/passport/`                     | Trust Score, KYC por fases, perfil de confianza del usuario            |
-| Checkout               | `src/features/bookings/components/checkout/CheckoutPage.tsx` | Lógica de reserva, tipo de cambio, protocolo UCP 20/80                 |
-| ListingForm            | `src/features/dashboard/components/ListingForm.tsx`          | Formulario multi-step de publicación de propiedades                    |
-| ListingDetail          | `src/features/listings/components/ListingDetail.tsx`         | Vista del huésped: galería, panel sticky, contacto seguro              |
-| Asistente & Onboarding | `src/features/assistant/` & `src/features/listings/components/ListingAssistantCard.tsx` | Asistente flotante 100% botones, guía 20/80 animada (`InteractiveStepMockup.tsx`) y wizard de consulta |
-| Mapa Público           | `src/pages/PublicMapPage.tsx` & `ListingMap.tsx`             | Mapa interactivo `/mapa` con pastillas de precios y vista previa       |
-| Bot WhatsApp Resiliente| `functions/src/whatsapp/` & `public/whatsapp_bot_demo.html`  | Máquina de estados Twilio Content Builder v2 con fallback `63027`      |
-| booking-service        | `src/services/booking-service.ts`                            | Transacciones atómicas y bloqueo de fechas                             |
-| user-service           | `src/services/user-service.ts`                               | CRUD Firestore y cálculo del Trust Score                               |
-| Pipeline de Validación | `scripts/run-validation.js`                                  | Script principal para la ejecución de los 10 Gates de QA y compilación |
-| Gestión de Incidencias | `docs/ai_harness/known-issues.md`                            | Registro centralizado de problemas conocidos para triaje de PM y QA    |
+| Módulo                  | Ruta principal                                                                          | Descripción                                                                                            |
+| :---------------------- | :-------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| Pasaporte VeneStay      | `src/features/auth/components/passport/`                                                | Trust Score, KYC por fases, perfil de confianza del usuario                                            |
+| Checkout                | `src/features/bookings/components/checkout/CheckoutPage.tsx`                            | Lógica de reserva, tipo de cambio, protocolo UCP 20/80                                                 |
+| ListingForm             | `src/features/dashboard/components/ListingForm.tsx`                                     | Formulario multi-step de publicación de propiedades                                                    |
+| ListingDetail           | `src/features/listings/components/ListingDetail.tsx`                                    | Vista del huésped: galería, panel sticky, contacto seguro                                              |
+| Asistente & Onboarding  | `src/features/assistant/` & `src/features/listings/components/ListingAssistantCard.tsx` | Asistente flotante 100% botones, guía 20/80 animada (`InteractiveStepMockup.tsx`) y wizard de consulta |
+| Mapa Público            | `src/pages/PublicMapPage.tsx` & `ListingMap.tsx`                                        | Mapa interactivo `/mapa` con pastillas de precios y vista previa                                       |
+| Bot WhatsApp Resiliente | `functions/src/whatsapp/` & `public/whatsapp_bot_demo.html`                             | Máquina de estados Twilio Content Builder v2 con fallback `63027`                                      |
+| booking-service         | `src/services/booking-service.ts`                                                       | Transacciones atómicas y bloqueo de fechas                                                             |
+| user-service            | `src/services/user-service.ts`                                                          | CRUD Firestore y cálculo del Trust Score                                                               |
+| Pipeline de Validación  | `scripts/run-validation.js`                                                             | Script principal para la ejecución de los 10 Gates de QA y compilación                                 |
+| Gestión de Incidencias  | `docs/ai_harness/known-issues.md`                                                       | Registro centralizado de problemas conocidos para triaje de PM y QA                                    |
 
 ### Reglas de seguridad activas
 
@@ -239,11 +239,11 @@ src/hooks/          → Hooks reutilizables sin dependencia de features específ
 
 El módulo de KYC opera en fases ascendentes. La spec completa vive en `spec_kyc_fases_ascendentes.md`.
 
-| Fase | Requisito para reservar | `kycPhase` | `canBook` |
-| :--- | :---------------------- | :--------- | :-------- |
-| 1    | Email + WhatsApp OTP + perfil completo (nombre, foto, bio, birthDate) | 1 | true |
-| 2    | Fase 1 + coincidencia de nombre en primer pago | 2 | true |
-| 3    | Fase 2 + vouching de host o historial de reservas | 3 | true |
+| Fase | Requisito para reservar                                               | `kycPhase` | `canBook` |
+| :--- | :-------------------------------------------------------------------- | :--------- | :-------- |
+| 1    | Email + WhatsApp OTP + perfil completo (nombre, foto, bio, birthDate) | 1          | true      |
+| 2    | Fase 1 + coincidencia de nombre en primer pago                        | 2          | true      |
+| 3    | Fase 2 + vouching de host o historial de reservas                     | 3          | true      |
 
 **Invariante:** `canBook` solo lo escribe `recalculateKycPhase` (Cloud Function). Nunca el cliente.
 
@@ -346,14 +346,14 @@ SDD RULE 5 — MEMORY AS CONTRACT
 
 El usuario puede emitir estos comandos en cualquier momento:
 
-| Comando | Efecto |
-| :------ | :----- |
-| `/reanclar` | El agente re-lee las 5 Reglas Absolutas del Bloque Crítico y confirma el re-anclaje en la firma del siguiente turno. Resetea el contador `TURNO_REANCLA` a 0. |
-| `/checkpoint` | El agente emite el `MEMORY_HOT.md` actualizado completo para que el usuario lo copie/guarde. Útil antes de cerrar la sesión. |
-| `/estado` | El agente imprime el bloque de firma de turno expandido con el estado detallado del sprint activo y todos los módulos. |
-| `/bloqueante [descripción]` | Eleva inmediatamente un módulo al estado BLOQUEANTE en `MEMORY_HOT.md` y detiene el pipeline. |
-| `/nodo [1-4]` | Fuerza al agente a operar desde el nodo indicado, independientemente del flujo natural del pipeline. |
-| `/rollback` | El agente revierte el último cambio de código producido y lo documenta en `known-issues.md`. |
+| Comando                     | Efecto                                                                                                                                                        |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/reanclar`                 | El agente re-lee las 5 Reglas Absolutas del Bloque Crítico y confirma el re-anclaje en la firma del siguiente turno. Resetea el contador `TURNO_REANCLA` a 0. |
+| `/checkpoint`               | El agente emite el `MEMORY_HOT.md` actualizado completo para que el usuario lo copie/guarde. Útil antes de cerrar la sesión.                                  |
+| `/estado`                   | El agente imprime el bloque de firma de turno expandido con el estado detallado del sprint activo y todos los módulos.                                        |
+| `/bloqueante [descripción]` | Eleva inmediatamente un módulo al estado BLOQUEANTE en `MEMORY_HOT.md` y detiene el pipeline.                                                                 |
+| `/nodo [1-4]`               | Fuerza al agente a operar desde el nodo indicado, independientemente del flujo natural del pipeline.                                                          |
+| `/rollback`                 | El agente revierte el último cambio de código producido y lo documenta en `known-issues.md`.                                                                  |
 
 > **Nota anti-drift:** El comando `/reanclar` es la respuesta correcta cuando el usuario detecta que el agente omitió la firma de turno o produjo código sin spec. No es necesario reiniciar la sesión — `/reanclar` es suficiente para restaurar el contexto SDD.
 
@@ -416,40 +416,40 @@ El usuario puede emitir estos comandos en cualquier momento:
 
 ### Agentes asignados por nodo
 
-| Nodo                 | Agente titular                       | Ruta                                                                       | Sub-skill complementaria | Trigger de sub-skill                                                                                              | Skills técnicas                                                                                                            |
-| :------------------- | :----------------------------------- | :------------------------------------------------------------------------- | :----------------------- | :---------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| 1 — Project Manager  | Product Manager (Alex)               | `.agents/temp_agency_agents/product/product-manager.md`                    | Sprint Prioritizer       | Activar cuando hay ≥2 tareas en competencia dentro del mismo sprint → aplicar scoring RICE para ordenar prioridad | —                                                                                                                          |
-| 2 — Planner          | Senior Project Manager               | `.agents/temp_agency_agents/project-management/project-manager-senior.md`  | —                        | —                                                                                                                 | `typescript-advanced-types`, `zod`, `impeccable`                                                                           |
-| 3 — Técnico Frontend | Frontend Developer                   | `.agents/temp_agency_agents/engineering/engineering-frontend-developer.md` | Impeccable UI Craft      | Previo a codificar cualquier componente UI o layout → seguir principios de hospitalidad premium y craft-floor     | `react-best-practices`, `tailwind-css-patterns`, `composition-patterns`, `frontend-design`, `impeccable`, `accessibility`, `seo`, `vite` |
-| 3 — Técnico Backend  | Backend Architect                    | `.agents/temp_agency_agents/engineering/engineering-backend-architect.md`  | —                        | —                                                                                                                 | `nodejs-best-practices`, `nodejs-backend-patterns`, `zod`, `firebase`                                                      |
-| 3 — Técnico Multimedia (Higgsfield) | Multimedia & Visual Asset Engineer | `docs/ai_harness/HIGGSFIELD_HYBRID_PIPELINE.md` | Higgsfield Pipeline Guide | Tareas de generación, post-producción fotográfica (4K upscale, relight, outpaint) o video inmobiliario con Higgsfield CLI | `higgsfield-generate`, `higgsfield-product-photoshoot`, `higgsfield-brandkit`, `higgsfield-faceless-video`, `higgsfield-marketplace-cards`, `higgsfield-soul-id`, `higgsfield-websites`, `higgsfield-youtube-thumbnail` |
-| 4 — QA Gate          | Reality Checker + Evidence Collector | `.agents/temp_agency_agents/testing/testing-reality-checker.md`            | Impeccable Detector      | En cada verificación visual de UI → correr `node .agents/skills/impeccable/scripts/detect.mjs`                     | `playwright-cli`, `accessibility`, `impeccable`, `venestay-validation`, `firebase`, `testsprite-verify`                    |
+| Nodo                                | Agente titular                       | Ruta                                                                       | Sub-skill complementaria  | Trigger de sub-skill                                                                                                      | Skills técnicas                                                                                                                                                                                                         |
+| :---------------------------------- | :----------------------------------- | :------------------------------------------------------------------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Project Manager                 | Product Manager (Alex)               | `.agents/temp_agency_agents/product/product-manager.md`                    | Sprint Prioritizer        | Activar cuando hay ≥2 tareas en competencia dentro del mismo sprint → aplicar scoring RICE para ordenar prioridad         | —                                                                                                                                                                                                                       |
+| 2 — Planner                         | Senior Project Manager               | `.agents/temp_agency_agents/project-management/project-manager-senior.md`  | —                         | —                                                                                                                         | `typescript-advanced-types`, `zod`, `impeccable`                                                                                                                                                                        |
+| 3 — Técnico Frontend                | Frontend Developer                   | `.agents/temp_agency_agents/engineering/engineering-frontend-developer.md` | Impeccable UI Craft       | Previo a codificar cualquier componente UI o layout → seguir principios de hospitalidad premium y craft-floor             | `react-best-practices`, `tailwind-css-patterns`, `composition-patterns`, `frontend-design`, `impeccable`, `accessibility`, `seo`, `vite`                                                                                |
+| 3 — Técnico Backend                 | Backend Architect                    | `.agents/temp_agency_agents/engineering/engineering-backend-architect.md`  | —                         | —                                                                                                                         | `nodejs-best-practices`, `nodejs-backend-patterns`, `zod`, `firebase`                                                                                                                                                   |
+| 3 — Técnico Multimedia (Higgsfield) | Multimedia & Visual Asset Engineer   | `docs/ai_harness/HIGGSFIELD_HYBRID_PIPELINE.md`                            | Higgsfield Pipeline Guide | Tareas de generación, post-producción fotográfica (4K upscale, relight, outpaint) o video inmobiliario con Higgsfield CLI | `higgsfield-generate`, `higgsfield-product-photoshoot`, `higgsfield-brandkit`, `higgsfield-faceless-video`, `higgsfield-marketplace-cards`, `higgsfield-soul-id`, `higgsfield-websites`, `higgsfield-youtube-thumbnail` |
+| 4 — QA Gate                         | Reality Checker + Evidence Collector | `.agents/temp_agency_agents/testing/testing-reality-checker.md`            | Impeccable Detector       | En cada verificación visual de UI → correr `node .agents/skills/impeccable/scripts/detect.mjs`                            | `playwright-cli`, `accessibility`, `impeccable`, `venestay-validation`, `firebase`, `testsprite-verify`                                                                                                                 |
 
 **Regla de activación:** El agente anuncia el cambio de rol antes de operar: `"[Activando Nodo N — Nombre del Rol]"`. No cambia de rol sin anunciarlo.
 
 #### Sub-agentes del Nodo 1
 
-| Sub-skill          | Agente                | Ruta                                                               | Cuándo activar                                                               |
-| :----------------- | :-------------------- | :----------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| Sprint Prioritizer | 🎯 Sprint Prioritizer | `.agents/temp_agency_agents/product/product-sprint-prioritizer.md` | Sprint con ≥2 ítems candidatos: aplicar RICE / MoSCoW antes del brief        |
+| Sub-skill          | Agente                | Ruta                                                               | Cuándo activar                                                        |
+| :----------------- | :-------------------- | :----------------------------------------------------------------- | :-------------------------------------------------------------------- |
+| Sprint Prioritizer | 🎯 Sprint Prioritizer | `.agents/temp_agency_agents/product/product-sprint-prioritizer.md` | Sprint con ≥2 ítems candidatos: aplicar RICE / MoSCoW antes del brief |
 
 #### Sub-agentes del Nodo 4
 
-| Sub-agente               | Ruta                                                                  | Cuándo activar                                                     |
-| :----------------------- | :-------------------------------------------------------------------- | :----------------------------------------------------------------- |
-| ♿ Accessibility Auditor | `.agents/temp_agency_agents/testing/testing-accessibility-auditor.md` | Componente interactivo nuevo completado — auditoría WCAG 2.2 AA    |
-| 📸 Evidence Collector    | `.agents/temp_agency_agents/testing/testing-evidence-collector.md`    | QA FALLO — capturar evidencia visual del error                     |
-| 🔍 Code Reviewer         | `.agents/temp_agency_agents/engineering/engineering-code-reviewer.md` | Antes de merge a `qa` — revisión FSD-lite                          |
-| 🎨 Impeccable Detector   | `.agents/skills/impeccable/SKILL.md`                                  | Verificación de calidad visual frontend en el QA Gate              |
+| Sub-agente               | Ruta                                                                  | Cuándo activar                                                  |
+| :----------------------- | :-------------------------------------------------------------------- | :-------------------------------------------------------------- |
+| ♿ Accessibility Auditor | `.agents/temp_agency_agents/testing/testing-accessibility-auditor.md` | Componente interactivo nuevo completado — auditoría WCAG 2.2 AA |
+| 📸 Evidence Collector    | `.agents/temp_agency_agents/testing/testing-evidence-collector.md`    | QA FALLO — capturar evidencia visual del error                  |
+| 🔍 Code Reviewer         | `.agents/temp_agency_agents/engineering/engineering-code-reviewer.md` | Antes de merge a `qa` — revisión FSD-lite                       |
+| 🎨 Impeccable Detector   | `.agents/skills/impeccable/SKILL.md`                                  | Verificación de calidad visual frontend en el QA Gate           |
 
 #### Sub-agentes del Nodo 3
 
-| Sub-agente                 | Ruta                                                                            | Cuándo activar                                                                 |
-| :------------------------- | :------------------------------------------------------------------------------ | :----------------------------------------------------------------------------- |
-| 🔧 Minimal Change Engineer | `.agents/temp_agency_agents/engineering/engineering-minimal-change-engineer.md` | **Exclusivamente en hotfixes quirúrgicos P0** (no usar en features P1/P2)      |
-| 📷 Image Prompt Engineer   | `.agents/temp_agency_agents/design/design-image-prompt-engineer.md`             | Generación o edición de fotografías de propiedades                             |
-| 🎬 Multimedia & Visual Asset Engineer | `docs/ai_harness/HIGGSFIELD_HYBRID_PIPELINE.md`                                | Tareas de creación, reescalado (Topaz/Bytedance 4K), relighting, outpainting o video con Higgsfield CLI |
-| 🎨 Impeccable UI Craft     | `.agents/skills/impeccable/SKILL.md`                                            | Antes de implementar/modificar UI, verificar patrones de hospitalidad premium  |
+| Sub-agente                            | Ruta                                                                            | Cuándo activar                                                                                          |
+| :------------------------------------ | :------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| 🔧 Minimal Change Engineer            | `.agents/temp_agency_agents/engineering/engineering-minimal-change-engineer.md` | **Exclusivamente en hotfixes quirúrgicos P0** (no usar en features P1/P2)                               |
+| 📷 Image Prompt Engineer              | `.agents/temp_agency_agents/design/design-image-prompt-engineer.md`             | Generación o edición de fotografías de propiedades                                                      |
+| 🎬 Multimedia & Visual Asset Engineer | `docs/ai_harness/HIGGSFIELD_HYBRID_PIPELINE.md`                                 | Tareas de creación, reescalado (Topaz/Bytedance 4K), relighting, outpainting o video con Higgsfield CLI |
+| 🎨 Impeccable UI Craft                | `.agents/skills/impeccable/SKILL.md`                                            | Antes de implementar/modificar UI, verificar patrones de hospitalidad premium                           |
 
 ---
 
@@ -566,14 +566,14 @@ Este bloque documenta las causas conocidas de pérdida de contexto SDD y los sí
 
 ### Síntomas de deriva (señales de alarma para el usuario)
 
-| Síntoma observable | Causa probable | Acción correctiva |
-| :----------------- | :------------- | :---------------- |
-| El agente no imprime la firma de turno | Desplazamiento del Bloque Crítico en la ventana de contexto | Enviar `/reanclar` |
-| El agente produce código sin emitir spec atómica | Deriva al modo "Ejecutor Rápido" — revierte a comportamiento default | Enviar `/reanclar` + pedir la spec explícitamente |
-| El agente crea un archivo que ya existe | Perdió el mapa del proyecto (no leyó MEMORY_HOT.md) | Enviar `/reanclar` + pedirle que liste los archivos existentes antes de continuar |
-| El agente propone escribir campos de seguridad desde el cliente | Perdió las reglas de seguridad del Bloque Crítico | Señalarlo explícitamente + enviar `/reanclar` |
-| El agente no espera "Aprobado" antes de implementar | Deriva de rol Planner → Técnico sin transición | Enviar `/reanclar` + confirmar en qué nodo debe estar |
-| La respuesta no menciona MEMORY_HOT.md al inicio de sesión | No ejecutó PASO M-1 | Pedir explícitamente: "Lee MEMORY_HOT.md antes de continuar" |
+| Síntoma observable                                              | Causa probable                                                       | Acción correctiva                                                                 |
+| :-------------------------------------------------------------- | :------------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
+| El agente no imprime la firma de turno                          | Desplazamiento del Bloque Crítico en la ventana de contexto          | Enviar `/reanclar`                                                                |
+| El agente produce código sin emitir spec atómica                | Deriva al modo "Ejecutor Rápido" — revierte a comportamiento default | Enviar `/reanclar` + pedir la spec explícitamente                                 |
+| El agente crea un archivo que ya existe                         | Perdió el mapa del proyecto (no leyó MEMORY_HOT.md)                  | Enviar `/reanclar` + pedirle que liste los archivos existentes antes de continuar |
+| El agente propone escribir campos de seguridad desde el cliente | Perdió las reglas de seguridad del Bloque Crítico                    | Señalarlo explícitamente + enviar `/reanclar`                                     |
+| El agente no espera "Aprobado" antes de implementar             | Deriva de rol Planner → Técnico sin transición                       | Enviar `/reanclar` + confirmar en qué nodo debe estar                             |
+| La respuesta no menciona MEMORY_HOT.md al inicio de sesión      | No ejecutó PASO M-1                                                  | Pedir explícitamente: "Lee MEMORY_HOT.md antes de continuar"                      |
 
 ### Por qué ocurre la deriva (para referencia del usuario)
 
@@ -588,7 +588,7 @@ La pérdida de contexto en LLMs no es amnesia — es degradación de la atenció
 
 ---
 
-*Elaborado por la División de Ingeniería de IA — Antigravity*
-*VeneStay Master Agent Prompt v4.0 · Junio 2026*
-*Actualizado desde post-mortem de pérdida de contexto — 23 de junio de 2026*
-*Este documento es el contrato operativo del agente. No modificar parcialmente — actualizar siempre la versión completa.*
+_Elaborado por la División de Ingeniería de IA — Antigravity_
+_VeneStay Master Agent Prompt v4.0 · Junio 2026_
+_Actualizado desde post-mortem de pérdida de contexto — 23 de junio de 2026_
+_Este documento es el contrato operativo del agente. No modificar parcialmente — actualizar siempre la versión completa._
