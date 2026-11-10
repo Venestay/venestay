@@ -31,6 +31,7 @@ const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('@/pages/TermsPage'));
 const HostCalendarPage = lazy(() => import('@/pages/HostCalendarPage'));
 const PublicMapPage = lazy(() => import('@/pages/PublicMapPage'));
+const ReviewShortLinkRedirect = lazy(() => import('@/pages/ReviewShortLinkRedirect'));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -108,6 +109,7 @@ const App: React.FC = () => {
           />
           <Route path="/listing/:id" element={<ListingDetail />} />
           <Route path="/listings/:id" element={<ListingDetail />} />
+          <Route path="/r/:token" element={<ReviewShortLinkRedirect />} />
 
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/checkout/:bookingId" element={<CheckoutPage />} />

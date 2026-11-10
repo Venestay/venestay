@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="navy-yacht">
+<html lang="es" data-theme="dark-navy-sky">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeneStay — Prototipo Marketing Home (Propuesta 1: Mochima Yacht Club)</title>
+  <title>VeneStay — Laboratorio de Paletas Home (Marketing)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -25,14 +25,6 @@
               500: '#c5a059',
               600: '#a88447',
               navy: '#0B1120',
-            },
-            yacht: {
-              canvas: '#0F1E36',    /* Fondo Principal Azul Marino Náutico */
-              surface: '#162A4A',   /* Superficie Secundaria Midnight Blue */
-              elevated: '#1E365D',  /* Hover / Píldoras elevadas */
-              deep: '#091324',      /* Footer profundo */
-              sand: '#FDFCF7',      /* Blanco Arena Cálido */
-              sky: '#38BDF8',       /* Acento Costero Sky Cyan */
             }
           }
         }
@@ -40,7 +32,127 @@
     }
   </script>
   <style>
+    /* =========================================================================
+       2A (DEFAULT): AZUL MÁS OSCURO (#060D1A) + BORDE MINIATURA AZUL CLARO SKY (#38BDF8)
+    ========================================================================= */
     :root,
+    html[data-theme="dark-navy-sky"] {
+      --bg-canvas: #060D1A;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #0D1F3C 0%, #060D1A 60%, #030710 100%);
+      --bg-nav: rgba(6, 13, 26, 0.94);
+      --border-nav: rgba(56, 189, 248, 0.25);
+      --bg-search: #0B172A;
+      --bg-search-hover: #10223D;
+      --border-search: rgba(56, 189, 248, 0.45);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --bg-card-info: rgba(11, 23, 42, 0.88);
+      --border-card: rgba(56, 189, 248, 0.42);
+      --border-card-hover: #7DD3FC;
+      --border-thumb: #38BDF8;
+      --border-thumb-hover: #7DD3FC;
+      --shadow-thumb: 0 0 18px -2px rgba(56, 189, 248, 0.35);
+      --shadow-thumb-hover: 0 0 28px 3px rgba(56, 189, 248, 0.60);
+      --pill-active-bg: #38BDF8;
+      --pill-active-text: #060D1A;
+      --pill-idle-bg: #0B172A;
+      --pill-idle-border: rgba(56, 189, 248, 0.25);
+      --pill-idle-text: #CBD5E1;
+      --pill-disabled-bg: rgba(11, 23, 42, 0.45);
+      --pill-disabled-text: rgba(148, 163, 184, 0.35);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #E6D194;
+      --accent-coastal: #38BDF8;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #0B172A;
+      --shield-btn-border: rgba(56, 189, 248, 0.35);
+      --shield-btn-text: #38BDF8;
+      --price-color: #FFFFFF;
+      --price-badge-bg: rgba(56, 189, 248, 0.15);
+      --price-badge-text: #7DD3FC;
+    }
+
+    /* =========================================================================
+       2B: OBSIDIANA (#050A14) + BORDE MINIATURA AZUL HIELO CRISTAL (#60A5FA)
+    ========================================================================= */
+    html[data-theme="obsidian-ice"] {
+      --bg-canvas: #050A14;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #0B162C 0%, #050A14 62%, #02050A 100%);
+      --bg-nav: rgba(5, 10, 20, 0.95);
+      --border-nav: rgba(96, 165, 250, 0.25);
+      --bg-search: #0C1628;
+      --bg-search-hover: #13223D;
+      --border-search: rgba(147, 197, 253, 0.45);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --bg-card-info: rgba(12, 22, 40, 0.90);
+      --border-card: rgba(96, 165, 250, 0.45);
+      --border-card-hover: #BFDBFE;
+      --border-thumb: #60A5FA;
+      --border-thumb-hover: #BFDBFE;
+      --shadow-thumb: 0 0 18px -2px rgba(96, 165, 250, 0.32);
+      --shadow-thumb-hover: 0 0 28px 3px rgba(147, 197, 253, 0.55);
+      --pill-active-bg: #60A5FA;
+      --pill-active-text: #050A14;
+      --pill-idle-bg: #0C1628;
+      --pill-idle-border: rgba(96, 165, 250, 0.28);
+      --pill-idle-text: #CBD5E1;
+      --pill-disabled-bg: rgba(12, 22, 40, 0.45);
+      --pill-disabled-text: rgba(148, 163, 184, 0.35);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #E6D194;
+      --accent-coastal: #93C5FD;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #0C1628;
+      --shield-btn-border: rgba(96, 165, 250, 0.35);
+      --shield-btn-text: #93C5FD;
+      --price-color: #FFFFFF;
+      --price-badge-bg: rgba(96, 165, 250, 0.16);
+      --price-badge-text: #93C5FD;
+    }
+
+    /* =========================================================================
+       2C: DEEP NAVY (#071120) + BORDE MINIATURA CIAN LUMINOSO (#22D3EE)
+    ========================================================================= */
+    html[data-theme="deep-navy-cyan"] {
+      --bg-canvas: #071120;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #0E2340 0%, #071120 60%, #040912 100%);
+      --bg-nav: rgba(7, 17, 32, 0.94);
+      --border-nav: rgba(34, 211, 238, 0.25);
+      --bg-search: #0E1E38;
+      --bg-search-hover: #142B4F;
+      --border-search: rgba(34, 211, 238, 0.45);
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --bg-card-info: rgba(14, 30, 56, 0.88);
+      --border-card: rgba(34, 211, 238, 0.42);
+      --border-card-hover: #67E8F9;
+      --border-thumb: #22D3EE;
+      --border-thumb-hover: #67E8F9;
+      --shadow-thumb: 0 0 20px -2px rgba(34, 211, 238, 0.35);
+      --shadow-thumb-hover: 0 0 30px 3px rgba(34, 211, 238, 0.62);
+      --pill-active-bg: #22D3EE;
+      --pill-active-text: #071120;
+      --pill-idle-bg: #0E1E38;
+      --pill-idle-border: rgba(34, 211, 238, 0.28);
+      --pill-idle-text: #CBD5E1;
+      --pill-disabled-bg: rgba(14, 30, 56, 0.45);
+      --pill-disabled-text: rgba(148, 163, 184, 0.35);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #E6D194;
+      --accent-coastal: #22D3EE;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #0E1E38;
+      --shield-btn-border: rgba(34, 211, 238, 0.35);
+      --shield-btn-text: #22D3EE;
+      --price-color: #FFFFFF;
+      --price-badge-bg: rgba(34, 211, 238, 0.14);
+      --price-badge-text: #67E8F9;
+    }
+
+    /* =========================================================================
+       P1A: MOCHIMA YACHT CLUB (#0F1E36 + BORDES DORADOS)
+    ========================================================================= */
     html[data-theme="navy-yacht"] {
       --bg-canvas: #0F1E36;
       --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #193156 0%, #0F1E36 55%, #0B1629 100%);
@@ -51,9 +163,13 @@
       --border-search: rgba(197, 160, 89, 0.28);
       --text-primary: #FFFFFF;
       --text-secondary: #CBD5E1;
-      --text-muted: #94A3B8;
       --bg-card-info: rgba(22, 42, 74, 0.65);
-      --border-card: rgba(197, 160, 89, 0.20);
+      --border-card: rgba(197, 160, 89, 0.22);
+      --border-card-hover: #C5A059;
+      --border-thumb: rgba(197, 160, 89, 0.35);
+      --border-thumb-hover: #E6D194;
+      --shadow-thumb: 0 10px 20px -5px rgba(0, 0, 0, 0.4);
+      --shadow-thumb-hover: 0 16px 28px -4px rgba(197, 160, 89, 0.3);
       --pill-active-bg: #C5A059;
       --pill-active-text: #0B1120;
       --pill-idle-bg: #162A4A;
@@ -73,7 +189,9 @@
       --price-badge-text: #38BDF8;
     }
 
-    /* Variante 1B: Lienzo Azul Marino + Fichas Arena Clara */
+    /* =========================================================================
+       P1B: MARINO + FICHAS ARENA (#0F1E36 + TARJETAS #FDFCF7)
+    ========================================================================= */
     html[data-theme="navy-sand-cards"] {
       --bg-canvas: #0F1E36;
       --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #193156 0%, #0F1E36 55%, #0B1629 100%);
@@ -84,9 +202,13 @@
       --border-search: rgba(197, 160, 89, 0.45);
       --text-primary: #FFFFFF;
       --text-secondary: #CBD5E1;
-      --text-muted: #94A3B8;
       --bg-card-info: #FDFCF7;
-      --border-card: rgba(197, 160, 89, 0.35);
+      --border-card: rgba(56, 189, 248, 0.55);
+      --border-card-hover: #38BDF8;
+      --border-thumb: #38BDF8;
+      --border-thumb-hover: #0284C7;
+      --shadow-thumb: 0 6px 16px rgba(15, 30, 54, 0.25);
+      --shadow-thumb-hover: 0 12px 24px rgba(56, 189, 248, 0.35);
       --pill-active-bg: #C5A059;
       --pill-active-text: #0B1120;
       --pill-idle-bg: #162A4A;
@@ -95,18 +217,137 @@
       --pill-disabled-bg: rgba(22, 42, 74, 0.4);
       --pill-disabled-text: rgba(148, 163, 184, 0.4);
       --accent-gold: #C5A059;
-      --accent-gold-light: #E6D194;
+      --accent-gold-light: #B48A3E;
       --accent-coastal: #0284C7;
       --logo-check-stroke: #FFFFFF;
       --shield-btn-bg: #162A4A;
       --shield-btn-border: rgba(197, 160, 89, 0.25);
       --shield-btn-text: #E6D194;
       --price-color: #0B1120;
-      --price-badge-bg: rgba(197, 160, 89, 0.15);
-      --price-badge-text: #8A6A3B;
+      --price-badge-bg: rgba(2, 132, 199, 0.12);
+      --price-badge-text: #0369A1;
     }
 
-    /* Home Actual (Blanco Original en Producción) */
+    /* =========================================================================
+       P2: OBSIDIAN & CHAMPAGNE (ADN NATIVO #0B1120 + ORO #C5A059 + AMBER #F59E0B)
+    ========================================================================= */
+    html[data-theme="obsidian-champagne"] {
+      --bg-canvas: #0B1120;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #1E293B 0%, #0B1120 65%);
+      --bg-nav: rgba(11, 17, 32, 0.94);
+      --border-nav: rgba(197, 160, 89, 0.25);
+      --bg-search: #131C31;
+      --bg-search-hover: #1E293B;
+      --border-search: rgba(197, 160, 89, 0.40);
+      --text-primary: #FDFCF7;
+      --text-secondary: #94A3B8;
+      --bg-card-info: #131C31;
+      --border-card: rgba(197, 160, 89, 0.35);
+      --border-card-hover: #F59E0B;
+      --border-thumb: #C5A059;
+      --border-thumb-hover: #F59E0B;
+      --shadow-thumb: 0 0 18px -3px rgba(197, 160, 89, 0.28);
+      --shadow-thumb-hover: 0 0 26px 2px rgba(245, 158, 11, 0.45);
+      --pill-active-bg: #F59E0B;
+      --pill-active-text: #0B1120;
+      --pill-idle-bg: #131C31;
+      --pill-idle-border: rgba(197, 160, 89, 0.22);
+      --pill-idle-text: #CBD5E1;
+      --pill-disabled-bg: rgba(19, 28, 49, 0.45);
+      --pill-disabled-text: rgba(148, 163, 184, 0.35);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #F59E0B;
+      --accent-coastal: #E6D194;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #131C31;
+      --shield-btn-border: rgba(197, 160, 89, 0.35);
+      --shield-btn-text: #F59E0B;
+      --price-color: #FDFCF7;
+      --price-badge-bg: rgba(245, 158, 11, 0.15);
+      --price-badge-text: #FBBF24;
+    }
+
+    /* =========================================================================
+       P3: SPLIT EDITORIAL (CABECERA NAVY #0D1B2A + CATÁLOGO MARFIL #F8FAFC)
+    ========================================================================= */
+    html[data-theme="split-editorial"] {
+      --bg-canvas: #F8FAFC;
+      --bg-canvas-gradient: none;
+      --bg-nav: #0D1B2A;
+      --border-nav: rgba(56, 189, 248, 0.30);
+      --bg-search: #162A45;
+      --bg-search-hover: #1E375A;
+      --border-search: rgba(56, 189, 248, 0.45);
+      --text-primary: #0D1B2A;
+      --text-secondary: #475569;
+      --bg-card-info: #FFFFFF;
+      --border-card: rgba(13, 27, 42, 0.14);
+      --border-card-hover: #0284C7;
+      --border-thumb: #0284C7;
+      --border-thumb-hover: #38BDF8;
+      --shadow-thumb: 0 8px 20px -4px rgba(13, 27, 42, 0.15);
+      --shadow-thumb-hover: 0 14px 28px -2px rgba(2, 132, 199, 0.30);
+      --pill-active-bg: #C5A059;
+      --pill-active-text: #0B1120;
+      --pill-idle-bg: #162A45;
+      --pill-idle-border: rgba(255, 255, 255, 0.15);
+      --pill-idle-text: #E2E8F0;
+      --pill-disabled-bg: rgba(22, 42, 69, 0.5);
+      --pill-disabled-text: rgba(148, 163, 184, 0.4);
+      --accent-gold: #B48A3E;
+      --accent-gold-light: #8A6A3B;
+      --accent-coastal: #0284C7;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #FFFFFF;
+      --shield-btn-border: #CBD5E1;
+      --shield-btn-text: #0D1B2A;
+      --price-color: #0D1B2A;
+      --price-badge-bg: rgba(2, 132, 199, 0.10);
+      --price-badge-text: #0369A1;
+    }
+
+    /* =========================================================================
+       P4: CARIBE REAL (NAVY #0A192F + TURQUESA ESMERALDA #14B8A6 + ORO)
+    ========================================================================= */
+    html[data-theme="caribe-real"] {
+      --bg-canvas: #0A192F;
+      --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #112240 0%, #0A192F 62%, #061020 100%);
+      --bg-nav: rgba(10, 25, 47, 0.94);
+      --border-nav: rgba(20, 184, 166, 0.28);
+      --bg-search: #112240;
+      --bg-search-hover: #193058;
+      --border-search: rgba(45, 212, 191, 0.42);
+      --text-primary: #E6F1FF;
+      --text-secondary: #94A3B8;
+      --bg-card-info: rgba(17, 34, 64, 0.90);
+      --border-card: rgba(45, 212, 191, 0.40);
+      --border-card-hover: #5EEAD4;
+      --border-thumb: #2DD4BF;
+      --border-thumb-hover: #5EEAD4;
+      --shadow-thumb: 0 0 18px -2px rgba(45, 212, 191, 0.30);
+      --shadow-thumb-hover: 0 0 28px 3px rgba(45, 212, 191, 0.55);
+      --pill-active-bg: #14B8A6;
+      --pill-active-text: #061020;
+      --pill-idle-bg: #112240;
+      --pill-idle-border: rgba(45, 212, 191, 0.25);
+      --pill-idle-text: #CBD5E1;
+      --pill-disabled-bg: rgba(17, 34, 64, 0.45);
+      --pill-disabled-text: rgba(148, 163, 184, 0.35);
+      --accent-gold: #C5A059;
+      --accent-gold-light: #E6D194;
+      --accent-coastal: #2DD4BF;
+      --logo-check-stroke: #FFFFFF;
+      --shield-btn-bg: #112240;
+      --shield-btn-border: rgba(45, 212, 191, 0.35);
+      --shield-btn-text: #2DD4BF;
+      --price-color: #E6F1FF;
+      --price-badge-bg: rgba(20, 184, 166, 0.16);
+      --price-badge-text: #5EEAD4;
+    }
+
+    /* =========================================================================
+       HOME ACTUAL EN PRODUCCIÓN (BLANCO ORIGINAL)
+    ========================================================================= */
     html[data-theme="current-white"] {
       --bg-canvas: #FFFFFF;
       --bg-canvas-gradient: none;
@@ -117,9 +358,13 @@
       --border-search: #E5E7EB;
       --text-primary: #0B1120;
       --text-secondary: #4B5563;
-      --text-muted: #9CA3AF;
       --bg-card-info: transparent;
       --border-card: transparent;
+      --border-card-hover: #E5E7EB;
+      --border-thumb: transparent;
+      --border-thumb-hover: transparent;
+      --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-thumb-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
       --pill-active-bg: #0B1120;
       --pill-active-text: #FFFFFF;
       --pill-idle-bg: #FFFFFF;
@@ -160,36 +405,50 @@
     }
     .theme-searchbar:hover {
       background-color: var(--bg-search-hover);
-      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.35);
-      border-color: var(--accent-gold);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45);
+      border-color: var(--accent-coastal);
     }
 
+    /* Contenedor Exterior de cada Tarjeta */
     .theme-card-body {
       background-color: var(--bg-card-info);
-      border: 1px solid var(--border-card);
+      border: 1.5px solid var(--border-card);
       transition: all 0.35s ease;
     }
-
-    html[data-theme="navy-yacht"] .listing-card:hover .theme-card-body {
-      background-color: rgba(28, 53, 94, 0.9);
-      border-color: rgba(197, 160, 89, 0.45);
-      box-shadow: 0 16px 32px -12px rgba(5, 11, 24, 0.6);
+    .listing-card:hover .theme-card-body,
+    .listing-card.theme-card-body:hover {
+      border-color: var(--border-card-hover);
+      transform: translateY(-4px);
     }
 
-    html[data-theme="navy-sand-cards"] .theme-card-body {
-      color: #0B1120;
+    /* MARCO DE LA MINIATURA FOTOGRÁFICA (Resaltado en Azul Claro) */
+    .listing-thumb {
+      border: 2px solid var(--border-thumb);
+      box-shadow: var(--shadow-thumb);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
     }
-    html[data-theme="navy-sand-cards"] .card-title {
+    .listing-card:hover .listing-thumb {
+      border-color: var(--border-thumb-hover);
+      box-shadow: var(--shadow-thumb-hover);
+    }
+
+    /* Ajustes de texto para temas de tarjetas claras (1B y P3 Split) */
+    html[data-theme="navy-sand-cards"] .card-title,
+    html[data-theme="split-editorial"] .card-title {
       color: #0B1120 !important;
     }
-    html[data-theme="navy-sand-cards"] .card-meta {
+    html[data-theme="navy-sand-cards"] .card-meta,
+    html[data-theme="split-editorial"] .card-meta {
       color: #475569 !important;
     }
     html[data-theme="navy-sand-cards"] .search-input-text {
       color: #0B1120 !important;
     }
-    html[data-theme="navy-sand-cards"] .search-label-text {
-      color: rgba(11, 17, 32, 0.65) !important;
+    html[data-theme="split-editorial"] .navbar-brand-text {
+      color: #FFFFFF !important;
+    }
+    html[data-theme="split-editorial"] .search-input-text {
+      color: #FFFFFF !important;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -201,110 +460,128 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-[#c5a059] selection:text-[#0b1120]">
+<body class="min-h-screen antialiased selection:bg-[#38bdf8] selection:text-[#060d1a]">
 
   <!-- =====================================================================
-       BARRA SUPERIOR DE LABORATORIO MARKETING (NO EXISTE EN PROD)
+       BARRA SUPERIOR DE LABORATORIO MARKETING (TODAS LAS PROPUESTAS)
   ====================================================================== -->
-  <div class="sticky top-0 z-50 border-b border-[#c5a059]/30 bg-[#070d19]/95 px-4 py-2.5 text-white backdrop-blur-xl shadow-2xl">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#c5a059]/20 border border-[#c5a059]/40 px-3 py-1 text-[10px] font-black tracking-widest text-[#e6d194] uppercase">
-          <span class="h-2 w-2 rounded-full bg-[#c5a059] animate-pulse"></span>
-          Laboratorio Marketing
-        </span>
-        <span class="text-xs font-bold text-slate-300 hidden md:inline">
-          Propuesta 1: <strong class="text-white">“Mochima Yacht Club”</strong> (Hospitalidad Costera)
-        </span>
+  <div class="sticky top-0 z-50 border-b border-[#38bdf8]/30 bg-[#030710]/95 px-4 py-3 text-white backdrop-blur-xl shadow-2xl">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2.5">
+
+      <!-- Fila 1: Título activo + Controles Auxiliares -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#38bdf8]/15 border border-[#38bdf8]/40 px-3 py-1 text-[10px] font-black tracking-widest text-[#7dd3fc] uppercase">
+            <span class="h-2 w-2 rounded-full bg-[#38bdf8] animate-ping"></span>
+            Selector de Paletas Marketing
+          </span>
+          <span id="active-palette-label" class="text-xs font-bold text-slate-200">
+            Activa: <strong class="text-[#7dd3fc]">2A · Fondo Azul Abismo (#060D1A) + Borde Miniatura Azul Claro Sky (#38BDF8)</strong>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-toggle-hero"
+            onclick="toggleHero()"
+            class="rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-3 py-1 text-[10px] font-black tracking-widest text-[#38bdf8] uppercase transition-all hover:bg-[#38bdf8]/20 cursor-pointer"
+          >
+            Hero Banner: OFF
+          </button>
+          <button
+            onclick="togglePaletteDrawer()"
+            class="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-black tracking-widest text-white uppercase transition-all hover:bg-white/20 cursor-pointer"
+          >
+            Ver Códigos HEX ▾
+          </button>
+        </div>
       </div>
 
-      <!-- Conmutador de Variantes en Vivo -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Fila 2: Botonera Completa de Todas las Propuestas -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
+        <span class="text-[9px] font-black tracking-widest text-[#38bdf8] uppercase mr-1">Nuevas (Azul Oscuro + Borde Claro):</span>
+
         <button
-          id="btn-theme-yacht"
+          id="btn-dark-navy-sky"
+          onclick="setTheme('dark-navy-sky')"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-black tracking-wider uppercase transition-all cursor-pointer bg-[#38bdf8] text-[#060d1a] shadow-[0_0_15px_rgba(56,189,248,0.5)]"
+        >
+          ★ 2A · Abismo + Borde Sky (#38BDF8)
+        </button>
+
+        <button
+          id="btn-obsidian-ice"
+          onclick="setTheme('obsidian-ice')"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          2B · Obsidiana + Borde Hielo (#60A5FA)
+        </button>
+
+        <button
+          id="btn-deep-navy-cyan"
+          onclick="setTheme('deep-navy-cyan')"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          2C · Deep Navy + Borde Cian (#22D3EE)
+        </button>
+
+        <div class="h-4 w-[1px] bg-white/20 mx-1 hidden sm:block"></div>
+        <span class="text-[9px] font-black tracking-widest text-[#c5a059] uppercase mr-1">Otras Propuestas:</span>
+
+        <button
+          id="btn-navy-yacht"
           onclick="setTheme('navy-yacht')"
-          class="rounded-full px-3.5 py-1.5 text-[11px] font-black tracking-wider uppercase transition-all bg-[#c5a059] text-[#0b1120] shadow-lg"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
         >
-          1A · Full Azul Marino (#0F1E36)
+          P1A · Mochima Yacht (#0F1E36)
         </button>
+
         <button
-          id="btn-theme-sand"
+          id="btn-navy-sand-cards"
           onclick="setTheme('navy-sand-cards')"
-          class="rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all bg-white/10 text-slate-300 hover:bg-white/20"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
         >
-          1B · Marino + Fichas Arena (#FDFCF7)
+          P1B · Marino + Cards Arena
         </button>
+
         <button
-          id="btn-theme-white"
+          id="btn-obsidian-champagne"
+          onclick="setTheme('obsidian-champagne')"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          P2 · Obsidian & Oro (#0B1120)
+        </button>
+
+        <button
+          id="btn-split-editorial"
+          onclick="setTheme('split-editorial')"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          P3 · Split (Header Navy + Cuerpo Claro)
+        </button>
+
+        <button
+          id="btn-caribe-real"
+          onclick="setTheme('caribe-real')"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
+        >
+          P4 · Caribe Real (Turquesa)
+        </button>
+
+        <button
+          id="btn-current-white"
           onclick="setTheme('current-white')"
-          class="rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all bg-white/10 text-slate-300 hover:bg-white/20"
+          class="theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20"
         >
-          Comparar: Home Actual (Blanco)
-        </button>
-
-        <div class="h-4 w-[1px] bg-white/15 mx-1 hidden sm:block"></div>
-
-        <button
-          id="btn-toggle-hero"
-          onclick="toggleHero()"
-          class="rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-3 py-1.5 text-[10px] font-black tracking-widest text-[#38bdf8] uppercase transition-all hover:bg-[#38bdf8]/20"
-        >
-          Hero Banner: OFF
-        </button>
-        <button
-          onclick="togglePaletteDrawer()"
-          class="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10px] font-black tracking-widest text-slate-200 uppercase transition-all hover:bg-white/15"
-        >
-          Ver Códigos HEX ▾
+          Actual (Blanco)
         </button>
       </div>
     </div>
 
-    <!-- Gaveta Desplegable de Especificación de Color (Mochima Yacht Club) -->
+    <!-- Gaveta Desplegable de Especificación de Color Dinámica -->
     <div id="palette-drawer" class="mx-auto mt-3 hidden max-w-7xl border-t border-white/10 pt-3 pb-1">
-      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
-          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#0F1E36] border border-white/20 shadow-inner"></div>
-          <div>
-            <p class="text-[10px] font-black text-white uppercase">#0F1E36</p>
-            <p class="text-[9px] text-slate-400">Fondo Nautical Navy</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
-          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#162A4A] border border-[#c5a059]/40 shadow-inner"></div>
-          <div>
-            <p class="text-[10px] font-black text-white uppercase">#162A4A</p>
-            <p class="text-[9px] text-slate-400">Superficie / Cards</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
-          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#C5A059] shadow-inner"></div>
-          <div>
-            <p class="text-[10px] font-black text-[#e6d194] uppercase">#C5A059</p>
-            <p class="text-[9px] text-slate-400">Oro VeneStay (Primario)</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
-          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#E6D194] shadow-inner"></div>
-          <div>
-            <p class="text-[10px] font-black text-white uppercase">#E6D194</p>
-            <p class="text-[9px] text-slate-400">Arena Dorada (Realce)</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
-          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#38BDF8] shadow-inner"></div>
-          <div>
-            <p class="text-[10px] font-black text-[#38bdf8] uppercase">#38BDF8</p>
-            <p class="text-[9px] text-slate-400">Sky Cyan Costero</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">
-          <div class="h-8 w-8 shrink-0 rounded-lg bg-[#FDFCF7] border border-white/20 shadow-inner"></div>
-          <div>
-            <p class="text-[10px] font-black text-white uppercase">#FDFCF7</p>
-            <p class="text-[9px] text-slate-400">Blanco Vela (Texto)</p>
-          </div>
-        </div>
+      <div id="swatches-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        <!-- Poblado dinámicamente según la paleta seleccionada -->
       </div>
     </div>
   </div>
@@ -322,12 +599,12 @@
               <path d="M15 50L50 20L85 50" stroke="#c5a059" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M68 35V25H75V40" fill="#c5a059" />
               <rect x="44" y="38" width="12" height="12" fill="#c5a059" opacity="0.85" />
-              <line x1="50" y1="38" x2="50" y2="50" stroke="#0F1E36" stroke-width="1.2" />
-              <line x1="44" y1="44" x2="56" y2="44" stroke="#0F1E36" stroke-width="1.2" />
+              <line x1="50" y1="38" x2="50" y2="50" stroke="#060D1A" stroke-width="1.2" />
+              <line x1="44" y1="44" x2="56" y2="44" stroke="#060D1A" stroke-width="1.2" />
               <path d="M30 60L48 78L90 35" stroke="var(--logo-check-stroke)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
-          <span class="hidden text-2xl font-black tracking-tighter sm:block" style="color: var(--text-primary)">
+          <span class="navbar-brand-text hidden text-2xl font-black tracking-tighter sm:block" style="color: var(--text-primary)">
             Vene<span class="text-[#c5a059]">Stay</span>
           </span>
         </a>
@@ -336,7 +613,7 @@
         <div class="relative mx-8 hidden max-w-xl grow lg:flex">
           <div class="theme-searchbar flex w-full items-center rounded-full">
             <div class="flex-1 cursor-text border-r px-5 py-2.5" style="border-color: var(--border-nav)">
-              <label class="search-label-text block text-[10px] font-black tracking-wider uppercase" style="color: var(--accent-gold)">
+              <label class="search-label-text block text-[10px] font-black tracking-wider uppercase" style="color: var(--accent-coastal)">
                 Destino
               </label>
               <input
@@ -349,7 +626,7 @@
               />
             </div>
             <div class="relative flex-1 cursor-pointer px-5 py-2.5">
-              <p class="search-label-text text-[10px] font-black tracking-wider uppercase" style="color: var(--accent-gold)">
+              <p class="search-label-text text-[10px] font-black tracking-wider uppercase" style="color: var(--accent-coastal)">
                 Estancia
               </p>
               <p class="search-input-text truncate text-sm font-medium opacity-75" style="color: var(--text-secondary)">
@@ -370,17 +647,17 @@
         <!-- Acciones de Usuario -->
         <div class="flex items-center space-x-3">
           <button
-            class="hidden items-center space-x-2 rounded-full border px-4 py-2 text-xs font-black tracking-wider uppercase transition sm:flex"
+            class="navbar-brand-text hidden items-center space-x-2 rounded-full border px-4 py-2 text-xs font-black tracking-wider uppercase transition sm:flex"
             style="border-color: var(--border-search); color: var(--text-secondary); background-color: rgba(255,255,255,0.03)"
           >
             <span>Ser Anfitrión</span>
           </button>
 
           <button
-            class="flex items-center space-x-2.5 rounded-full border p-2 px-3 shadow-sm transition-all hover:border-[#c5a059]"
+            class="flex items-center space-x-2.5 rounded-full border p-2 px-3 shadow-sm transition-all"
             style="background-color: var(--bg-search); border-color: var(--border-search)"
           >
-            <svg class="h-5 w-5" style="color: var(--text-secondary)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="h-5 w-5" style="color: var(--accent-coastal)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
             </svg>
             <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#c5a059] text-xs font-black text-[#0b1120]">
@@ -392,11 +669,10 @@
 
       <!-- Barra de Categorías / Ciudades -->
       <div class="no-scrollbar mt-2 flex items-center space-x-4 overflow-x-auto border-t py-4" style="border-color: var(--border-nav)">
-        <!-- Todos (Activo) -->
         <button
           id="city-All"
           onclick="setCity('All')"
-          class="city-pill flex items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase transition-all duration-300 scale-105 shadow-xl"
+          class="city-pill flex items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase transition-all duration-300 scale-105 shadow-xl cursor-pointer"
           style="background-color: var(--pill-active-bg); border-color: var(--pill-active-bg); color: var(--pill-active-text);"
         >
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -405,20 +681,18 @@
           <span>Todos</span>
         </button>
 
-        <!-- Lechería (Disponible) -->
         <button
           id="city-Lecheria"
           onclick="setCity('Lecheria')"
-          class="city-pill flex items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase transition-all duration-300 hover:border-[#c5a059]"
+          class="city-pill flex items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase transition-all duration-300 cursor-pointer"
           style="background-color: var(--pill-idle-bg); border-color: var(--pill-idle-border); color: var(--pill-idle-text);"
         >
-          <svg class="h-5 w-5 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="h-5 w-5" style="color: var(--accent-coastal)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>
           </svg>
           <span>Lechería</span>
         </button>
 
-        <!-- Ciudades Próximamente -->
         <button disabled class="relative flex cursor-not-allowed items-center space-x-2 rounded-full border-2 px-6 py-3 text-xs font-black tracking-widest whitespace-nowrap uppercase" style="background-color: var(--pill-disabled-bg); border-color: transparent; color: var(--pill-disabled-text);">
           <span class="absolute -top-1 -right-1 z-10 rounded-full bg-amber-500 px-1.5 py-0.5 text-[6px] font-black tracking-tighter text-[#0b1120] shadow-sm">PRÓXIMAMENTE</span>
           <span>Caracas</span>
@@ -446,18 +720,18 @@
   <main class="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 lg:px-8">
 
     <!-- HERO BANNER (Conmutable desde la barra de Marketing) -->
-    <div id="hero-banner" class="group relative mb-16 hidden min-h-[60vh] items-center overflow-hidden rounded-[40px] border-4 border-[#c5a059]/30 shadow-2xl">
-      <div class="absolute inset-0 bg-[#091324]">
+    <div id="hero-banner" class="group relative mb-16 hidden min-h-[60vh] items-center overflow-hidden rounded-[40px] border-2 shadow-2xl" style="border-color: var(--border-thumb); box-shadow: var(--shadow-thumb);">
+      <div class="absolute inset-0 bg-[#040914]">
         <img
           src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=80"
           alt="Luxury Venezuela"
           class="h-full w-full object-cover opacity-45 transition-transform duration-1000 group-hover:scale-105"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0F1E36]/95 via-[#0F1E36]/60 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#060D1A]/95 via-[#060D1A]/65 to-transparent"></div>
       </div>
 
       <div class="relative flex w-full max-w-3xl flex-col justify-center p-8 md:p-16">
-        <div class="mb-6 flex items-center space-x-2 text-xs font-black tracking-[0.4em] text-[#e6d194] uppercase">
+        <div class="mb-6 flex items-center space-x-2 text-xs font-black tracking-[0.4em] uppercase" style="color: var(--accent-coastal)">
           <span>✦ Experiencias Costeras Verificadas</span>
         </div>
         <h2 class="mb-6 text-4xl leading-[1.12] font-black tracking-tight text-white md:text-6xl uppercase">
@@ -475,7 +749,7 @@
           >
             Explorar alojamientos →
           </a>
-          <button class="rounded-full border border-white/40 bg-white/5 px-6 py-4 font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/15">
+          <button class="rounded-full border px-6 py-4 font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/15" style="border-color: var(--border-thumb)">
             ¿Cómo protegemos tu reserva?
           </button>
         </div>
@@ -486,8 +760,8 @@
     <div id="listings-grid" class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
       <div>
         <div class="mb-2.5 flex items-center space-x-2.5">
-          <div class="h-[2px] w-8 bg-[#c5a059]"></div>
-          <span class="text-[11px] font-black tracking-[0.25em] uppercase text-[#c5a059]">
+          <div class="h-[2px] w-8" style="background-color: var(--accent-coastal)"></div>
+          <span class="text-[11px] font-black tracking-[0.25em] uppercase" style="color: var(--accent-coastal)">
             Nuestra Selección · Costa Oriental
           </span>
         </div>
@@ -495,7 +769,7 @@
           Propiedades Destacadas
         </h1>
         <p class="mt-2 flex items-center gap-2 text-xs font-bold tracking-widest uppercase" style="color: var(--text-secondary)">
-          <span class="inline-block h-2 w-2 rounded-full bg-[#38bdf8]"></span>
+          <span class="inline-block h-2 w-2 rounded-full" style="background-color: var(--accent-coastal)"></span>
           Explorando <span id="listings-count">4</span> estancias verificadas en Lechería
         </p>
       </div>
@@ -506,7 +780,7 @@
           class="hidden sm:flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-xs font-bold"
           style="background-color: var(--shield-btn-bg); border-color: var(--shield-btn-border); color: var(--text-secondary)"
         >
-          <span class="text-[#c5a059] font-black">20/80</span>
+          <span class="font-black" style="color: var(--accent-coastal)">20/80</span>
           <span>Reserva hoy con 20% · 80% en Check-in</span>
         </div>
         <button
@@ -521,21 +795,23 @@
       </div>
     </div>
 
-    <!-- GRILLA DE PROPIEDADES (Clon 1:1 de ListingCard con realce Azul Marino) -->
+    <!-- ===================================================================
+         GRILLA DE PROPIEDADES CON BORDE DE MINIATURA EN AZUL CLARO (.listing-thumb)
+    ==================================================================== -->
     <div id="cards-container" class="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
 
       <!-- CARD 1: Penthouse Vista Bahía $90 -->
-      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Penthouse Vista Bahía Lechería">
-        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-3 theme-card-body" data-title="Penthouse Vista Bahía Lechería">
+        <div class="listing-thumb relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900">
           <img
             src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80"
             alt="Penthouse Vista Bahía"
             class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#040914]/85 via-transparent to-transparent opacity-65 transition-opacity duration-500 group-hover:opacity-90"></div>
 
           <!-- Botón Favorito -->
-          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#060D1A]/70 p-2.5 text-white border border-white/20 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
@@ -546,8 +822,8 @@
             <div class="flex items-center gap-1 rounded-lg bg-amber-400/95 px-2.5 py-1 text-[10px] font-black text-[#0b1120] shadow-md">
               <span>🔥</span> Muy solicitado
             </div>
-            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
-              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <div class="flex items-center rounded-lg border px-2.5 py-1 shadow-md backdrop-blur-md bg-[#060D1A]/90" style="border-color: var(--border-thumb)">
+              <svg class="mr-1.5 h-3.5 w-3.5" style="color: var(--accent-coastal)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
               <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
@@ -556,13 +832,13 @@
 
           <!-- CTA Hover -->
           <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+            <div class="w-full rounded-xl py-3 text-center text-[10px] font-black tracking-[0.2em] uppercase shadow-2xl" style="background-color: var(--pill-active-bg); color: var(--pill-active-text)">
               Explorar Estancia
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+        <div class="flex flex-col space-y-1.5 px-1.5 pt-3.5 pb-1">
           <div class="flex items-start justify-between gap-2">
             <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
               Penthouse Vista Bahía
@@ -580,7 +856,7 @@
           </div>
 
           <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
-            6 huéspedes · 3 hab · 3 camas · <span class="text-[#38bdf8]">Planta Eléctrica</span>
+            6 huéspedes · 3 hab · 3 camas · <span style="color: var(--accent-coastal)">Planta Eléctrica</span>
           </p>
 
           <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
@@ -589,8 +865,8 @@
               <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
             </div>
             <span
-              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
-              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase border"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text); border-color: var(--border-card)"
             >
               Reserva con $18 (20%)
             </span>
@@ -599,24 +875,24 @@
       </article>
 
       <!-- CARD 2: Casa Bote Exclusiva $300 -->
-      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Casa Bote Exclusiva Muelle Privado Lechería">
-        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-3 theme-card-body" data-title="Casa Bote Exclusiva Muelle Privado Lechería">
+        <div class="listing-thumb relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900">
           <img
             src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80"
             alt="Casa Bote Exclusiva"
             class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#040914]/85 via-transparent to-transparent opacity-65 transition-opacity duration-500 group-hover:opacity-90"></div>
 
-          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#060D1A]/70 p-2.5 text-white border border-white/20 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
           </button>
 
           <div class="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-2">
-            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
-              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <div class="flex items-center rounded-lg border px-2.5 py-1 shadow-md backdrop-blur-md bg-[#060D1A]/90" style="border-color: var(--border-thumb)">
+              <svg class="mr-1.5 h-3.5 w-3.5" style="color: var(--accent-coastal)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
               <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
@@ -624,13 +900,13 @@
           </div>
 
           <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+            <div class="w-full rounded-xl py-3 text-center text-[10px] font-black tracking-[0.2em] uppercase shadow-2xl" style="background-color: var(--pill-active-bg); color: var(--pill-active-text)">
               Explorar Estancia
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+        <div class="flex flex-col space-y-1.5 px-1.5 pt-3.5 pb-1">
           <div class="flex items-start justify-between gap-2">
             <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
               Casa Bote Exclusiva · Muelle Privado
@@ -648,7 +924,7 @@
           </div>
 
           <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
-            10 huéspedes · 4 hab · 6 camas · <span class="text-[#38bdf8]">Planta 100%</span>
+            10 huéspedes · 4 hab · 6 camas · <span style="color: var(--accent-coastal)">Planta 100%</span>
           </p>
 
           <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
@@ -657,8 +933,8 @@
               <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
             </div>
             <span
-              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
-              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase border"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text); border-color: var(--border-card)"
             >
               Reserva con $60 (20%)
             </span>
@@ -667,24 +943,24 @@
       </article>
 
       <!-- CARD 3: Suite Marina Golf $120 -->
-      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Suite Marina Canales El Morro Lechería">
-        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-3 theme-card-body" data-title="Suite Marina Canales El Morro Lechería">
+        <div class="listing-thumb relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900">
           <img
             src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"
             alt="Suite Marina Canales"
             class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#040914]/85 via-transparent to-transparent opacity-65 transition-opacity duration-500 group-hover:opacity-90"></div>
 
-          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#060D1A]/70 p-2.5 text-white border border-white/20 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
           </button>
 
           <div class="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-2">
-            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
-              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <div class="flex items-center rounded-lg border px-2.5 py-1 shadow-md backdrop-blur-md bg-[#060D1A]/90" style="border-color: var(--border-thumb)">
+              <svg class="mr-1.5 h-3.5 w-3.5" style="color: var(--accent-coastal)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
               <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
@@ -692,13 +968,13 @@
           </div>
 
           <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+            <div class="w-full rounded-xl py-3 text-center text-[10px] font-black tracking-[0.2em] uppercase shadow-2xl" style="background-color: var(--pill-active-bg); color: var(--pill-active-text)">
               Explorar Estancia
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+        <div class="flex flex-col space-y-1.5 px-1.5 pt-3.5 pb-1">
           <div class="flex items-start justify-between gap-2">
             <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
               Suite Marina · Canales El Morro
@@ -716,7 +992,7 @@
           </div>
 
           <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
-            4 huéspedes · 2 hab · 2 camas · <span class="text-[#38bdf8]">Pet Friendly</span>
+            4 huéspedes · 2 hab · 2 camas · <span style="color: var(--accent-coastal)">Pet Friendly</span>
           </p>
 
           <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
@@ -725,8 +1001,8 @@
               <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
             </div>
             <span
-              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
-              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase border"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text); border-color: var(--border-card)"
             >
               Reserva con $24 (20%)
             </span>
@@ -735,16 +1011,16 @@
       </article>
 
       <!-- CARD 4: Terraza Sunset Playa Mansa $75 -->
-      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-2.5 theme-card-body" data-title="Terraza Sunset Playa Mansa Lechería">
-        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-lg transition-all duration-500 group-hover:shadow-2xl">
+      <article class="listing-card group flex cursor-pointer flex-col rounded-3xl p-3 theme-card-body" data-title="Terraza Sunset Playa Mansa Lechería">
+        <div class="listing-thumb relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900">
           <img
             src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=900&q=80"
             alt="Terraza Sunset Playa Mansa"
             class="h-full w-full object-cover transition duration-700 group-hover:scale-110"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#091324]/80 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-90"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#040914]/85 via-transparent to-transparent opacity-65 transition-opacity duration-500 group-hover:opacity-90"></div>
 
-          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#0F1E36]/60 p-2.5 text-white border border-white/15 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
+          <button class="absolute top-3.5 right-3.5 z-10 rounded-full bg-[#060D1A]/70 p-2.5 text-white border border-white/20 backdrop-blur-md transition-all hover:bg-white hover:text-red-500">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
@@ -754,8 +1030,8 @@
             <div class="flex items-center gap-1 rounded-lg bg-amber-400/95 px-2.5 py-1 text-[10px] font-black text-[#0b1120] shadow-md">
               <span>🔥</span> Muy solicitado
             </div>
-            <div class="flex items-center rounded-lg border border-[#c5a059]/40 bg-[#0F1E36]/90 px-2.5 py-1 shadow-md backdrop-blur-md">
-              <svg class="mr-1.5 h-3.5 w-3.5 text-[#c5a059]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <div class="flex items-center rounded-lg border px-2.5 py-1 shadow-md backdrop-blur-md bg-[#060D1A]/90" style="border-color: var(--border-thumb)">
+              <svg class="mr-1.5 h-3.5 w-3.5" style="color: var(--accent-coastal)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
               <span class="text-[9px] font-black tracking-widest text-white uppercase">Verificado</span>
@@ -763,13 +1039,13 @@
           </div>
 
           <div class="absolute right-3.5 bottom-3.5 left-3.5 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div class="w-full rounded-xl bg-[#c5a059] py-3 text-center text-[10px] font-black tracking-[0.2em] text-[#0b1120] uppercase shadow-2xl">
+            <div class="w-full rounded-xl py-3 text-center text-[10px] font-black tracking-[0.2em] uppercase shadow-2xl" style="background-color: var(--pill-active-bg); color: var(--pill-active-text)">
               Explorar Estancia
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col space-y-1.5 px-2 pt-3.5 pb-1">
+        <div class="flex flex-col space-y-1.5 px-1.5 pt-3.5 pb-1">
           <div class="flex items-start justify-between gap-2">
             <h3 class="card-title line-clamp-1 text-lg leading-tight font-black tracking-tight" style="color: var(--text-primary)">
               Terraza Sunset · Playa Mansa
@@ -787,7 +1063,7 @@
           </div>
 
           <p class="card-meta text-[11px] font-semibold" style="color: var(--text-secondary)">
-            4 huéspedes · 2 hab · 2 camas · <span class="text-[#38bdf8]">Vista al Mar</span>
+            4 huéspedes · 2 hab · 2 camas · <span style="color: var(--accent-coastal)">Vista al Mar</span>
           </p>
 
           <div class="flex items-baseline justify-between pt-2 border-t border-white/10 mt-1">
@@ -796,8 +1072,8 @@
               <span class="card-meta text-[11px] font-bold" style="color: var(--text-secondary)">/ noche</span>
             </div>
             <span
-              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase"
-              style="background-color: var(--price-badge-bg); color: var(--price-badge-text)"
+              class="rounded-md px-2 py-0.5 text-[10px] font-black uppercase border"
+              style="background-color: var(--price-badge-bg); color: var(--price-badge-text); border-color: var(--border-card)"
             >
               Reserva con $15 (20%)
             </span>
@@ -808,9 +1084,8 @@
     </div>
   </main>
 
-  <!-- FOOTER + BANNER DE ANFITRIONES (Clon de Home.tsx) -->
-  <footer class="relative overflow-hidden bg-[#091324] px-4 pt-20 pb-12 border-t border-[#c5a059]/20">
-    <!-- Host Banner -->
+  <!-- FOOTER + BANNER DE ANFITRIONES -->
+  <footer class="relative overflow-hidden bg-[#040914] px-4 pt-20 pb-12 border-t" style="border-color: var(--border-nav)">
     <div class="mx-auto mb-20 max-w-7xl">
       <div class="group relative flex flex-col items-center justify-between gap-10 overflow-hidden rounded-[40px] bg-gradient-to-r from-[#c5a059] via-[#d9b866] to-[#c5a059] p-8 shadow-2xl md:flex-row md:p-16">
         <div class="relative z-10 max-w-xl text-center md:text-left">
@@ -823,7 +1098,7 @@
         </div>
         <a
           href="#registrar"
-          class="relative z-10 inline-block rounded-2xl bg-[#0F1E36] px-10 py-5 text-sm font-black tracking-widest text-white uppercase shadow-xl transition-all hover:scale-105"
+          class="relative z-10 inline-block rounded-2xl bg-[#060D1A] px-10 py-5 text-sm font-black tracking-widest text-white uppercase shadow-xl transition-all hover:scale-105"
         >
           Registrar Propiedad
         </a>
@@ -863,28 +1138,147 @@
 
     <div class="mx-auto mt-16 flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 md:flex-row">
       <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">
-        © 2026 VeneStay · Prototipo de Validación Marketing (Propuesta 1: Mochima Yacht Club)
+        © 2026 VeneStay · Laboratorio Interactivo de Paletas Marketing
       </p>
     </div>
   </footer>
 
-  <!-- SCRIPTS INTERACTIVOS DEL PROTOTIPO -->
+  <!-- SCRIPTS INTERACTIVOS DEL LABORATORIO DE PALETAS -->
   <script>
+    const PALETTE_META = {
+      'dark-navy-sky': {
+        label: '2A · Fondo Azul Abismo (#060D1A) + Borde Miniatura Azul Claro Sky (#38BDF8)',
+        swatches: [
+          { hex: '#060D1A', name: 'Fondo Azul Abismo' },
+          { hex: '#0B172A', name: 'Superficie Card' },
+          { hex: '#38BDF8', name: 'Borde Miniatura Sky' },
+          { hex: '#7DD3FC', name: 'Borde Hover Glow' },
+          { hex: '#C5A059', name: 'Oro VeneStay' },
+          { hex: '#FFFFFF', name: 'Texto Principal' },
+        ]
+      },
+      'obsidian-ice': {
+        label: '2B · Fondo Obsidiana (#050A14) + Borde Miniatura Azul Hielo (#60A5FA)',
+        swatches: [
+          { hex: '#050A14', name: 'Fondo Obsidiana' },
+          { hex: '#0C1628', name: 'Superficie Card' },
+          { hex: '#60A5FA', name: 'Borde Azul Hielo' },
+          { hex: '#BFDBFE', name: 'Borde Hover Cristal' },
+          { hex: '#C5A059', name: 'Oro VeneStay' },
+          { hex: '#F8FAFC', name: 'Texto Principal' },
+        ]
+      },
+      'deep-navy-cyan': {
+        label: '2C · Fondo Deep Navy (#071120) + Borde Miniatura Cian Luminoso (#22D3EE)',
+        swatches: [
+          { hex: '#071120', name: 'Fondo Deep Navy' },
+          { hex: '#0E1E38', name: 'Superficie Card' },
+          { hex: '#22D3EE', name: 'Borde Cian Claro' },
+          { hex: '#67E8F9', name: 'Borde Hover Cian' },
+          { hex: '#C5A059', name: 'Oro VeneStay' },
+          { hex: '#FFFFFF', name: 'Texto Principal' },
+        ]
+      },
+      'navy-yacht': {
+        label: 'P1A · Mochima Yacht Club (#0F1E36 + Bordes Dorados #C5A059)',
+        swatches: [
+          { hex: '#0F1E36', name: 'Fondo Nautical Navy' },
+          { hex: '#162A4A', name: 'Superficie Midnight' },
+          { hex: '#C5A059', name: 'Borde & Oro Marca' },
+          { hex: '#E6D194', name: 'Arena Dorada' },
+          { hex: '#38BDF8', name: 'Acento Costero' },
+          { hex: '#FFFFFF', name: 'Texto Principal' },
+        ]
+      },
+      'navy-sand-cards': {
+        label: 'P1B · Fondo Marino (#0F1E36) + Fichas Arena Clara (#FDFCF7) con Borde Azul Claro',
+        swatches: [
+          { hex: '#0F1E36', name: 'Fondo Nautical Navy' },
+          { hex: '#FDFCF7', name: 'Superficie Ficha Arena' },
+          { hex: '#38BDF8', name: 'Borde Miniatura Sky' },
+          { hex: '#0284C7', name: 'Acento Oceánico' },
+          { hex: '#C5A059', name: 'Oro VeneStay' },
+          { hex: '#0B1120', name: 'Texto en Tarjeta' },
+        ]
+      },
+      'obsidian-champagne': {
+        label: 'P2 · Obsidian & Champagne (ADN Nativo #0B1120 + Oro #C5A059 + Ámbar #F59E0B)',
+        swatches: [
+          { hex: '#0B1120', name: 'Brand Navy' },
+          { hex: '#131C31', name: 'Superficie Slate' },
+          { hex: '#C5A059', name: 'Borde Miniatura Oro' },
+          { hex: '#F59E0B', name: 'Acento Ámbar VIP' },
+          { hex: '#FDFCF7', name: 'Blanco Champagne' },
+          { hex: '#94A3B8', name: 'Texto Secundario' },
+        ]
+      },
+      'split-editorial': {
+        label: 'P3 · Split Editorial (Cabecera Navy #0D1B2A + Catálogo Claro #F8FAFC + Borde Azul)',
+        swatches: [
+          { hex: '#0D1B2A', name: 'Cabecera Oxford Navy' },
+          { hex: '#F8FAFC', name: 'Fondo Catálogo Claro' },
+          { hex: '#0284C7', name: 'Borde Miniatura Azul' },
+          { hex: '#38BDF8', name: 'Borde Hover Sky' },
+          { hex: '#C5A059', name: 'Oro VeneStay' },
+          { hex: '#0D1B2A', name: 'Texto Principal' },
+        ]
+      },
+      'caribe-real': {
+        label: 'P4 · Caribe Real (Fondo #0A192F + Borde Turquesa Esmeralda #2DD4BF + Oro)',
+        swatches: [
+          { hex: '#0A192F', name: 'Deep Ocean Navy' },
+          { hex: '#112240', name: 'Superficie Card' },
+          { hex: '#2DD4BF', name: 'Borde Turquesa Claro' },
+          { hex: '#5EEAD4', name: 'Borde Hover Mint' },
+          { hex: '#C5A059', name: 'Oro VeneStay' },
+          { hex: '#E6F1FF', name: 'Texto Principal' },
+        ]
+      },
+      'current-white': {
+        label: 'Home Actual en Producción (Lienzo Blanco #FFFFFF + Textos #0B1120)',
+        swatches: [
+          { hex: '#FFFFFF', name: 'Fondo Blanco' },
+          { hex: '#F9FAFB', name: 'Buscador Gris Claro' },
+          { hex: '#0B1120', name: 'Texto Brand Navy' },
+          { hex: '#C5A059', name: 'Acento Dorado' },
+          { hex: '#4B5563', name: 'Texto Secundario' },
+          { hex: '#E5E7EB', name: 'Bordes Neutros' },
+        ]
+      }
+    };
+
+    function renderSwatches(themeName) {
+      const meta = PALETTE_META[themeName];
+      if (!meta) return;
+      document.getElementById('active-palette-label').innerHTML =
+        'Activa: <strong class="text-[#7dd3fc]">' + meta.label + '</strong>';
+
+      const grid = document.getElementById('swatches-grid');
+      grid.innerHTML = meta.swatches.map(function (s) {
+        return (
+          '<div class="flex items-center gap-2.5 rounded-xl bg-white/5 p-2 border border-white/10">' +
+            '<div class="h-8 w-8 shrink-0 rounded-lg border border-white/25 shadow-inner" style="background-color:' + s.hex + '"></div>' +
+            '<div>' +
+              '<p class="text-[10px] font-black text-white uppercase">' + s.hex + '</p>' +
+              '<p class="text-[9px] text-slate-400">' + s.name + '</p>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
     function setTheme(themeName) {
       document.documentElement.setAttribute('data-theme', themeName);
+      renderSwatches(themeName);
 
-      const buttons = {
-        'navy-yacht': document.getElementById('btn-theme-yacht'),
-        'navy-sand-cards': document.getElementById('btn-theme-sand'),
-        'current-white': document.getElementById('btn-theme-white'),
-      };
-
-      Object.keys(buttons).forEach((key) => {
-        const btn = buttons[key];
+      const allThemes = Object.keys(PALETTE_META);
+      allThemes.forEach(function (key) {
+        const btn = document.getElementById('btn-' + key);
+        if (!btn) return;
         if (key === themeName) {
-          btn.className = 'rounded-full px-3.5 py-1.5 text-[11px] font-black tracking-wider uppercase transition-all bg-[#c5a059] text-[#0b1120] shadow-lg';
+          btn.className = 'theme-btn rounded-full px-3 py-1.5 text-[10px] font-black tracking-wider uppercase transition-all cursor-pointer bg-[#38bdf8] text-[#060d1a] shadow-[0_0_15px_rgba(56,189,248,0.5)]';
         } else {
-          btn.className = 'rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all bg-white/10 text-slate-300 hover:bg-white/20';
+          btn.className = 'theme-btn rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer bg-white/10 text-slate-300 hover:bg-white/20';
         }
       });
     }
@@ -897,12 +1291,12 @@
         hero.classList.remove('hidden');
         hero.classList.add('flex');
         btn.textContent = 'Hero Banner: ON';
-        btn.classList.add('bg-[#38bdf8]', 'text-[#0b1120]');
+        btn.classList.add('bg-[#38bdf8]', 'text-[#060d1a]');
       } else {
         hero.classList.add('hidden');
         hero.classList.remove('flex');
         btn.textContent = 'Hero Banner: OFF';
-        btn.classList.remove('bg-[#38bdf8]', 'text-[#0b1120]');
+        btn.classList.remove('bg-[#38bdf8]', 'text-[#060d1a]');
       }
     }
 
@@ -935,7 +1329,7 @@
       const normalized = query.toLowerCase().trim();
       const cards = document.querySelectorAll('.listing-card');
       let visible = 0;
-      cards.forEach((card) => {
+      cards.forEach(function (card) {
         const title = (card.getAttribute('data-title') || '').toLowerCase();
         if (!normalized || title.includes(normalized)) {
           card.style.display = 'flex';
@@ -946,7 +1340,9 @@
       });
       document.getElementById('listings-count').textContent = String(visible);
     }
+
+    // Inicializar swatches de la paleta 2A por defecto
+    renderSwatches('dark-navy-sky');
   </script>
 </body>
 </html>
-

@@ -11,6 +11,9 @@ import {
   Calendar,
   User,
   Building2,
+  Link2,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -21,6 +24,7 @@ import {
   getListingReviews,
   createConciergeReview,
   deleteConciergeReview,
+  createMagicLinkReviewSession,
 } from '@/services/review-service';
 import { MIN_REVIEWS_FOR_RATING } from '@/features/listings/utils/reviews';
 
@@ -75,6 +79,9 @@ const ConciergeReviewsPanel: React.FC<ConciergeReviewsPanelProps> = ({
   const [reviews, setReviews] = useState<(Review & { id: string })[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [isGeneratingLink, setIsGeneratingLink] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [lastGeneratedUrl, setLastGeneratedUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialListingId) {
@@ -103,8 +110,35 @@ const ConciergeReviewsPanel: React.FC<ConciergeReviewsPanelProps> = ({
   useEffect(() => {
     if (selectedListingId) {
       fetchReviews(selectedListingId);
+      setLastGeneratedUrl(null);
+      setCopiedLink(false);
     }
   }, [selectedListingId, fetchReviews]);
+
+  const handleCopyMagicLink = async () => {
+    if (!selectedListingId) {
+      toast.error('Selecciona primero una propiedad de la lista');
+      return;
+    }
+    setIsGeneratingLink(true);
+    try {
+      const { url } = await createMagicLinkReviewSession({
+        propertyId: selectedListingId,
+        guestName: guestName.trim() || undefined,
+        adminUid,
+      });
+      await navigator.clipboard.writeText(url);
+      setLastGeneratedUrl(url);
+      setCopiedLink(true);
+      toast.success('¡Link de reseña copiado! Pégalo en el WhatsApp del huésped.');
+      setTimeout(() => setCopiedLink(false), 4000);
+    } catch (error) {
+      console.error('Error al generar link mágico de reseña:', error);
+      toast.error('No se pudo generar el link de reseña. Verifica tus permisos de administrador.');
+    } finally {
+      setIsGeneratingLink(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,15 +230,41 @@ const ConciergeReviewsPanel: React.FC<ConciergeReviewsPanelProps> = ({
         </div>
 
         {selectedListing && (
-          <a
-            href={`/listing/${selectedListing.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-xs font-black tracking-widest text-white uppercase transition-all hover:border-[#c5a059] hover:bg-[#c5a059] hover:text-[#0b1120]"
-          >
-            Ver Propiedad Pública
-            <ExternalLink className="h-4 w-4" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyMagicLink}
+              disabled={isGeneratingLink}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#c5a059] px-5 py-3 text-xs font-black tracking-widest text-[#0b1120] uppercase shadow-lg transition-all hover:bg-[#d4b06a] active:scale-[0.98] disabled:opacity-50"
+            >
+              {isGeneratingLink ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generando Link...
+                </>
+              ) : copiedLink ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  ¡Link Copiado!
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-4 w-4" />
+                  Copiar Link para Huésped
+                </>
+              )}
+            </button>
+
+            <a
+              href={`/listing/${selectedListing.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-xs font-black tracking-widest text-white uppercase transition-all hover:border-[#c5a059] hover:bg-[#c5a059] hover:text-[#0b1120]"
+            >
+              Ver Propiedad Pública
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
         )}
       </div>
 
@@ -242,6 +302,32 @@ const ConciergeReviewsPanel: React.FC<ConciergeReviewsPanelProps> = ({
             );
           })}
         </select>
+
+        {lastGeneratedUrl && (
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#c5a059]/40 bg-[#c5a059]/10 px-4 py-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-black tracking-widest text-[#0b1120] uppercase">
+                Link Mágico de Reseña sin Login (listo para pegar en WhatsApp):
+              </p>
+              <p className="truncate font-mono text-xs font-bold text-[#0b1120]/80">
+                {lastGeneratedUrl}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(lastGeneratedUrl);
+                setCopiedLink(true);
+                toast.success('Link copiado nuevamente al portapapeles');
+                setTimeout(() => setCopiedLink(false), 3000);
+              }}
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0b1120] px-4 py-2 text-[11px] font-black tracking-wider text-[#c5a059] uppercase transition-colors hover:bg-[#162038]"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copiar de nuevo
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Grid Principal: Izquierda Formulario Concierge / Derecha Estado + Reseñas Publicadas */}
@@ -464,7 +550,9 @@ const ConciergeReviewsPanel: React.FC<ConciergeReviewsPanelProps> = ({
                               <ShieldCheck className="h-3 w-3 text-[#c5a059]" />
                               {rev.source === 'whatsapp_concierge'
                                 ? 'WhatsApp Concierge'
-                                : 'Verificada'}
+                                : rev.source === 'magic_link'
+                                  ? 'Link Huésped'
+                                  : 'Verificada'}
                             </span>
                           </div>
                           <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase">
