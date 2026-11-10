@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Star, MessageCircle } from 'lucide-react';
 import ReviewCard from '@/features/reviews/components/ReviewCard';
 import ReviewForm from '@/features/reviews/components/ReviewForm';
@@ -34,9 +34,19 @@ export const ListingReviews: React.FC<ListingReviewsProps> = ({
   onReviewSubmitted,
 }) => {
   const reviewSummary = getListingReviewSummary({ rating, reviewsCount }, reviews);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (activeReviewSession && sectionRef.current) {
+      const timer = setTimeout(() => {
+        sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [activeReviewSession]);
 
   return (
-    <div className="space-y-10 border-t border-gray-100 pt-12">
+    <div id="listing-reviews-section" ref={sectionRef} className="space-y-10 border-t border-gray-100 pt-12">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <h3 className="text-brand-navy flex items-center text-2xl font-black">
           <span className="bg-brand-navy text-brand-500 mr-3 flex h-8 w-8 items-center justify-center rounded-lg text-sm">
@@ -62,12 +72,17 @@ export const ListingReviews: React.FC<ListingReviewsProps> = ({
         </div>
       </div>
 
-      {activeReviewSession && (
+      {activeReviewSession && activeReviewSession.id && (
         <ReviewForm
           listingId={listingId}
-          guestId={user?.uid || ''}
-          guestName={profileData?.displayName || 'Huésped'}
+          guestId={activeReviewSession.guestId || user?.uid || ''}
+          guestName={activeReviewSession.guestName || profileData?.displayName || ''}
           reviewSessionId={activeReviewSession.id}
+          source={
+            activeReviewSession.channel === 'whatsapp_magic_link' || !user
+              ? 'magic_link'
+              : 'web_verified'
+          }
           onSuccess={() => {
             setActiveReviewSession(null);
             onReviewSubmitted();

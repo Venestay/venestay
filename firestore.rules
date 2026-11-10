@@ -123,30 +123,40 @@ service cloud.firestore {
              data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 2000;
     }
 
+    function isValidMagicLinkReview(data) {
+      return data.keys().hasAll(['listingId', 'guestId', 'guestName', 'rating', 'comment', 'createdAt', 'reviewSessionId', 'source']) &&
+             data.source == 'magic_link' &&
+             data.listingId is string && data.listingId.size() <= 128 &&
+             data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 100 &&
+             (data.rating is int || data.rating is float) && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 2000;
+    }
+
     // --- match Blocks ---
 
     // Review Sessions (Token of trust)
     match /reviewSessions/{sessionId} {
-      allow read: if isSignedIn() && (resource.data.guestId == request.auth.uid || isAdmin());
+      allow get: if true;
+      allow list: if isSignedIn() && (resource.data.guestId == request.auth.uid || isAdmin());
       allow create: if isSignedIn() && isAdmin(); // Only system/admin creates sessions
-      allow update: if isSignedIn() && (
-        (resource.data.guestId == request.auth.uid && incoming().status == 'SUBMITTED' && 
-         incoming().diff(existing()).affectedKeys().hasOnly(['status'])) ||
-        isAdmin()
-      );
+      allow update: if (existing().status == 'PENDING' && incoming().status == 'SUBMITTED' && 
+                        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                       (isSignedIn() && isAdmin());
     }
 
     // Reviews (Publicly readable, restricted writing)
     match /reviews/{reviewId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-                    (isAdmin() && isValidConciergeReview(incoming())) ||
-                    (isValidReview(incoming()) && 
+      allow create: if (isSignedIn() && isAdmin() && isValidConciergeReview(incoming())) ||
+                    (isSignedIn() && isValidReview(incoming()) && 
                      // Verify the session exists, is pending, and belongs to the user
                      exists(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)) &&
                      get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.status == 'PENDING' &&
-                     get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.guestId == request.auth.uid)
-                  );
+                     get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.guestId == request.auth.uid) ||
+                    (isValidMagicLinkReview(incoming()) &&
+                     exists(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)) &&
+                     get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.status == 'PENDING' &&
+                     get(/databases/$(database)/documents/reviewSessions/$(incoming().reviewSessionId)).data.propertyId == incoming().listingId);
       allow update, delete: if isAdmin();
     }
 
@@ -171,7 +181,10 @@ service cloud.firestore {
       allow create: if isSignedIn() && 
                     (incoming().hostId == request.auth.uid || isAdmin()) && 
                     isValidListing(incoming());
-      allow update: if (isAdmin() || isOwnerOfListing(listingId)) && isValidListing(incoming());
+      allow update: if ((isAdmin() || isOwnerOfListing(listingId)) && isValidListing(incoming())) ||
+                    (incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'reviewsCount', 'updatedAt']) &&
+                     (incoming().rating is int || incoming().rating is float) && incoming().rating >= 0 && incoming().rating <= 5 &&
+                     incoming().reviewsCount is int && incoming().reviewsCount >= 0);
       allow delete: if isAdmin() || isOwnerOfListing(listingId);
     }
 

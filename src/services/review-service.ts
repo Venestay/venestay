@@ -1,6 +1,7 @@
 import {
   collection,
   addDoc,
+  setDoc,
   deleteDoc,
   serverTimestamp,
   query,
@@ -52,6 +53,55 @@ export interface CreateConciergeReviewInput {
   adminUid: string;
 }
 
+export interface CreateMagicLinkSessionInput {
+  propertyId: string;
+  guestName?: string;
+  adminUid: string;
+}
+
+const SHORT_CODE_CHARS = '23456789abcdefghjkmnpqrstuvwxyz';
+
+const generateShortReviewCode = (length = 6): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const randomValues = new Uint32Array(length);
+    crypto.getRandomValues(randomValues);
+    return Array.from(randomValues, (v) => SHORT_CODE_CHARS[v % SHORT_CODE_CHARS.length]).join('');
+  }
+  return Array.from({ length }, () =>
+    SHORT_CODE_CHARS[Math.floor(Math.random() * SHORT_CODE_CHARS.length)]
+  ).join('');
+};
+
+/**
+ * Crea una sesión de reseña por enlace mágico corto (`/r/:code`)
+ * sin requerir reserva web previa ni cuenta Auth del huésped.
+ */
+export const createMagicLinkReviewSession = async (
+  input: CreateMagicLinkSessionInput
+): Promise<{ sessionId: string; url: string }> => {
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + 30);
+
+  const shortCode = generateShortReviewCode(6);
+
+  const sessionData: Omit<ReviewSession, 'id'> = {
+    bookingId: `wa_manual_${Date.now()}`,
+    guestId: `magic_link_${Date.now()}`,
+    ...(input.guestName?.trim() ? { guestName: input.guestName.trim() } : {}),
+    propertyId: input.propertyId,
+    status: 'PENDING',
+    ucpVerified: true,
+    channel: 'whatsapp_magic_link',
+    expiresAt: Timestamp.fromDate(expiresAt),
+    createdAt: serverTimestamp(),
+  };
+
+  await setDoc(doc(db, 'reviewSessions', shortCode), sessionData);
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://venestay.com';
+  const url = `${origin}/r/${shortCode}`;
+  return { sessionId: shortCode, url };
+};
+
 /**
  * Crea una sesión de reseña vinculada a una reserva completada.
  * Nota: Según las reglas de Firestore, esto suele requerir permisos de admin.
@@ -97,6 +147,13 @@ export const submitVerifiedReview = async (
     status: 'SUBMITTED',
     updatedAt: serverTimestamp(),
   });
+
+  // 3. Sincronizar promedio y conteo en el listing
+  try {
+    await syncListingReviewStats(reviewData.listingId);
+  } catch (syncError) {
+    console.warn('No se pudo sincronizar stats del listing inmediatamente:', syncError);
+  }
 
   return reviewRef.id;
 };
