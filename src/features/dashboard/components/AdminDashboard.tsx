@@ -46,6 +46,7 @@ import GuestRequestVerificationDrawer from './GuestRequestVerificationDrawer';
 const ListingForm = React.lazy(() => import('./ListingForm'));
 const KYCAuditPanel = React.lazy(() => import('./KYCAuditPanel'));
 const ConciergeReviewsPanel = React.lazy(() => import('./ConciergeReviewsPanel'));
+const StayReceiptGeneratorPanel = React.lazy(() => import('./StayReceiptGeneratorPanel'));
 
 
 const AdminDashboard: React.FC = () => {
@@ -675,6 +676,25 @@ const AdminDashboard: React.FC = () => {
                     adminUid={user?.uid || 'admin'}
                     initialListingId={selectedReviewListingId}
                   />
+                </Suspense>
+              </motion.div>
+            ) : activeTab === 'invoices' && isAdmin ? (
+              <motion.div
+                key="invoices"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Suspense fallback={
+                  <div className="flex justify-center items-center py-20">
+                    <div className="text-center space-y-4">
+                      <Loader2 className="h-8 w-8 animate-spin text-brand-500 mx-auto" />
+                      <p className="text-xs text-gray-500 font-bold">Cargando generador de comprobantes PDF...</p>
+                    </div>
+                  </div>
+                }>
+                  <StayReceiptGeneratorPanel listings={listings} />
                 </Suspense>
               </motion.div>
             ) : activeTab === 'kyc_audit' ? (

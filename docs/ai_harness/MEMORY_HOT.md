@@ -8,8 +8,13 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 > **El agente en cada ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### 1. Último Hito Completado en S05 (2026-11-10):
+### 1. Último Hito Completado en S05 (2026-11-16):
 
+- **Generador de Comprobante / Recibo de Estadía PDF en Dashboard (`SPEC-DASHBOARD-INVOICE-PDF-001`..`005`):**
+  - Nueva pestaña **"Recibo PDF"** en `DashboardHeader.tsx` y `AdminDashboard.tsx` (`StayReceiptGeneratorPanel.tsx` + `buildStayReceiptPdf.ts`).
+  - Permite emitir y descargar instantáneamente comprobantes en PDF (formato vectorial A4 Navy/Gold sin RIF fiscal con logo oficial `/brand/isotype.png` + `VeneStay`) en dos modalidades: **Reserva con Anticipo Acordado** (ej. caso real Glenda Bates C.I. 8879802: Alojamiento $600 + Limpieza $30 = $630, Anticipo $90, Saldo al ingresar $540) y **Estadía 100% Pagada (20% + 80% liquidado, Saldo $0.00)** para soporte de empresas/viáticos.
+  - Salto de línea automático en títulos largos de propiedades, tildes completas en español, eliminación de `"ANTICIPO VERIFICADO POR CONCIERGE VENESTAY"`, botón de carga rápida del caso Glenda Bates y botón para copiar el resumen formateado para WhatsApp.
+  - **QA Gate 100% PASS:** `tsc --noEmit` 0, ESLint 0, Vitest 5/5 PASS, `detect.mjs` 0 issues.
 - **Link Mágico de Reseña sin Login & Ruta Corta `/r/:token` — Opción C Fase 2 (`SPEC-REVIEWS-MAGIC-LINK-002` + `SPEC-REVIEWS-SHORT-URL-003`):**
   - Agregado botón **"Copiar Link para Huésped"** en `ConciergeReviewsPanel.tsx` que requiere únicamente tener la propiedad seleccionada en el selector superior.
   - Implementado `createMagicLinkReviewSession` en `src/services/review-service.ts` con código corto de 6 caracteres (`reviewSessions/{shortCode}`, 30 días de vigencia) y ruta corta nativa `/r/:token` (`ReviewShortLinkRedirect.tsx` + `App.tsx`) que redirige automáticamente a `/listing/:id?review=:token`.
@@ -36,10 +41,10 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 ```text
 SPRINT    : S05 (Asistente Inteligente Listing & Home)
-QA_GATE   : PASS | Playwright 10/10, Vitest 39/39, TSC 0, ESLint 0 | 2026-11-10
+QA_GATE   : PASS | Functions tsc 0, Root tsc 0, ESLint 0, Vitest 46/46 | 2026-11-16
 BLOQUEANTE: ninguno
 RAMA_LOCAL: qa (sincronizada localmente, 0 pushes no autorizados)
-TURNO_REANCLA: 3 (Re-anclaje ejecutado en Turno 8)
+TURNO_REANCLA: 6
 ```
 
 ---
@@ -86,6 +91,9 @@ TURNO_REANCLA: 3 (Re-anclaje ejecutado en Turno 8)
 
 | Fecha      | Tarea / Spec                                                                                 | Estado     | QA   | Resumen                                                                                                                                                                                                                                   |
 | :--------- | :------------------------------------------------------------------------------------------- | :--------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-16 | Generador Recibo/Comprobante PDF en Dashboard (`SPEC-DASHBOARD-INVOICE-PDF-001`)             | COMPLETADO | PASS | Pestaña `Recibo PDF` en `AdminDashboard`, `StayReceiptGeneratorPanel.tsx` y `buildStayReceiptPdf.ts` (modos Anticipo Acordado y 100% Pagado, caso Glenda Bates $600+$30=$630 / $90 / $540, copia WhatsApp). TSC 0, ESLint 0, Vitest 4/4. |
+| 2026-11-16 | Arquitectura Dual WhatsApp WAHA/Meta & OCR Gemini (`SPEC-WHATSAPP-DUAL-ADAPTER-OCR-002`)     | COMPLETADO | PASS | Implementado Patrón Adaptador (`WahaProvider`, `MetaCloudProvider`), `WhatsAppService`, `WhatsAppPaymentIntake` (cuota < 3 en tx, Storage, deduplicación `paymentReferences`), `PaymentVisionOCR` (Gemini 2.5 Flash) y endpoints v2. Build 0, TSC 0, ESLint 0, Vitest 46/46. |
+| 2026-11-10 | Eliminación Botones Debug Admin en Detalle (`SPEC-LISTINGS-REMOVE-DEBUG-BUTTONS-001`)        | COMPLETADO | PASS | Removidos botones 'Limpiar Calendario' y 'Purgar Pruebas' de `ListingDetail.tsx`, modal `PurgeTestBookingsModal`, estados y funciones asociadas. Limpieza de imports huérfanos. TSC 0, ESLint 0, Vitest 39/39, detect.mjs 0.              |
 | 2026-11-10 | Rediseño Light UI & Copy `ReviewForm` (`SPEC-REVIEWS-FORM-LIGHT-UI-004` / `005`)             | COMPLETADO | PASS | Actualizado `ReviewForm.tsx` a tarjeta blanca limpia (`bg-white`), textos `#0b1120` Navy, copy institucional `Evaluación de Estadía Verificada` y botón Navy/Gold. TSC 0, detect.mjs 0.                                                     |
 | 2026-11-10 | Link Mágico de Reseña sin Login (`SPEC-REVIEWS-MAGIC-LINK-002`)                              | COMPLETADO | PASS | Botón `Copiar Link para Huésped` en `ConciergeReviewsPanel.tsx`, `createMagicLinkReviewSession` (`/r/:token`) en `review-service.ts`, campo de nombre en `ReviewForm.tsx`, auto-scroll en `ListingReviews.tsx` y `firestore.rules`.      |
 | 2026-11-07 | Laboratorio 9 Paletas Home + Borde Miniatura Azul Claro (`SPEC-MKT-HOME-NAVY-PROTOTYPE-002`) | COMPLETADO | PASS | Actualizado `public/home_navy_preview.html` con las 3 variantes de fondo azul más oscuro + borde de miniatura en azul claro (`2A Sky #38BDF8`, `2B Hielo #60A5FA`, `2C Cian #22D3EE`) conmutables en botones. TSC 0.                      |
@@ -93,5 +101,3 @@ TURNO_REANCLA: 3 (Re-anclaje ejecutado en Turno 8)
 | 2026-11-05 | Gitignore Assets de Marca & Fotos (`SPEC-REPO-GITIGNORE-ICONS-001`)                          | COMPLETADO | PASS | Agregadas reglas `Logo e iconos/` y `._*` a `.gitignore`. Prevenidos ~18.8 MB de binarios de subirse a GitHub preservando archivos en disco local.                                                                                        |
 | 2026-11-05 | Sanitización de Catálogo Firestore & Rollback (`SPEC-DATA-CATALOG-SANITIZE-001`)             | COMPLETADO | PASS | Snapshot y script de rollback en `docs/backups/`. Actualizados en Cloud Firestore los 5 listings (títulos Title Case, camas 5 y 4, precios $80 y $60, maxGuests 8). TSC 0, ESLint 0.                                                      |
 | 2026-11-05 | CRO Catálogo, High-Conversion Badges & Footer (`SPEC-UI-CRO-CATALOG-001`)                    | COMPLETADO | PASS | Eliminado "No Pets" de `ListingCard`, inyectados Badges de Alta Conversión (Planta Eléctrica, Tanque 24/7, Acceso a Playa), corregido 'Falcón' en `Navbar` y enlace Footer 'Custodia Segura 20/80'. TSC 0, ESLint 0, Playwright 18/18.    |
-| 2026-11-03 | Contraste y Paleta `ReviewCard` (`SPEC-REVIEWS-CARD-CONTRAST-001`)                           | COMPLETADO | PASS | Actualizado `ReviewCard.tsx` a superficie blanca limpia (`bg-white`), tipografía `#0b1120` Navy de alto contraste y acentos `#c5a059` Gold. TSC 0, ESLint 0, detect.mjs 0.                                                                |
-| 2026-11-03 | Gestor Reseñas Concierge WhatsApp (`SPEC-REVIEWS-CONCIERGE-ADMIN-001`)                       | COMPLETADO | PASS | Creado `ConciergeReviewsPanel.tsx`, pestaña `Reseñas WA` en `AdminDashboard`, botón rápido en `ListingList.tsx`, `createConciergeReview`/`syncListingReviewStats` en `review-service.ts` y `firestore.rules`. TSC 0, ESLint 0, Vitest 39. |

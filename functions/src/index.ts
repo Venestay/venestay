@@ -13,4 +13,5 @@ export * from './auth/customEmails.functions';
 export * from './auth/onEmailVerified.functions';
 export * from './calendar.functions';
 export * from './whatsapp';
+export * from './whatsapp-dual.functions';
 
