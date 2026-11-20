@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import * as functions from 'firebase-functions';
 import { db } from '../../config/db';
 import { PaymentVisionOCR } from '../ai/PaymentVisionOCR';
@@ -22,11 +23,18 @@ interface QuotaCheckResult {
   reason?: string;
 }
 
+export interface WhatsAppPaymentIntakeOptions {
+  /** Activa la lectura OCR con Gemini. Por defecto: WHATSAPP_ENABLE_OCR === 'true' (apagado). */
+  enableOcr?: boolean;
+}
+
 export class WhatsAppPaymentIntake {
   private readonly ocrService: PaymentVisionOCR;
+  private readonly enableOcr: boolean;
 
-  constructor(ocrService: PaymentVisionOCR) {
+  constructor(ocrService: PaymentVisionOCR, options: WhatsAppPaymentIntakeOptions = {}) {
     this.ocrService = ocrService;
+    this.enableOcr = options.enableOcr ?? process.env.WHATSAPP_ENABLE_OCR === 'true';
   }
 
   public async handleIncomingMessage(
@@ -75,39 +83,46 @@ export class WhatsAppPaymentIntake {
     const media = await adapter.downloadMedia(message.mediaRef, message.mimeType);
     const proofUrl = await this.uploadProofToStorage(bookingId, media.buffer, media.mimeType);
 
-    // 5. Ejecutar OCR con Gemini (no bloqueante si falla)
+    // 5. Ejecutar OCR con Gemini (no bloqueante si falla; omitido si está desactivado)
     const ocrFlags: OCRFlag[] = [];
     let ocrResult: PaymentOCRResult | null = null;
 
-    try {
-      ocrResult = await this.ocrService.auditPaymentReceipt(media.base64, media.mimeType);
-
-      if (!ocrResult.isPaymentVoucher && ocrResult.confidence === 'HIGH') {
-        await this.safeSendText(
-          adapter,
-          message.fromPhone,
-          'La imagen enviada no parece ser un comprobante de pago legible. Por favor, envía una captura clara donde se vea la referencia y el monto.'
-        );
-        return {
-          processed: false,
-          action: 'REJECTED_NOT_VOUCHER',
-          bookingId,
-          ocrFlags: ['NOT_A_VOUCHER'],
-        };
-      }
-
-      if (ocrResult.confidence === 'LOW') {
-        ocrFlags.push('LOW_CONFIDENCE');
-      }
-      if (!ocrResult.reference) {
-        ocrFlags.push('MISSING_REFERENCE');
-      }
-    } catch (ocrErr) {
-      functions.logger.error('WhatsApp intake: fallo en Gemini OCR, continúa flujo manual', {
+    if (!this.enableOcr) {
+      functions.logger.info('WhatsApp intake: OCR desactivado, comprobante a revisión manual', {
         bookingId,
-        error: ocrErr instanceof Error ? ocrErr.message : String(ocrErr),
       });
-      ocrFlags.push('OCR_FAILED');
+      ocrFlags.push('OCR_SKIPPED');
+    } else {
+      try {
+        ocrResult = await this.ocrService.auditPaymentReceipt(media.base64, media.mimeType);
+
+        if (!ocrResult.isPaymentVoucher && ocrResult.confidence === 'HIGH') {
+          await this.safeSendText(
+            adapter,
+            message.fromPhone,
+            'La imagen enviada no parece ser un comprobante de pago legible. Por favor, envía una captura clara donde se vea la referencia y el monto.'
+          );
+          return {
+            processed: false,
+            action: 'REJECTED_NOT_VOUCHER',
+            bookingId,
+            ocrFlags: ['NOT_A_VOUCHER'],
+          };
+        }
+
+        if (ocrResult.confidence === 'LOW') {
+          ocrFlags.push('LOW_CONFIDENCE');
+        }
+        if (!ocrResult.reference) {
+          ocrFlags.push('MISSING_REFERENCE');
+        }
+      } catch (ocrErr) {
+        functions.logger.error('WhatsApp intake: fallo en Gemini OCR, continúa flujo manual', {
+          bookingId,
+          error: ocrErr instanceof Error ? ocrErr.message : String(ocrErr),
+        });
+        ocrFlags.push('OCR_FAILED');
+      }
     }
 
     // 6. Control atómico de referencia duplicada
@@ -139,7 +154,7 @@ export class WhatsAppPaymentIntake {
             messageId: message.id,
             ocr: ocrResult,
             ocrFlags: ['DUPLICATE_REFERENCE'],
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
           });
 
         await this.safeSendText(
@@ -277,7 +292,7 @@ export class WhatsAppPaymentIntake {
         if (!alreadyNotified) {
           tx.update(bookingRef, {
             ocrQuotaNotified: true,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           });
         }
         return { allowed: false, alreadyNotified, reason: 'QUOTA_EXCEEDED' };
@@ -285,7 +300,7 @@ export class WhatsAppPaymentIntake {
 
       tx.update(bookingRef, {
         ocrAttempts: attempts + 1,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
 
       return { allowed: true, alreadyNotified: false };
@@ -302,7 +317,7 @@ export class WhatsAppPaymentIntake {
     const downloadToken = crypto.randomUUID();
 
     try {
-      const bucket = admin.storage().bucket();
+      const bucket = getStorage().bucket();
       const file = bucket.file(filePath);
       await file.save(buffer, {
         contentType: mimeType,
@@ -333,7 +348,7 @@ export class WhatsAppPaymentIntake {
     try {
       await db.collection('paymentReferences').doc(refKey).create({
         ...metadata,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
       return true;
     } catch (err: unknown) {
@@ -385,7 +400,7 @@ export class WhatsAppPaymentIntake {
         messageId,
         ocr: ocrResult,
         ocrFlags,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
 
       tx.update(bookingRef, {
@@ -394,8 +409,8 @@ export class WhatsAppPaymentIntake {
         paymentReference: reference,
         paymentSubmittedAt: nowIso,
         paymentSource: 'WHATSAPP_BOT',
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        statusHistory: admin.firestore.FieldValue.arrayUnion({
+        updatedAt: FieldValue.serverTimestamp(),
+        statusHistory: FieldValue.arrayUnion({
           status: 'AWAITING_VERIFICATION',
           timestamp: nowIso,
           actorId: 'whatsapp-bot',

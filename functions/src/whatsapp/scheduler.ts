@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { db } from '../config/db';
 
 const COLLECTION_NAME = 'whatsapp_sessions';
@@ -9,7 +9,7 @@ const BATCH_SIZE = 500;
  * Lógica pura de purga de sesiones para ejecución programada y pruebas automatizadas.
  */
 export async function runPurgeExpiredWASessions(): Promise<{ success: boolean; purgedCount: number }> {
-  const now = admin.firestore.Timestamp.now();
+  const now = Timestamp.now();
   functions.logger.info('🧹 Iniciando purga de sesiones expiradas de WhatsApp', {
     now: now.toDate().toISOString(),
   });

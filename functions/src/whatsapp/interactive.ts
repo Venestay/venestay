@@ -16,6 +16,7 @@
  */
 
 import { BotInteractiveConfig, WhatsAppCapacityKey } from './types';
+import { computeWeekendRange } from './datePicker';
 
 // ============================================================
 // SIDs Registrados en Twilio Content Builder (VeneStay)
@@ -73,6 +74,9 @@ export function buildStep1DatesInteractive(): BotInteractiveConfig | undefined {
   const contentSid = getSid('TWILIO_CS_STEP1_DATES');
   if (!contentSid) return undefined;
 
+  const thisWeekend = computeWeekendRange('this_weekend');
+  const nextWeekend = computeWeekendRange('next_weekend');
+
   return {
     contentSid,
     interactiveType: 'list-picker',
@@ -83,16 +87,21 @@ export function buildStep1DatesInteractive(): BotInteractiveConfig | undefined {
           {
             id: 'date_weekend',
             title: '🏖️ Este fin de semana',
-            description: 'Próximos días',
+            description: thisWeekend.label,
           },
           {
-            id: 'date_next_week',
-            title: '🗓️ Próxima semana',
-            description: '3 a 5 noches',
+            id: 'date_next_weekend',
+            title: '🗓️ Próximo fin de semana',
+            description: nextWeekend.label,
+          },
+          {
+            id: 'date_exact_picker',
+            title: '📅 Elegir fechas exactas',
+            description: 'Toca mes, día de llegada y noches',
           },
           {
             id: 'date_flexible',
-            title: '🌴 Próximo mes / Fechas flexibles',
+            title: '🌴 Fechas flexibles',
             description: 'Sin fecha fija por ahora',
           },
         ],
@@ -167,18 +176,21 @@ export function buildStep3PriceInteractive(
  * Paso 4 — Post-resultado (acciones tras recibir la propiedad)
  * Componente: quick-reply | 3 botones (Nueva Consulta, Asesor, Menú)
  */
-export function buildStep4ResultInteractive(): BotInteractiveConfig | undefined {
+export function buildStep4ResultInteractive(hasMoreOptions = false): BotInteractiveConfig | undefined {
   const contentSid = getSid('TWILIO_CS_RESULT');
   if (!contentSid) return undefined;
+
+  const buttons: Array<{ id: string; title: string }> = [
+    ...(hasMoreOptions ? [{ id: 'btn_next_option', title: '🔄 Ver otra opción' }] : []),
+    { id: 'btn_availability', title: '🏖️ Nueva Consulta'   },
+    { id: 'btn_advisor',      title: '👤 Hablar con Asesor' },
+    { id: 'btn_menu',         title: '🏠 Menú Principal'    },
+  ];
 
   return {
     contentSid,
     interactiveType: 'quick-reply',
-    buttons: [
-      { id: 'btn_availability', title: '🏖️ Nueva Consulta'   },
-      { id: 'btn_advisor',      title: '👤 Hablar con Asesor' },
-      { id: 'btn_menu',         title: '🏠 Menú Principal'    },
-    ],
+    buttons,
   };
 }
 

@@ -114,6 +114,46 @@ describe('WahaProvider', () => {
       })
     ).toBeNull();
   });
+
+  it('resuelve @lid vía remoteJidAlt y conserva rawFromJid cuando no viene remoteJidAlt', () => {
+    const lidWithAlt = {
+      event: 'message',
+      session: 'Default',
+      payload: {
+        id: 'waha_lid_001',
+        from: '176823820378264@lid',
+        fromMe: false,
+        body: null,
+        hasMedia: true,
+        media: {
+          url: 'http://localhost:3002/api/files/test.jpg',
+          mimetype: 'image/jpeg',
+          filename: null,
+        },
+        _data: {
+          key: { remoteJidAlt: '5493487346268@s.whatsapp.net' },
+        },
+      },
+    };
+    const resolved = provider.parseIncomingWebhook(lidWithAlt);
+    expect(resolved?.fromPhone).toBe('+5493487346268');
+    expect(resolved?.body).toBe('');
+    expect(resolved?.mediaType).toBe('image');
+
+    const lidWithoutAlt = {
+      event: 'message',
+      session: 'Default',
+      payload: {
+        id: 'waha_lid_002',
+        from: '176823820378264@lid',
+        fromMe: false,
+        hasMedia: false,
+      },
+    };
+    const pendingResolution = provider.parseIncomingWebhook(lidWithoutAlt);
+    expect(pendingResolution?.fromPhone).toBe('');
+    expect(pendingResolution?.rawFromJid).toBe('176823820378264@lid');
+  });
 });
 
 describe('MetaCloudProvider', () => {

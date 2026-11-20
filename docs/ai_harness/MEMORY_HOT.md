@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-11-10 · Turno desde último re-anclaje: 3_
+_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-11-18 · Turno desde último re-anclaje: 6_
 
 ---
 
@@ -8,8 +8,37 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 > **El agente en cada ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### 1. Último Hito Completado en S05 (2026-11-16):
+### 1. Último Hito Completado en S05 (2026-11-19):
 
+- **Foto Real (`sendImage` 6s timeout + fallback) & "Ver Otra Opción" (`SPEC-WHATSAPP-IMAGE-NEXT-OPTION-003`):**
+  - Implementado `WahaProvider.sendImageMessage` (`POST /api/sendImage`, `AbortSignal.timeout(6000)`) y `WhatsAppService.sendPropertyCard` (caption <= 1000 chars con fallback inmediato a texto si falla o vence el timeout de 6s).
+  - Agregado `searchAvailableListingsService` y navegación `btn_next_option` (`🔄 Ver otra opción`) con `shownListingIds` en sesión para recorrer todas las propiedades libres sin repetir ni reiniciar el flujo.
+  - **QA Gate PASS:** Functions build 0, Root tsc 0, ESLint 0, Vitest 31/31 PASS.
+- **Selector de Fechas Exactas Tocable + Disponibilidad Real (`SPEC-WHATSAPP-EXACT-DATES-002`):**
+  - Creado motor puro `functions/src/whatsapp/datePicker.ts` (selector 100% tocable por Mes → Semana → Día de llegada → Noches vía `sendList`, fines de semana reales dinámicos, parser flexible de texto en español y regla hotelera `[checkIn, checkOut)`).
+  - `searchListingsService` consulta `bookings` activas (`PENDING_PAYMENT`, `AWAITING_VERIFICATION`, `CONFIRMED`) + `blockedDates` en Firestore y descarta estrictamente propiedades ocupadas (si ninguna está libre, informa claramente y ofrece probar otras fechas o asesor).
+  - `buildListingCardResponse` muestra fechas disponibles, noches, total estimado y desglose 20% anticipo / 80% al llegar.
+  - **QA Gate PASS:** Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp + DatePicker 30/30 PASS.
+- **Menú Nativo Desplegable `sendList` en WAHA 2026.10.1 (`SPEC-WHATSAPP-WAHA-SENDLIST-001`):**
+  - Reemplazado `sendPoll` (encuestas) por `POST /api/sendList` (menú nativo *"Ver opciones"* con título + descripción, costo \$0 en WAHA 2026.10.1) en `WahaProvider` y `WhatsAppService`, con fallback automático a texto.
+  - Extracción de `selectedRowId` desde `_data.message.listResponseMessage.singleSelectReply.selectedRowId` + respaldo por primera línea de `title\ndescription` en `BotConversationGate`.
+  - **QA Gate PASS:** Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp 26/26 PASS.
+- **Menú Guiado Tocable en WAHA Core con Polls (`SPEC-WHATSAPP-WAHA-POLLS-001`):**
+  - Implementado `WahaProvider.sendPollMessage` (`POST /api/sendPoll`, `multipleAnswers: false`) y parseo de `poll.vote` (formatos anidado `{ poll, vote }` y plano `{ sender, selectedOptions }`, ignorando votos vacíos y soportando `@lid`).
+  - `BotConversationGate` persiste `lastPollOptionMap` (`title → id`) y registra el hash de `poll.name` para evitar falsos `OPERATOR_TAKEOVER`.
+  - `WhatsAppService` despacha encuestas nativas en pasos interactivos (`MAIN_MENU`, `STEP_1_DATES`, `STEP_2_CAPACITY`, `STEP_3_PRICE`), ficha de texto + Poll de cierre en `STEP_4_RESULT_AND_URL`, y fallback automático a texto si `sendPoll` falla.
+  - **QA Gate PASS:** Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp 25/25 PASS (`whatsapp-dual.test.ts` 8 + `whatsapp-bot.test.ts` 17).
+- **Asistente VeneStay en WAHA + Allowlist + Pausa Humana + OCR Skip (`SPEC-WHATSAPP-WAHA-ASSISTANT-001` v2):**
+  - Integrado `processWhatsAppMessage` (`functions/src/whatsapp/handler.ts`) en `WhatsAppService` para el canal **WAHA**, con `BotConversationGate` (`functions/src/services/whatsapp/BotConversationGate.ts`).
+  - **Seguridad en número real:** allowlist E.164 fail-closed (`WHATSAPP_BOT_ALLOWLIST`), detección de eco del bot (`lastBotReplyHash` / `recentBotReplyHashes` / `source=api`) y pausa automática de `12h` (`OPERATOR_TAKEOVER` vía `message.any` `fromMe` o `HUMAN_REQUESTED` al pedir `asesor`), reactivable con `MENU`.
+  - **OCR de Gemini en pausa por defecto:** `WHATSAPP_ENABLE_OCR=false` en `WhatsAppPaymentIntake` → los comprobantes de imagen se suben a Storage y pasan a `AWAITING_VERIFICATION` con flag `OCR_SKIPPED` sin llamar a Gemini.
+  - **QA Gate PASS:** `npm --prefix functions run build` 0, `npx tsc --noEmit` 0, ESLint 0, Vitest WhatsApp 21/21 PASS (`whatsapp-dual.test.ts` 8 + `whatsapp-bot.test.ts` 13).
+- **Arquitectura Dual WhatsApp (WAHA / Meta) + Prueba E2E en vivo (`SPEC-WHATSAPP-DUAL-ADAPTER-OCR-002`, `LID-003`, `FIELDVALUE-004`, `NULLBODY-005`):**
+  - Implementado Patrón Adaptador (`WahaProvider`, `MetaCloudProvider`), `WhatsAppService`, `WhatsAppPaymentIntake`, `PaymentVisionOCR` (Gemini 2.5 Flash) y endpoints `handleWahaWebhook` / `handleMetaWebhook`.
+  - Levantado **WAHA** en WSL2 (`Ubuntu-24.04`, `/home/cerz/waha/docker-compose.yml`, dashboard en `http://localhost:3002/dashboard`, sesión `Default` vinculada a `5493487725927@c.us` vía QR).
+  - Resueltos en vivo: identificación `@lid` (`remoteJidAlt` + `/api/{session}/lids`), `FieldValue`/`getStorage` modulares de `firebase-admin` v11, y campos `null` (`body: null`) en imágenes sin texto.
+  - **Prueba E2E Emulador PASS:** envío real de comprobante MercadoPago desde `+543487346268` → descarga de media → Storage (`proofUrl`) → fallback no bloqueante ante HTTP 402 de Gemini (`OCR_FAILED` por créditos agotados en AI Studio) → subcolección `payments` → reserva en `AWAITING_VERIFICATION` + respuesta en WhatsApp.
+  - **Runbook:** `docs/runbooks/WAHA_VPS_SETUP.md` · **Local (gitignored):** `functions/.secret.local`, `functions/.env.local`.
 - **Generador de Comprobante / Recibo de Estadía PDF en Dashboard (`SPEC-DASHBOARD-INVOICE-PDF-001`..`005`):**
   - Nueva pestaña **"Recibo PDF"** en `DashboardHeader.tsx` y `AdminDashboard.tsx` (`StayReceiptGeneratorPanel.tsx` + `buildStayReceiptPdf.ts`).
   - Permite emitir y descargar instantáneamente comprobantes en PDF (formato vectorial A4 Navy/Gold sin RIF fiscal con logo oficial `/brand/isotype.png` + `VeneStay`) en dos modalidades: **Reserva con Anticipo Acordado** (ej. caso real Glenda Bates C.I. 8879802: Alojamiento $600 + Limpieza $30 = $630, Anticipo $90, Saldo al ingresar $540) y **Estadía 100% Pagada (20% + 80% liquidado, Saldo $0.00)** para soporte de empresas/viáticos.
@@ -31,6 +60,11 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 ### 2. Backlog Inmediato S05 (Pendientes de Cierre):
 
+- **Próximo Foco (Siguiente Conversación):**
+  1. Validar en vivo **Foto Real (`sendImage`) + "Ver otra opción"** (`SPEC-WHATSAPP-IMAGE-NEXT-OPTION-003`).
+  2. Integrar **FAQs conciliadas + respaldo opcional con Gemini** (`WHATSAPP_ENABLE_AI_FAQ`) para preguntas libres fuera del menú.
+  3. **Salida a Producción 24/7:** deploy de `handleWahaWebhook` + WAHA en VPS (o migración a `MetaCloudProvider` + WhatsApp Flows `DatePicker` con número dedicado).
+- **WAHA / OCR:** Recargar créditos/billing en AI Studio (`GEMINI_API_KEY`) si se quiere activar lectura OCR real o AI FAQ; `booking.functions.ts:263` tiene un `admin.firestore.FieldValue.serverTimestamp()` heredado pendiente de migrar a import modular.
 - **Flujo de Cobro 20/80 (`SPEC-CHECKOUT-PAY-001`):** Frontend OK; falta seed `config/venestay_payments` y sección 80% en `functions/src/templates/booking-pdf.ts`.
 - **Evolución Conversacional Post-Aprobación:** Subida asistida de comprobante y envío de PDF por email.
 - **Cola Técnica (`PEND. IMPL` / `DEPLOY`):** `SPEC-AUTH-EMAIL-OTP-001` (`SecuritySection.tsx`), Flexibilización Pago +8h (`MyTrips.tsx`), y deploy de `purgeTestBookings.ts`.
@@ -40,11 +74,11 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 ## Estado ahora
 
 ```text
-SPRINT    : S05 (Asistente Inteligente Listing & Home)
-QA_GATE   : PASS | Functions tsc 0, Root tsc 0, ESLint 0, Vitest 46/46 | 2026-11-16
-BLOQUEANTE: ninguno
-RAMA_LOCAL: qa (sincronizada localmente, 0 pushes no autorizados)
-TURNO_REANCLA: 6
+SPRINT    : S05 (Asistente Inteligente WhatsApp WAHA & Conversión)
+QA_GATE   : PASS | Functions tsc 0, Root tsc 0, ESLint 0, Vitest WhatsApp+DatePicker 31/31 PASS | 2026-11-20
+BLOQUEANTE: ninguno (OCR Gemini desactivado por defecto con WHATSAPP_ENABLE_OCR=false)
+RAMA_LOCAL: qa (commit local listo, 0 pushes no autorizados)
+TURNO_REANCLA: 32
 ```
 
 ---
@@ -84,6 +118,7 @@ TURNO_REANCLA: 6
 
 - **Java JDK:** `C:\Program Files\Eclipse Adoptium\jdk-25.0.3.9-hotspot\bin` · **Node Functions:** `22`
 - **Firebase proyecto:** `gen-lang-client-0727178605` · **DB Prod:** `ai-studio-58b68c99-e33b-41f2-9d14-cb5d47474d97`
+- **WAHA Local (WSL2 `Ubuntu-24.04`):** `/home/cerz/waha/docker-compose.yml` · puerto `3002` · sesión `Default` (`5493487725927@c.us`) · user `admin` / `venestay-local-2026`.
 
 ---
 
@@ -91,6 +126,12 @@ TURNO_REANCLA: 6
 
 | Fecha      | Tarea / Spec                                                                                 | Estado     | QA   | Resumen                                                                                                                                                                                                                                   |
 | :--------- | :------------------------------------------------------------------------------------------- | :--------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-19 | Foto Real `sendImage` (6s + fallback) & "Ver Otra Opción" (`SPEC-WHATSAPP-IMAGE-NEXT-OPTION-003`) | COMPLETADO | PASS | `WahaProvider.sendImageMessage` (timeout 6s + protección caption <=1000 + fallback texto), `searchAvailableListingsService` y `btn_next_option` con `shownListingIds`. Build 0, TSC 0, ESLint 0, Vitest 31/31.                           |
+| 2026-11-19 | Fechas Exactas Tocables + Disponibilidad Real (`SPEC-WHATSAPP-EXACT-DATES-002`)              | COMPLETADO | PASS | Motor `datePicker.ts` (Mes→Semana→Día→Noches tocable + texto libre + `[checkIn, checkOut)`), filtro real contra `bookings` y `blockedDates`, cotización total + 20/80 en ficha. Build 0, TSC 0, ESLint 0, Vitest 30/30.                    |
+| 2026-11-19 | Menú Nativo Desplegable `sendList` en WAHA (`SPEC-WHATSAPP-WAHA-SENDLIST-001`)               | COMPLETADO | PASS | Reemplazo de Polls por `POST /api/sendList` ("Ver opciones", costo \$0 en WAHA 2026.10.1), extracción `selectedRowId` + fallback texto. E2E live verificado. Build 0, TSC 0, ESLint 0, Vitest 26/26.                                       |
+| 2026-11-18 | Polls Tocables + Fix `Timestamp` Modular (`SPEC-WHATSAPP-WAHA-POLLS-001`, `TIMESTAMP-002`)   | COMPLETADO | PASS | `sendPoll` + `poll.vote` (anidado/plano/`@lid`) y migración `Timestamp` modular en `handler.ts`/`scheduler.ts`. Build 0, Vitest 25/25.                                                                                                    |
+| 2026-11-18 | Asistente VeneStay en WAHA + Gate (`SPEC-WHATSAPP-WAHA-ASSISTANT-001` v2)                    | COMPLETADO | PASS | Conectado `processWhatsAppMessage` a `WhatsAppService` con `BotConversationGate` (allowlist fail-closed, pausa 12h por `fromMe` operador o `asesor`, eco SHA-256) y `WHATSAPP_ENABLE_OCR=false` (`OCR_SKIPPED`). Build 0, TSC 0, ESLint 0, Vitest 21/21. |
+| 2026-11-18 | WAHA WSL2 + Prueba E2E Live (`SPEC-WHATSAPP-WAHA-LID-003`..`NULLBODY-005`)                  | COMPLETADO | PASS | Docker + WAHA en WSL2 (`:3002`), sesión `Default` vinculada, resolución `@lid`, `FieldValue` modular y `body: null`. E2E real MercadoPago → Storage → `AWAITING_VERIFICATION` con fallback 402 Gemini. Build 0, Vitest 8/8.          |
 | 2026-11-16 | Generador Recibo/Comprobante PDF en Dashboard (`SPEC-DASHBOARD-INVOICE-PDF-001`)             | COMPLETADO | PASS | Pestaña `Recibo PDF` en `AdminDashboard`, `StayReceiptGeneratorPanel.tsx` y `buildStayReceiptPdf.ts` (modos Anticipo Acordado y 100% Pagado, caso Glenda Bates $600+$30=$630 / $90 / $540, copia WhatsApp). TSC 0, ESLint 0, Vitest 4/4. |
 | 2026-11-16 | Arquitectura Dual WhatsApp WAHA/Meta & OCR Gemini (`SPEC-WHATSAPP-DUAL-ADAPTER-OCR-002`)     | COMPLETADO | PASS | Implementado Patrón Adaptador (`WahaProvider`, `MetaCloudProvider`), `WhatsAppService`, `WhatsAppPaymentIntake` (cuota < 3 en tx, Storage, deduplicación `paymentReferences`), `PaymentVisionOCR` (Gemini 2.5 Flash) y endpoints v2. Build 0, TSC 0, ESLint 0, Vitest 46/46. |
 | 2026-11-10 | Eliminación Botones Debug Admin en Detalle (`SPEC-LISTINGS-REMOVE-DEBUG-BUTTONS-001`)        | COMPLETADO | PASS | Removidos botones 'Limpiar Calendario' y 'Purgar Pruebas' de `ListingDetail.tsx`, modal `PurgeTestBookingsModal`, estados y funciones asociadas. Limpieza de imports huérfanos. TSC 0, ESLint 0, Vitest 39/39, detect.mjs 0.              |

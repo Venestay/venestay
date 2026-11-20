@@ -33,7 +33,7 @@ services:
       - WHATSAPP_DEFAULT_ENGINE=NOWEB
       - WAHA_API_KEY=${WAHA_API_KEY}
       - WAHA_WEBHOOK_URL=${FIREBASE_WAHA_WEBHOOK_URL}
-      - WAHA_WEBHOOK_EVENTS=message
+      - WAHA_WEBHOOK_EVENTS=message,message.any,poll.vote
       - WAHA_WEBHOOK_HMAC_KEY=${WAHA_WEBHOOK_HMAC_KEY}
       - WAHA_MEDIA_STORAGE=LOCAL
     volumes:
@@ -127,4 +127,20 @@ curl -X POST http://127.0.0.1:5001/gen-lang-client-0727178605/us-central1/handle
     }
   }'
 ```
-Respuesta esperada: `200 OK` con `{"ok":true,"processed":false,"action":"IGNORED_NON_IMAGE"}`.
+Respuesta esperada:
+- Si el remitente **no** está en `WHATSAPP_BOT_ALLOWLIST`: `200 OK` con `{"ok":true,"processed":false,"action":"IGNORED_NOT_ALLOWLISTED"}`.
+- Si el remitente **sí** está en `WHATSAPP_BOT_ALLOWLIST`: `200 OK` con `{"ok":true,"processed":true,"action":"BOT_REPLIED","nextStep":"MAIN_MENU"}`.
+
+### Variables de Entorno del Asistente (`functions/.env.local`)
+
+```env
+WHATSAPP_PROVIDER=waha
+WAHA_SESSION=Default
+WHATSAPP_ENABLE_OCR=false
+WHATSAPP_BOT_PAUSE_HOURS=12
+WHATSAPP_BOT_ALLOWLIST=+5493487346268,+543487346268,+584248680233
+```
+
+- `WHATSAPP_BOT_ALLOWLIST`: Lista de números E.164 (separados por comas) a los que el bot responde mensajes de texto (fail-closed: vacía = no responde a nadie).
+- `WHATSAPP_BOT_PAUSE_HOURS`: Horas que el bot permanece en silencio en un chat cuando un operador humano escribe (`fromMe` vía `message.any`) o el huésped pide `asesor`. El huésped puede reactivar el bot escribiendo `MENU`.
+- `WHATSAPP_ENABLE_OCR`: `false` por defecto (comprobantes de imagen pasan directo a Storage + `AWAITING_VERIFICATION` con flag `OCR_SKIPPED` sin consumir Gemini).

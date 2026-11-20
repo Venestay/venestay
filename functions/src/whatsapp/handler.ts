@@ -1,4 +1,4 @@
-import * as admin from 'firebase-admin';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import * as functions from 'firebase-functions';
 import { db } from '../config/db';
 import {
@@ -8,7 +8,7 @@ import {
   WhatsAppCapacityKey,
   BotStepResponse,
 } from './types';
-import { searchListingsService, lookupBookingByPhoneService } from './services';
+import { searchAvailableListingsService, lookupBookingByPhoneService } from './services';
 import { buildListingCardResponse, buildBookingCardResponse } from './messages';
 import {
   buildMainMenuInteractive,
@@ -17,6 +17,19 @@ import {
   buildStep3PriceInteractive,
   buildStep4ResultInteractive,
 } from './interactive';
+import {
+  addDaysUtc,
+  buildDaysInteractive,
+  buildMonthsInteractive,
+  buildNightsInteractive,
+  buildWeeksInteractive,
+  computeWeekendRange,
+  formatDateRangeLabel,
+  formatShortDateEs,
+  parseFreeTextDateRange,
+  parseIsoDate,
+  toIsoDate,
+} from './datePicker';
 
 const COLLECTION_NAME = 'whatsapp_sessions';
 const TTL_HOURS = 24;
@@ -42,9 +55,9 @@ export async function getOrCreateSession(
   const docRef = db.collection(COLLECTION_NAME).doc(phoneNumber);
   const snapshot = await docRef.get();
 
-  const now = admin.firestore.Timestamp.now();
+  const now = Timestamp.now();
   const nowMs = Date.now();
-  const expiresAt = admin.firestore.Timestamp.fromDate(
+  const expiresAt = Timestamp.fromDate(
     new Date(nowMs + TTL_HOURS * 60 * 60 * 1000)
   );
 
@@ -115,8 +128,8 @@ export async function updateSessionStep(
   criteriaUpdates?: Partial<WhatsAppSessionDoc['criteria']> | null
 ): Promise<void> {
   const docRef = db.collection(COLLECTION_NAME).doc(phoneNumber);
-  const now = admin.firestore.Timestamp.now();
-  const expiresAt = admin.firestore.Timestamp.fromDate(
+  const now = Timestamp.now();
+  const expiresAt = Timestamp.fromDate(
     new Date(Date.now() + TTL_HOURS * 60 * 60 * 1000)
   );
 
@@ -130,7 +143,7 @@ export async function updateSessionStep(
     updates.criteria = {};
   } else if (criteriaUpdates) {
     for (const [key, value] of Object.entries(criteriaUpdates)) {
-      updates[`criteria.${key}`] = value;
+      updates[`criteria.${key}`] = value === undefined ? FieldValue.delete() : value;
     }
   }
 
@@ -161,10 +174,30 @@ export function getStepMessage(
       return (
         `📅 *Paso 1 de 3: Fechas de Estadía*\n` +
         `¿Para qué fechas buscas alojamiento en Lechería?\n\n` +
-        `1️⃣ 🏖️ *Este fin de semana* (Próximos días)\n` +
-        `2️⃣ 🗓️ *Próxima semana* (3 a 5 noches)\n` +
-        `3️⃣ 🌴 *Próximo mes / Fechas flexibles*\n\n` +
-        `_Selecciona una opción (1, 2 o 3) o escribe 0 para Menú_`
+        `1️⃣ 🏖️ *Este fin de semana*\n` +
+        `2️⃣ 🗓️ *Próximo fin de semana*\n` +
+        `3️⃣ 📅 *Elegir fechas exactas* (mes, día y noches)\n` +
+        `4️⃣ 🌴 *Fechas flexibles*\n\n` +
+        `_También puedes escribirlas directo (ej: 15 al 18 dic) o escribir 0 para Menú_`
+      );
+
+    case 'STEP_1_CHECKIN_MONTH':
+      return (
+        `📅 *Paso 1 · Mes de llegada*\n` +
+        `Selecciona el *mes* en que deseas llegar (o escribe tus fechas, ej: *15 al 18 dic*):`
+      );
+
+    case 'STEP_1_CHECKIN_WEEK':
+      return `📆 *Paso 1 · Semana de llegada*\nSelecciona la *semana* en que deseas llegar:`;
+
+    case 'STEP_1_CHECKIN_DAY':
+      return `📅 *Paso 1 · Día de llegada*\nSelecciona el *día exacto de llegada* (Check-in):`;
+
+    case 'STEP_1_NIGHTS':
+      return (
+        `🌙 *Paso 1 · Cantidad de noches*\n` +
+        `Llegada: *${formatShortDateEs(session.criteria.selectedCheckIn || '')}*\n` +
+        `¿Cuántas noches te gustaría hospedarte?`
       );
 
     case 'STEP_2_CAPACITY':
@@ -400,44 +433,314 @@ export async function processWhatsAppMessage(
     }
 
     case 'STEP_1_DATES': {
-      let dateKey: 'this_weekend' | 'next_week' | 'next_month' | 'flexible' | 'custom' = 'flexible';
-      let dateLabel = 'Fechas flexibles';
+      // 1. Parser libre en español (ej: "15 al 18 dic", "20/12 al 23/12")
+      const freeParsed = parseFreeTextDateRange(body);
+      if (freeParsed) {
+        const customDates = { checkIn: freeParsed.checkIn, checkOut: freeParsed.checkOut };
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'custom',
+          dateLabel: freeParsed.label,
+          customDates,
+          nights: freeParsed.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'custom';
+        session.criteria.dateLabel = freeParsed.label;
+        session.criteria.customDates = customDates;
+        session.criteria.nights = freeParsed.nights;
 
-      if (rawClean === '1' || rawClean.includes('fin de semana') || rawClean.includes('weekend') || rawClean === 'date_weekend') {
-        dateKey = 'this_weekend';
-        dateLabel = 'Este fin de semana';
-      } else if (rawClean === '2' || rawClean.includes('proxima semana') || rawClean.includes('semana') || rawClean === 'date_next_week') {
-        dateKey = 'next_week';
-        dateLabel = 'Próxima semana';
-      } else if (rawClean === '3' || rawClean.includes('flexible') || rawClean.includes('mes') || rawClean === 'date_flexible') {
-        dateKey = 'flexible';
-        dateLabel = 'Próximo mes / Fechas flexibles';
-      } else if (rawClean === '4' || rawClean === 'date_custom' || /\d{1,2}[/-]\d{1,2}/.test(rawClean)) {
-        // Compatibilidad defensiva: mapear a fechas flexibles para clientes con plantilla en caché
-        dateKey = 'flexible';
-        dateLabel = 'Próximo mes / Fechas flexibles';
-      } else {
         return {
-          nextStep: 'STEP_1_DATES',
-          textMessage:
-            `❓ ¿Para qué fechas buscas hospedaje?\n\n` +
-            getStepMessage('STEP_1_DATES', session),
-          interactive: buildStep1DatesInteractive(),
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${freeParsed.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
         };
       }
 
-      await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
-        dateRangeKey: dateKey,
-        dateLabel,
-      });
-      session.currentStep = 'STEP_2_CAPACITY';
-      session.criteria.dateRangeKey = dateKey;
-      session.criteria.dateLabel = dateLabel;
+      // 2. Selector tocable de fechas exactas (mes -> semana -> día -> noches)
+      if (
+        rawClean === '3' ||
+        rawClean === 'date_exact_picker' ||
+        rawClean === 'date_custom' ||
+        rawClean.includes('fechas exactas') ||
+        rawClean.includes('elegir fechas')
+      ) {
+        await updateSessionStep(phoneNumber, 'STEP_1_CHECKIN_MONTH');
+        session.currentStep = 'STEP_1_CHECKIN_MONTH';
+        return {
+          nextStep: 'STEP_1_CHECKIN_MONTH',
+          textMessage: getStepMessage('STEP_1_CHECKIN_MONTH', session),
+          interactive: buildMonthsInteractive(),
+        };
+      }
+
+      // 3. Accesos rápidos con fechas reales
+      if (
+        rawClean === '1' ||
+        rawClean === 'date_weekend' ||
+        rawClean.includes('este fin de semana') ||
+        rawClean.includes('weekend')
+      ) {
+        const wk = computeWeekendRange('this_weekend');
+        const customDates = { checkIn: wk.checkIn, checkOut: wk.checkOut };
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'this_weekend',
+          dateLabel: wk.label,
+          customDates,
+          nights: wk.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'this_weekend';
+        session.criteria.dateLabel = wk.label;
+        session.criteria.customDates = customDates;
+        session.criteria.nights = wk.nights;
+
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${wk.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      if (
+        rawClean === '2' ||
+        rawClean === 'date_next_weekend' ||
+        rawClean === 'date_next_week' ||
+        rawClean.includes('proximo fin de semana') ||
+        rawClean.includes('proxima semana')
+      ) {
+        const wk = computeWeekendRange('next_weekend');
+        const customDates = { checkIn: wk.checkIn, checkOut: wk.checkOut };
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'next_weekend',
+          dateLabel: wk.label,
+          customDates,
+          nights: wk.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'next_weekend';
+        session.criteria.dateLabel = wk.label;
+        session.criteria.customDates = customDates;
+        session.criteria.nights = wk.nights;
+
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${wk.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      if (
+        rawClean === '4' ||
+        rawClean === 'date_flexible' ||
+        rawClean.includes('flexible') ||
+        rawClean.includes('sin fecha')
+      ) {
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'flexible',
+          dateLabel: 'Fechas flexibles',
+          customDates: undefined,
+          nights: undefined,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'flexible';
+        session.criteria.dateLabel = 'Fechas flexibles';
+        session.criteria.customDates = undefined;
+        session.criteria.nights = undefined;
+
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: getStepMessage('STEP_2_CAPACITY', session),
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
 
       return {
-        nextStep: 'STEP_2_CAPACITY',
-        textMessage: getStepMessage('STEP_2_CAPACITY', session),
-        interactive: buildStep2CapacityInteractive(),
+        nextStep: 'STEP_1_DATES',
+        textMessage:
+          `❓ ¿Para qué fechas buscas hospedaje?\n\n` +
+          getStepMessage('STEP_1_DATES', session),
+        interactive: buildStep1DatesInteractive(),
+      };
+    }
+
+    case 'STEP_1_CHECKIN_MONTH': {
+      const freeParsed = parseFreeTextDateRange(body);
+      if (freeParsed) {
+        const customDates = { checkIn: freeParsed.checkIn, checkOut: freeParsed.checkOut };
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'custom',
+          dateLabel: freeParsed.label,
+          customDates,
+          nights: freeParsed.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.customDates = customDates;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${freeParsed.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      const monthMatch = /^month_(\d{4}-\d{2})$/.exec(rawClean);
+      if (monthMatch) {
+        const yearMonth = monthMatch[1];
+        const weeksRes = buildWeeksInteractive(yearMonth);
+        if (weeksRes) {
+          if (weeksRes.skipToDaysStartIso) {
+            await updateSessionStep(phoneNumber, 'STEP_1_CHECKIN_DAY', {
+              selectedMonth: yearMonth,
+              selectedWeekStart: weeksRes.skipToDaysStartIso,
+            });
+            session.currentStep = 'STEP_1_CHECKIN_DAY';
+            return {
+              nextStep: 'STEP_1_CHECKIN_DAY',
+              textMessage: getStepMessage('STEP_1_CHECKIN_DAY', session),
+              interactive: weeksRes.interactive,
+            };
+          }
+
+          await updateSessionStep(phoneNumber, 'STEP_1_CHECKIN_WEEK', {
+            selectedMonth: yearMonth,
+          });
+          session.currentStep = 'STEP_1_CHECKIN_WEEK';
+          return {
+            nextStep: 'STEP_1_CHECKIN_WEEK',
+            textMessage: getStepMessage('STEP_1_CHECKIN_WEEK', session),
+            interactive: weeksRes.interactive,
+          };
+        }
+      }
+
+      return {
+        nextStep: 'STEP_1_CHECKIN_MONTH',
+        textMessage: getStepMessage('STEP_1_CHECKIN_MONTH', session),
+        interactive: buildMonthsInteractive(),
+      };
+    }
+
+    case 'STEP_1_CHECKIN_WEEK': {
+      const freeParsed = parseFreeTextDateRange(body);
+      if (freeParsed) {
+        const customDates = { checkIn: freeParsed.checkIn, checkOut: freeParsed.checkOut };
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'custom',
+          dateLabel: freeParsed.label,
+          customDates,
+          nights: freeParsed.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.customDates = customDates;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${freeParsed.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      const weekMatch = /^week_(\d{4}-\d{2}-\d{2})$/.exec(rawClean);
+      if (weekMatch) {
+        const weekStartIso = weekMatch[1];
+        await updateSessionStep(phoneNumber, 'STEP_1_CHECKIN_DAY', {
+          selectedWeekStart: weekStartIso,
+        });
+        session.currentStep = 'STEP_1_CHECKIN_DAY';
+        return {
+          nextStep: 'STEP_1_CHECKIN_DAY',
+          textMessage: getStepMessage('STEP_1_CHECKIN_DAY', session),
+          interactive: buildDaysInteractive(weekStartIso),
+        };
+      }
+
+      const fallbackWeeks = session.criteria.selectedMonth
+        ? buildWeeksInteractive(session.criteria.selectedMonth)
+        : null;
+      return {
+        nextStep: 'STEP_1_CHECKIN_WEEK',
+        textMessage: getStepMessage('STEP_1_CHECKIN_WEEK', session),
+        interactive: fallbackWeeks?.interactive ?? buildMonthsInteractive(),
+      };
+    }
+
+    case 'STEP_1_CHECKIN_DAY': {
+      const freeParsed = parseFreeTextDateRange(body);
+      if (freeParsed) {
+        const customDates = { checkIn: freeParsed.checkIn, checkOut: freeParsed.checkOut };
+        await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'custom',
+          dateLabel: freeParsed.label,
+          customDates,
+          nights: freeParsed.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.customDates = customDates;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${freeParsed.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      const dayMatch = /^day_(\d{4}-\d{2}-\d{2})$/.exec(rawClean);
+      if (dayMatch && parseIsoDate(dayMatch[1])) {
+        const checkInIso = dayMatch[1];
+        await updateSessionStep(phoneNumber, 'STEP_1_NIGHTS', {
+          selectedCheckIn: checkInIso,
+        });
+        session.currentStep = 'STEP_1_NIGHTS';
+        session.criteria.selectedCheckIn = checkInIso;
+        return {
+          nextStep: 'STEP_1_NIGHTS',
+          textMessage: getStepMessage('STEP_1_NIGHTS', session),
+          interactive: buildNightsInteractive(checkInIso),
+        };
+      }
+
+      return {
+        nextStep: 'STEP_1_CHECKIN_DAY',
+        textMessage: getStepMessage('STEP_1_CHECKIN_DAY', session),
+        interactive: session.criteria.selectedWeekStart
+          ? buildDaysInteractive(session.criteria.selectedWeekStart)
+          : buildMonthsInteractive(),
+      };
+    }
+
+    case 'STEP_1_NIGHTS': {
+      const checkInIso = session.criteria.selectedCheckIn || '';
+      const checkInDate = parseIsoDate(checkInIso);
+      const nightsMatch = /^nights_(\d{1,2})$/.exec(rawClean) || /^(\d{1,2})(?:\s*noches?)?$/.exec(rawClean);
+
+      if (checkInDate && nightsMatch) {
+        const nights = Number(nightsMatch[1]);
+        if (nights >= 1 && nights <= 30) {
+          const checkOutIso = toIsoDate(addDaysUtc(checkInDate, nights));
+          const label = formatDateRangeLabel(checkInIso, checkOutIso);
+          const customDates = { checkIn: checkInIso, checkOut: checkOutIso };
+
+          await updateSessionStep(phoneNumber, 'STEP_2_CAPACITY', {
+            dateRangeKey: 'custom',
+            dateLabel: label,
+            customDates,
+            nights,
+          });
+          session.currentStep = 'STEP_2_CAPACITY';
+          session.criteria.dateRangeKey = 'custom';
+          session.criteria.dateLabel = label;
+          session.criteria.customDates = customDates;
+          session.criteria.nights = nights;
+
+          return {
+            nextStep: 'STEP_2_CAPACITY',
+            textMessage: `✅ *Fechas:* ${label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+            interactive: buildStep2CapacityInteractive(),
+          };
+        }
+      }
+
+      return {
+        nextStep: 'STEP_1_NIGHTS',
+        textMessage: getStepMessage('STEP_1_NIGHTS', session),
+        interactive: checkInIso ? buildNightsInteractive(checkInIso) : buildMonthsInteractive(),
       };
     }
 
@@ -601,14 +904,17 @@ export async function processWhatsAppMessage(
 
       if (selectedRange) {
         session.criteria.selectedPriceRange = selectedRange;
-        const listingResult = await searchListingsService(
+        const availableListings = await searchAvailableListingsService(
           cap,
           selectedRange,
           session.criteria.dateRangeKey,
           session.criteria.customDates
         );
 
-        if (listingResult) {
+        if (availableListings.length > 0) {
+          const listingResult = availableListings[0];
+          const hasMoreOptions = availableListings.length > 1;
+          const shownListingIds = [listingResult.id];
           const listingSnapshot = {
             title: listingResult.title,
             priceUsd: listingResult.pricePerNight,
@@ -619,26 +925,35 @@ export async function processWhatsAppMessage(
           await updateSessionStep(phoneNumber, 'STEP_4_RESULT_AND_URL', {
             selectedPriceRange: selectedRange,
             matchedListingId: listingResult.id,
+            shownListingIds,
             listingSnapshot,
           });
           session.currentStep = 'STEP_4_RESULT_AND_URL';
           session.criteria.matchedListingId = listingResult.id;
+          session.criteria.shownListingIds = shownListingIds;
           session.criteria.listingSnapshot = listingSnapshot;
 
-          return buildListingCardResponse(listingResult);
+          return buildListingCardResponse(listingResult, hasMoreOptions);
         }
 
-        // Fallback si no hay listados activos
+        // Sin disponibilidad para esas fechas exactas o inventario en actualización
         await updateSessionStep(phoneNumber, 'STEP_4_RESULT_AND_URL', {
-            selectedPriceRange: selectedRange,
+          selectedPriceRange: selectedRange,
         });
         session.currentStep = 'STEP_4_RESULT_AND_URL';
+
+        const noAvailMsg = session.criteria.customDates
+          ? `😔 *Sin disponibilidad para las fechas elegidas*\n` +
+            `📅 ${session.criteria.dateLabel || `${session.criteria.customDates.checkIn} al ${session.criteria.customDates.checkOut}`}\n\n` +
+            `Todos nuestros alojamientos en Lechería están reservados en esas fechas.\n` +
+            `¿Deseas probar con *otras fechas* o hablar con un asesor para ver alternativas cercanas?`
+          : `⏳ Estamos actualizando el inventario disponible en Lechería para esta búsqueda.\n\n` +
+            `¿Deseas realizar otra consulta o hablar con nuestro asesor?`;
 
         return {
           nextStep: 'STEP_4_RESULT_AND_URL',
           textMessage:
-            `⏳ Estamos actualizando el inventario disponible en Lechería para esta búsqueda.\n\n` +
-            `¿Deseas realizar otra consulta o hablar con nuestro asesor?\n\n` +
+            `${noAvailMsg}\n\n` +
             `1️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
             `2️⃣ 👤 *Hablar con un Asesor*\n` +
             `3️⃣ 🏠 *Menú Principal*`,
@@ -656,6 +971,59 @@ export async function processWhatsAppMessage(
     }
 
     case 'STEP_4_RESULT_AND_URL': {
+      if (
+        rawClean === 'btn_next_option' ||
+        rawClean.includes('otra opcion') ||
+        rawClean.includes('siguiente opcion') ||
+        rawClean.includes('ver otra')
+      ) {
+        const cap = session.criteria.capacityKey || '1-2';
+        const priceRange = session.criteria.selectedPriceRange || 'price_1_mid';
+        const shown = new Set(session.criteria.shownListingIds || []);
+        if (session.criteria.matchedListingId) {
+          shown.add(session.criteria.matchedListingId);
+        }
+
+        const availableListings = await searchAvailableListingsService(
+          cap,
+          priceRange,
+          session.criteria.dateRangeKey,
+          session.criteria.customDates
+        );
+        const remaining = availableListings.filter((item) => !shown.has(item.id));
+
+        if (remaining.length > 0) {
+          const nextListing = remaining[0];
+          const hasMoreOptions = remaining.length > 1;
+          const updatedShown = [...shown, nextListing.id];
+          const listingSnapshot = {
+            title: nextListing.title,
+            priceUsd: nextListing.pricePerNight,
+            zone: nextListing.location || 'Lechería',
+            url: nextListing.url,
+          };
+
+          await updateSessionStep(phoneNumber, 'STEP_4_RESULT_AND_URL', {
+            matchedListingId: nextListing.id,
+            shownListingIds: updatedShown,
+            listingSnapshot,
+          });
+          session.criteria.matchedListingId = nextListing.id;
+          session.criteria.shownListingIds = updatedShown;
+          session.criteria.listingSnapshot = listingSnapshot;
+
+          return buildListingCardResponse(nextListing, hasMoreOptions);
+        }
+
+        return {
+          nextStep: 'STEP_4_RESULT_AND_URL',
+          textMessage:
+            `✅ Ya te mostramos todas las propiedades disponibles para esos criterios.\n\n` +
+            `¿Quieres probar con otras fechas/presupuesto o hablar con un asesor?`,
+          interactive: buildStep4ResultInteractive(false),
+        };
+      }
+
       if (rawClean === '1' || rawClean.includes('otra') || rawClean.includes('buscar') || rawClean.includes('nueva') || rawClean === 'btn_availability') {
         await updateSessionStep(phoneNumber, 'STEP_1_DATES');
         session.currentStep = 'STEP_1_DATES';
