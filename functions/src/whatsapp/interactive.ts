@@ -181,6 +181,7 @@ export function buildStep4ResultInteractive(hasMoreOptions = false): BotInteract
   if (!contentSid) return undefined;
 
   const buttons: Array<{ id: string; title: string }> = [
+    { id: 'btn_reserve_now', title: '🚀 Reservar Ahora (20%)' },
     ...(hasMoreOptions ? [{ id: 'btn_next_option', title: '🔄 Ver otra opción' }] : []),
     { id: 'btn_availability', title: '🏖️ Nueva Consulta'   },
     { id: 'btn_advisor',      title: '👤 Hablar con Asesor' },

@@ -138,7 +138,7 @@ WHATSAPP_PROVIDER=waha
 WAHA_SESSION=Default
 WHATSAPP_ENABLE_OCR=false
 WHATSAPP_BOT_PAUSE_HOURS=12
-WHATSAPP_BOT_ALLOWLIST=+5493487346268,+543487346268,+584248680233
+WHATSAPP_BOT_ALLOWLIST=+584141234567,+584241234567
 ```
 
 - `WHATSAPP_BOT_ALLOWLIST`: Lista de números E.164 (separados por comas) a los que el bot responde mensajes de texto (fail-closed: vacía = no responde a nadie).

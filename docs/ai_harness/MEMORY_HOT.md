@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-11-18 · Turno desde último re-anclaje: 6_
+_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-11-22 · Turno desde último re-anclaje: 4_
 
 ---
 
@@ -8,8 +8,12 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 > **El agente en cada ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### 1. Último Hito Completado en S05 (2026-11-19):
+### 1. Último Hito Completado en S05 (2026-11-22):
 
+- **Integración Quirúrgica Flujo E2E Reserva + Anticipo 20% In-Chat sobre `qa` (`SPEC-WHATSAPP-E2E-MERGE-001`):**
+  - Integrados los 3 bloques de `docs/runbooks/wa_bot_e2e_waha.patch` (`botFeatures.ts`, `bookingFlow.ts`, `bookingFlow.test.ts`, `WhatsAppBookingNotifier.ts`, `MetaCloudProvider.sendImageMessage`) sobre `qa`, preservando al 100% `BotConversationGate`, `sendList`, `datePicker.ts`, `sendImage` (6s) y `btn_next_option`.
+  - Añadido CTA tocable **`🚀 Reservar Ahora (20%)`** (`btn_reserve_now`) en `STEP_4_RESULT_AND_URL` y flujo completo `STEP_BOOKING_BREAKDOWN` → `STEP_GUEST_DATA` (Mini-KYC) → `STEP_PAYMENT_GATEWAY` (creación `PENDING_PAYMENT` + `VEN-XXXXXX` + cuentas desde `config/venestay_payments`) → `STEP_BOOKING_COMPLETED` (hook no-bloqueante `onPaymentSubmitted` en `WhatsAppService.ts`) + kill-switch `WA_BOT_CONVERSATIONAL`.
+  - **QA Gate PASS:** Functions build `0`, Root `tsc --noEmit` `0`, Vitest WhatsApp `40/40 PASS`, `0` archivos web modificados.
 - **Foto Real (`sendImage` 6s timeout + fallback) & "Ver Otra Opción" (`SPEC-WHATSAPP-IMAGE-NEXT-OPTION-003`):**
   - Implementado `WahaProvider.sendImageMessage` (`POST /api/sendImage`, `AbortSignal.timeout(6000)`) y `WhatsAppService.sendPropertyCard` (caption <= 1000 chars con fallback inmediato a texto si falla o vence el timeout de 6s).
   - Agregado `searchAvailableListingsService` y navegación `btn_next_option` (`🔄 Ver otra opción`) con `shownListingIds` en sesión para recorrer todas las propiedades libres sin repetir ni reiniciar el flujo.
@@ -35,13 +39,13 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
   - **QA Gate PASS:** `npm --prefix functions run build` 0, `npx tsc --noEmit` 0, ESLint 0, Vitest WhatsApp 21/21 PASS (`whatsapp-dual.test.ts` 8 + `whatsapp-bot.test.ts` 13).
 - **Arquitectura Dual WhatsApp (WAHA / Meta) + Prueba E2E en vivo (`SPEC-WHATSAPP-DUAL-ADAPTER-OCR-002`, `LID-003`, `FIELDVALUE-004`, `NULLBODY-005`):**
   - Implementado Patrón Adaptador (`WahaProvider`, `MetaCloudProvider`), `WhatsAppService`, `WhatsAppPaymentIntake`, `PaymentVisionOCR` (Gemini 2.5 Flash) y endpoints `handleWahaWebhook` / `handleMetaWebhook`.
-  - Levantado **WAHA** en WSL2 (`Ubuntu-24.04`, `/home/cerz/waha/docker-compose.yml`, dashboard en `http://localhost:3002/dashboard`, sesión `Default` vinculada a `5493487725927@c.us` vía QR).
+  - Levantado **WAHA** en WSL2 (`Ubuntu-24.04`, `/home/cerz/waha/docker-compose.yml`, dashboard en `http://localhost:3002/dashboard`, sesión `Default` vinculada vía QR).
   - Resueltos en vivo: identificación `@lid` (`remoteJidAlt` + `/api/{session}/lids`), `FieldValue`/`getStorage` modulares de `firebase-admin` v11, y campos `null` (`body: null`) en imágenes sin texto.
-  - **Prueba E2E Emulador PASS:** envío real de comprobante MercadoPago desde `+543487346268` → descarga de media → Storage (`proofUrl`) → fallback no bloqueante ante HTTP 402 de Gemini (`OCR_FAILED` por créditos agotados en AI Studio) → subcolección `payments` → reserva en `AWAITING_VERIFICATION` + respuesta en WhatsApp.
+  - **Prueba E2E Emulador PASS:** envío real de comprobante MercadoPago desde número de prueba allowlisted → descarga de media → Storage (`proofUrl`) → fallback no bloqueante ante HTTP 402 de Gemini (`OCR_FAILED` por créditos agotados en AI Studio) → subcolección `payments` → reserva en `AWAITING_VERIFICATION` + respuesta en WhatsApp.
   - **Runbook:** `docs/runbooks/WAHA_VPS_SETUP.md` · **Local (gitignored):** `functions/.secret.local`, `functions/.env.local`.
 - **Generador de Comprobante / Recibo de Estadía PDF en Dashboard (`SPEC-DASHBOARD-INVOICE-PDF-001`..`005`):**
   - Nueva pestaña **"Recibo PDF"** en `DashboardHeader.tsx` y `AdminDashboard.tsx` (`StayReceiptGeneratorPanel.tsx` + `buildStayReceiptPdf.ts`).
-  - Permite emitir y descargar instantáneamente comprobantes en PDF (formato vectorial A4 Navy/Gold sin RIF fiscal con logo oficial `/brand/isotype.png` + `VeneStay`) en dos modalidades: **Reserva con Anticipo Acordado** (ej. caso real Glenda Bates C.I. 8879802: Alojamiento $600 + Limpieza $30 = $630, Anticipo $90, Saldo al ingresar $540) y **Estadía 100% Pagada (20% + 80% liquidado, Saldo $0.00)** para soporte de empresas/viáticos.
+  - Permite emitir y descargar instantáneamente comprobantes en PDF (formato vectorial A4 Navy/Gold sin RIF fiscal con logo oficial `/brand/isotype.png` + `VeneStay`) en dos modalidades: **Reserva con Anticipo Acordado** (ej. caso estándar: Alojamiento $600 + Limpieza $30 = $630, Anticipo $90, Saldo al ingresar $540) y **Estadía 100% Pagada (20% + 80% liquidado, Saldo $0.00)** para soporte de empresas/viáticos.
   - Salto de línea automático en títulos largos de propiedades, tildes completas en español, eliminación de `"ANTICIPO VERIFICADO POR CONCIERGE VENESTAY"`, botón de carga rápida del caso Glenda Bates y botón para copiar el resumen formateado para WhatsApp.
   - **QA Gate 100% PASS:** `tsc --noEmit` 0, ESLint 0, Vitest 5/5 PASS, `detect.mjs` 0 issues.
 - **Link Mágico de Reseña sin Login & Ruta Corta `/r/:token` — Opción C Fase 2 (`SPEC-REVIEWS-MAGIC-LINK-002` + `SPEC-REVIEWS-SHORT-URL-003`):**
@@ -75,10 +79,10 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 ```text
 SPRINT    : S05 (Asistente Inteligente WhatsApp WAHA & Conversión)
-QA_GATE   : PASS | Functions tsc 0, Root tsc 0, ESLint 0, Vitest WhatsApp+DatePicker 31/31 PASS | 2026-11-20
-BLOQUEANTE: ninguno (OCR Gemini desactivado por defecto con WHATSAPP_ENABLE_OCR=false)
-RAMA_LOCAL: qa (commit local listo, 0 pushes no autorizados)
-TURNO_REANCLA: 32
+QA_GATE   : PASS | Functions tsc 0, Root tsc 0, ESLint 0, Vitest WhatsApp 40/40 PASS | 2026-11-22
+BLOQUEANTE: ninguno (Cloud deploy pendiente de Secret Manager + URL pública WAHA/VPS)
+RAMA_LOCAL: qa (respaldo en cerz30/backup/s05-whatsapp-waha-2026-11-20; 0 pushes no autorizados)
+TURNO_REANCLA: 20
 ```
 
 ---
@@ -118,7 +122,7 @@ TURNO_REANCLA: 32
 
 - **Java JDK:** `C:\Program Files\Eclipse Adoptium\jdk-25.0.3.9-hotspot\bin` · **Node Functions:** `22`
 - **Firebase proyecto:** `gen-lang-client-0727178605` · **DB Prod:** `ai-studio-58b68c99-e33b-41f2-9d14-cb5d47474d97`
-- **WAHA Local (WSL2 `Ubuntu-24.04`):** `/home/cerz/waha/docker-compose.yml` · puerto `3002` · sesión `Default` (`5493487725927@c.us`) · user `admin` / `venestay-local-2026`.
+- **WAHA Local (WSL2 `Ubuntu-24.04`):** `/home/cerz/waha/docker-compose.yml` · puerto `3002` · sesión `Default` · credenciales en `.env` local del contenedor.
 
 ---
 
@@ -126,6 +130,10 @@ TURNO_REANCLA: 32
 
 | Fecha      | Tarea / Spec                                                                                 | Estado     | QA   | Resumen                                                                                                                                                                                                                                   |
 | :--------- | :------------------------------------------------------------------------------------------- | :--------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-23 | Endurecimiento `.gitignore` & Sanitización Pre-Push (`SPEC-REPO-GITIGNORE-HARDEN-001`)       | COMPLETADO | PASS | Endurecido `.gitignore` (`.env.*`, `!.env.example`, `*.secret*`, `*firebase-adminsdk*.json`, `*.pem`, `*.key`, `*.patch`), sanitizadas credenciales locales en docs y validado push limpio a `cerz30/qa`.                                |
+| 2026-11-23 | Prototipo HTML Kit Visual de Captación de Anfitriones (`SPEC-MKT-HOST-KIT-HTML-001`)         | COMPLETADO | PASS | Creados `public/host_acquisition_kit_preview.html` (3 vistas: Dossier PDF A4 imprimible, Estado WhatsApp 9:16 + storyboard Higgsfield 35s, y 3 guiones 1-a-1 personalizables/copiables auditados con `ig-human`) y `public/brand/host-kit-hero.png`. TSC 0, 0 cambios en `src/`/`functions/`. |
+| 2026-11-22 | Instalación Suite Instagram Agent Skills (`SPEC-AGENTS-INSTAGRAM-SKILL-001`)                 | COMPLETADO | PASS | Instalados los 13 skills `ig-*` en `.agents/skills/`, adaptadas rutas `~/.claude/instagram/*` → `docs/marketing/instagram-*.md`, creado `docs/marketing/instagram-voice.md` para VeneStay. `py_compile` 6/6 OK, TSC 0, ESLint 0.            |
+| 2026-11-22 | Integración Flujo E2E Reserva + Anticipo 20% In-Chat (`SPEC-WHATSAPP-E2E-MERGE-001`)         | COMPLETADO | PASS | Merge quirúrgico de `bookingFlow.ts`, `botFeatures.ts`, `WhatsAppBookingNotifier.ts`, CTA `btn_reserve_now` y hook `onPaymentSubmitted` sobre `qa` conservando `BotConversationGate`, `sendList`, `datePicker.ts` y `sendImage`. Build 0, TSC 0, ESLint 0, Vitest 40/40. |
 | 2026-11-19 | Foto Real `sendImage` (6s + fallback) & "Ver Otra Opción" (`SPEC-WHATSAPP-IMAGE-NEXT-OPTION-003`) | COMPLETADO | PASS | `WahaProvider.sendImageMessage` (timeout 6s + protección caption <=1000 + fallback texto), `searchAvailableListingsService` y `btn_next_option` con `shownListingIds`. Build 0, TSC 0, ESLint 0, Vitest 31/31.                           |
 | 2026-11-19 | Fechas Exactas Tocables + Disponibilidad Real (`SPEC-WHATSAPP-EXACT-DATES-002`)              | COMPLETADO | PASS | Motor `datePicker.ts` (Mes→Semana→Día→Noches tocable + texto libre + `[checkIn, checkOut)`), filtro real contra `bookings` y `blockedDates`, cotización total + 20/80 en ficha. Build 0, TSC 0, ESLint 0, Vitest 30/30.                    |
 | 2026-11-19 | Menú Nativo Desplegable `sendList` en WAHA (`SPEC-WHATSAPP-WAHA-SENDLIST-001`)               | COMPLETADO | PASS | Reemplazo de Polls por `POST /api/sendList` ("Ver opciones", costo \$0 en WAHA 2026.10.1), extracción `selectedRowId` + fallback texto. E2E live verificado. Build 0, TSC 0, ESLint 0, Vitest 26/26.                                       |

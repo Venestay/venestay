@@ -259,7 +259,7 @@ describe('WhatsAppService — Asistente VeneStay vía WAHA', () => {
 
     await call(incoming(GUEST, '1'));
     expect(sent[0].text).toContain('https://venestay.com/listing/abc');
-    expect(sent[0].text).toContain('¿Te gustaría hacer algo más?');
+    expect(sent[0].text).toContain('Reservar Ahora (Anticipo 20%)');
     expect(sent[0].text).not.toContain('cover.jpg');
   });
 

@@ -30,9 +30,29 @@ import {
   parseIsoDate,
   toIsoDate,
 } from './datePicker';
+import {
+  calculateEscrowBreakdown,
+  createWhatsAppPendingBooking,
+  getCustodyPaymentAccounts,
+  parseGuestMiniKyc,
+  parseStayDates,
+  type CreateWhatsAppBookingParams,
+  type CreateWhatsAppBookingResult,
+  type CustodyPaymentAccounts,
+} from './bookingFlow';
+import { getWhatsAppBotFeatures, type WhatsAppBotFeatures } from '../services/whatsapp/botFeatures';
 
 const COLLECTION_NAME = 'whatsapp_sessions';
 const TTL_HOURS = 24;
+
+export interface ProcessWhatsAppMessageDeps {
+  getOrCreateSession?: typeof getOrCreateSession;
+  updateSessionStep?: typeof updateSessionStep;
+  createBooking?: (params: CreateWhatsAppBookingParams) => Promise<CreateWhatsAppBookingResult>;
+  getPaymentAccounts?: () => Promise<CustodyPaymentAccounts>;
+  features?: Partial<WhatsAppBotFeatures>;
+  now?: () => Date;
+}
 
 /**
  * Normaliza texto de entrada eliminando acentos, espacios extra y convirtiendo a minúsculas.
@@ -255,12 +275,68 @@ export function getStepMessage(
     case 'STEP_4_RESULT_AND_URL':
       return (
         `🎯 *Esta es la propiedad disponible que coincide con tu búsqueda:*\n\n` +
-        `${customParam || 'Preparando la mejor opción para ti...'}\n\n` +
+        `${customParam || session.criteria.listingSnapshot?.title || 'Preparando la mejor opción para ti...'}\n\n` +
         `────────────────────\n` +
-        `¿Te gustaría hacer algo más?\n` +
-        `1️⃣ 🏖️ *Nueva Consulta en Lechería*\n` +
-        `2️⃣ 👤 *Hablar con un Asesor*\n` +
-        `3️⃣ 🏠 *Menú Principal (Home)*`
+        `¿Cómo deseas continuar?\n` +
+        `1️⃣ 🚀 *Reservar Ahora (Anticipo 20%)*\n` +
+        `2️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
+        `3️⃣ 👤 *Hablar con un Asesor*\n` +
+        `0️⃣ 🏠 *Menú Principal*`
+      );
+
+    case 'STEP_BOOKING_BREAKDOWN': {
+      const b = session.criteria.bookingBreakdown;
+      const title = session.criteria.listingSnapshot?.title || 'Alojamiento VeneStay Lechería';
+      const datesText = b
+        ? `${b.checkIn} al ${b.checkOut} (${b.nights} ${b.nights === 1 ? 'noche' : 'noches'})`
+        : session.criteria.dateLabel || 'Por definir';
+      const total = b ? b.totalAmount.toFixed(2) : '0.00';
+      const dep20 = b ? b.deposit20.toFixed(2) : '0.00';
+      const rem80 = b ? b.remaining80.toFixed(2) : '0.00';
+
+      return (
+        `🧾 *Resumen de Cotización — VeneStay*\n\n` +
+        `• *Propiedad:* ${title}\n` +
+        `• *Fechas:* ${datesText}\n` +
+        `• *Monto Total:* $${total} USD\n\n` +
+        `💰 *Plan de Pago Seguro 20/80 (Custodia VeneStay):*\n` +
+        `• 🔒 *Anticipo del 20% (Custodia VeneStay):* $${dep20} USD\n` +
+        `• 🔑 *Saldo del 80% (al Anfitrión en Check-in):* $${rem80} USD\n\n` +
+        `_Al confirmar tu anticipo, las fechas quedan bloqueadas en el calendario._\n\n` +
+        `¿Deseas continuar con la reserva?\n` +
+        `1️⃣ ✅ *Continuar a Identificación*\n` +
+        `0️⃣ ❌ *Cancelar y volver al Menú*`
+      );
+    }
+
+    case 'STEP_GUEST_DATA':
+      return (
+        `📋 *Paso Rápido: Identificación del Titular*\n\n` +
+        `Para generar tu reserva y validar que el depósito provenga del mismo titular, escribe en un solo mensaje tu *Nombre Completo y Cédula o Pasaporte*.\n\n` +
+        `✍️ *Ejemplo:* \`Carlos Rodriguez V-18234567\`\n\n` +
+        `_💡 La persona registrada aquí debe coincidir con quien figure en el comprobante de pago. (Escribe 0 para cancelar)_`
+      );
+
+    case 'STEP_PAYMENT_GATEWAY': {
+      const refCode = session.criteria.bookingCode || 'PENDIENTE';
+      const dep20 = session.criteria.bookingBreakdown?.deposit20?.toFixed(2) || '0.00';
+      return (
+        `💳 *Reserva Creada — Pendiente de Anticipo (20%)*\n\n` +
+        `• *Código de Referencia:* \`REF: ${refCode}\`\n` +
+        `• *Monto a transferir (20%):* *$${dep20} USD*\n` +
+        `• *Titular registrado:* ${session.criteria.guestFullName || 'Huésped'} (${session.criteria.guestDocument || 'N/A'})\n\n` +
+        `${customParam || ''}\n` +
+        `📸 *Siguiente paso:* Envía la *foto o captura de tu comprobante de pago* directamente por este mismo chat para validarlo.\n\n` +
+        `_Escribe ASESOR si necesitas ayuda o 0 para volver al Menú._`
+      );
+    }
+
+    case 'STEP_BOOKING_COMPLETED':
+      return (
+        `🎉 *¡Comprobante Recibido!*\n\n` +
+        `• *Código:* \`REF: ${session.criteria.bookingCode || 'VENESTAY'}\`\n` +
+        `• *Estado:* En verificación por Tesorería VeneStay.\n\n` +
+        `Escribe *0* para volver al Menú Principal o *ASESOR* para soporte.`
       );
 
     case 'LOOKUP_BOOKING':
@@ -288,16 +364,46 @@ export function getStepMessage(
 }
 
 /**
+ * Formatea las cuentas de custodia oficiales para WhatsApp.
+ */
+function formatCustodyAccountsMessage(accounts: CustodyPaymentAccounts): string {
+  const binanceBlock = accounts.binance
+    ? `\n*Binance Pay (USDT):*\n• ID/Correo: ${accounts.binance.emailOrId}\n• Titular: ${accounts.binance.holder}\n`
+    : '';
+
+  return (
+    `🏦 *Cuentas Oficiales de Custodia VeneStay:*\n\n` +
+    `*Pago Móvil Corporativo:*\n` +
+    `• Banco: ${accounts.pagoMovil.bank}\n` +
+    `• Teléfono: ${accounts.pagoMovil.phone}\n` +
+    `• RIF: ${accounts.pagoMovil.rif}\n` +
+    `• Titular: ${accounts.pagoMovil.holder}\n\n` +
+    `*Zelle Corporativo:*\n` +
+    `• Correo: ${accounts.zelle.email}\n` +
+    `• Titular: ${accounts.zelle.holder}\n` +
+    binanceBlock
+  );
+}
+
+/**
  * Procesa el mensaje entrante mediante la máquina de estados.
  */
 export async function processWhatsAppMessage(
-  incoming: SanitizedIncomingMessage
+  incoming: SanitizedIncomingMessage,
+  deps: ProcessWhatsAppMessageDeps = {}
 ): Promise<BotStepResponse> {
   const { phoneNumber, body, senderName } = incoming;
   const rawClean = normalizeInput(body);
 
+  const loadSession = deps.getOrCreateSession ?? getOrCreateSession;
+  const saveStep = deps.updateSessionStep ?? updateSessionStep;
+  const createBookingFn = deps.createBooking ?? createWhatsAppPendingBooking;
+  const getAccountsFn = deps.getPaymentAccounts ?? getCustodyPaymentAccounts;
+  const features = getWhatsAppBotFeatures(deps.features);
+  const nowFn = deps.now ?? (() => new Date());
+
   // 1. Cargar o crear sesión con control de TTL
-  const { session, isNewOrExpired } = await getOrCreateSession(phoneNumber, senderName);
+  const { session, isNewOrExpired } = await loadSession(phoneNumber, senderName);
 
   functions.logger.info('Procesando mensaje de sesión', {
     phoneNumber,
@@ -320,7 +426,7 @@ export async function processWhatsAppMessage(
     ['menu', 'hola', 'inicio', 'start', '0', 'btn_menu', 'cancelar', 'salir'].includes(rawClean) ||
     rawClean === 'menu principal'
   ) {
-    await updateSessionStep(phoneNumber, 'MAIN_MENU', null);
+    await saveStep(phoneNumber, 'MAIN_MENU', null);
     session.currentStep = 'MAIN_MENU';
     session.criteria = {};
     return {
@@ -330,13 +436,20 @@ export async function processWhatsAppMessage(
     };
   }
 
+  const isBookingActionContext =
+    session.currentStep === 'STEP_4_RESULT_AND_URL' ||
+    session.currentStep === 'STEP_BOOKING_BREAKDOWN';
+  const isFreeTextKycStep = session.currentStep === 'STEP_GUEST_DATA';
+
   if (
-    rawClean === 'btn_booking' ||
-    rawClean.includes('reserva') ||
-    rawClean.includes('ref:') ||
-    rawClean.startsWith('ref') ||
-    rawClean.includes('#ven') ||
-    rawClean.includes('ven-')
+    !isFreeTextKycStep &&
+    !(isBookingActionContext && (rawClean.includes('reservar') || rawClean === 'btn_reserve_now' || rawClean === 'btn_book_now')) &&
+    (rawClean === 'btn_booking' ||
+      rawClean.includes('reserva') ||
+      rawClean.includes('ref:') ||
+      rawClean.startsWith('ref') ||
+      rawClean.includes('#ven') ||
+      rawClean.includes('ven-'))
   ) {
     const isJustBookingCommand =
       ['reserva', 'mi reserva', 'consultar reserva', 'ver reserva', 'btn_booking'].includes(rawClean);
@@ -352,7 +465,7 @@ export async function processWhatsAppMessage(
       return buildBookingCardResponse(bookingResult);
     }
 
-    await updateSessionStep(phoneNumber, 'LOOKUP_BOOKING');
+    await saveStep(phoneNumber, 'LOOKUP_BOOKING');
     session.currentStep = 'LOOKUP_BOOKING';
     return {
       nextStep: 'LOOKUP_BOOKING',
@@ -369,7 +482,7 @@ export async function processWhatsAppMessage(
     rawClean.includes('help') ||
     rawClean.includes('agente')
   ) {
-    await updateSessionStep(phoneNumber, 'HUMAN_AGENT');
+    await saveStep(phoneNumber, 'HUMAN_AGENT');
     session.currentStep = 'HUMAN_AGENT';
     return {
       nextStep: 'HUMAN_AGENT',
@@ -378,13 +491,14 @@ export async function processWhatsAppMessage(
   }
 
   if (
-    rawClean === 'btn_availability' ||
-    rawClean.includes('disponib') ||
-    rawClean.includes('alquilar') ||
-    rawClean.includes('buscar') ||
-    rawClean.includes('hospedaje')
+    !isFreeTextKycStep &&
+    (rawClean === 'btn_availability' ||
+      rawClean.includes('disponib') ||
+      rawClean.includes('alquilar') ||
+      rawClean.includes('buscar') ||
+      rawClean.includes('hospedaje'))
   ) {
-    await updateSessionStep(phoneNumber, 'STEP_1_DATES');
+    await saveStep(phoneNumber, 'STEP_1_DATES');
     session.currentStep = 'STEP_1_DATES';
     return {
       nextStep: 'STEP_1_DATES',
@@ -1019,13 +1133,68 @@ export async function processWhatsAppMessage(
           nextStep: 'STEP_4_RESULT_AND_URL',
           textMessage:
             `✅ Ya te mostramos todas las propiedades disponibles para esos criterios.\n\n` +
-            `¿Quieres probar con otras fechas/presupuesto o hablar con un asesor?`,
+            `¿Quieres reservar la última opción, probar con otras fechas/presupuesto o hablar con un asesor?`,
           interactive: buildStep4ResultInteractive(false),
         };
       }
 
-      if (rawClean === '1' || rawClean.includes('otra') || rawClean.includes('buscar') || rawClean.includes('nueva') || rawClean === 'btn_availability') {
-        await updateSessionStep(phoneNumber, 'STEP_1_DATES');
+      if (
+        rawClean === '1' ||
+        rawClean === 'btn_reserve_now' ||
+        rawClean === 'btn_book_now' ||
+        rawClean.includes('reservar') ||
+        rawClean.includes('anticipo')
+      ) {
+        if (!session.criteria.matchedListingId || !session.criteria.listingSnapshot) {
+          await saveStep(phoneNumber, 'STEP_1_DATES');
+          session.currentStep = 'STEP_1_DATES';
+          return {
+            nextStep: 'STEP_1_DATES',
+            textMessage:
+              `⚠️ Necesitamos confirmar primero las fechas y la propiedad.\n\n` +
+              getStepMessage('STEP_1_DATES', session),
+            interactive: buildStep1DatesInteractive(),
+          };
+        }
+
+        const fallbackDates = parseStayDates('1', nowFn())!;
+        const checkIn = session.criteria.customDates?.checkIn || fallbackDates.checkIn;
+        const checkOut = session.criteria.customDates?.checkOut || fallbackDates.checkOut;
+        const nights = session.criteria.nights || fallbackDates.nights;
+        const calc = calculateEscrowBreakdown(session.criteria.listingSnapshot.priceUsd, nights);
+        const bookingBreakdown = {
+          totalAmount: calc.totalAmount,
+          deposit20: calc.deposit20,
+          remaining80: calc.remaining80,
+          nights: calc.nights,
+          checkIn,
+          checkOut,
+        };
+
+        await saveStep(phoneNumber, 'STEP_BOOKING_BREAKDOWN', {
+          customDates: { checkIn, checkOut },
+          nights: calc.nights,
+          bookingBreakdown,
+        });
+        session.currentStep = 'STEP_BOOKING_BREAKDOWN';
+        session.criteria.customDates = { checkIn, checkOut };
+        session.criteria.nights = calc.nights;
+        session.criteria.bookingBreakdown = bookingBreakdown;
+
+        return {
+          nextStep: 'STEP_BOOKING_BREAKDOWN',
+          textMessage: getStepMessage('STEP_BOOKING_BREAKDOWN', session),
+        };
+      }
+
+      if (
+        rawClean === '2' ||
+        rawClean.includes('otra') ||
+        rawClean.includes('buscar') ||
+        rawClean.includes('nueva') ||
+        rawClean === 'btn_availability'
+      ) {
+        await saveStep(phoneNumber, 'STEP_1_DATES');
         session.currentStep = 'STEP_1_DATES';
         return {
           nextStep: 'STEP_1_DATES',
@@ -1033,16 +1202,28 @@ export async function processWhatsAppMessage(
           interactive: buildStep1DatesInteractive(),
         };
       }
-      if (rawClean === '2' || rawClean.includes('asesor') || rawClean.includes('humano') || rawClean === 'btn_advisor' || rawClean === 'btn_agent') {
-        await updateSessionStep(phoneNumber, 'HUMAN_AGENT');
+      if (
+        rawClean === '3' ||
+        rawClean.includes('asesor') ||
+        rawClean.includes('humano') ||
+        rawClean === 'btn_advisor' ||
+        rawClean === 'btn_agent'
+      ) {
+        await saveStep(phoneNumber, 'HUMAN_AGENT');
         session.currentStep = 'HUMAN_AGENT';
         return {
           nextStep: 'HUMAN_AGENT',
           textMessage: getStepMessage('HUMAN_AGENT', session),
         };
       }
-      if (rawClean === '3' || rawClean === '0' || rawClean.includes('menu') || rawClean.includes('home') || rawClean.includes('inicio') || rawClean === 'btn_menu') {
-        await updateSessionStep(phoneNumber, 'MAIN_MENU', null);
+      if (
+        rawClean === '0' ||
+        rawClean.includes('menu') ||
+        rawClean.includes('home') ||
+        rawClean.includes('inicio') ||
+        rawClean === 'btn_menu'
+      ) {
+        await saveStep(phoneNumber, 'MAIN_MENU', null);
         session.currentStep = 'MAIN_MENU';
         session.criteria = {};
         return {
@@ -1055,6 +1236,135 @@ export async function processWhatsAppMessage(
         nextStep: 'STEP_4_RESULT_AND_URL',
         textMessage: getStepMessage('STEP_4_RESULT_AND_URL', session),
         interactive: buildStep4ResultInteractive(),
+      };
+    }
+
+    case 'STEP_BOOKING_BREAKDOWN': {
+      if (
+        rawClean === '1' ||
+        rawClean === 'si' ||
+        rawClean.includes('continuar') ||
+        rawClean.includes('confirmar') ||
+        rawClean.includes('reservar') ||
+        rawClean.includes('identific')
+      ) {
+        await saveStep(phoneNumber, 'STEP_GUEST_DATA');
+        session.currentStep = 'STEP_GUEST_DATA';
+        return {
+          nextStep: 'STEP_GUEST_DATA',
+          textMessage: getStepMessage('STEP_GUEST_DATA', session),
+        };
+      }
+
+      return {
+        nextStep: 'STEP_BOOKING_BREAKDOWN',
+        textMessage:
+          `❓ Responde *1* para continuar a identificación o *0* para cancelar:\n\n` +
+          getStepMessage('STEP_BOOKING_BREAKDOWN', session),
+      };
+    }
+
+    case 'STEP_GUEST_DATA': {
+      const kyc = parseGuestMiniKyc(body, { strictValidation: features.kycStrictValidation });
+      if (!kyc.valid) {
+        return {
+          nextStep: 'STEP_GUEST_DATA',
+          textMessage: `❓ ${kyc.errorMessage || 'Datos incompletos.'}`,
+        };
+      }
+
+      const listingId = session.criteria.matchedListingId;
+      const dates = session.criteria.customDates;
+      const nights = session.criteria.nights || session.criteria.bookingBreakdown?.nights || 2;
+
+      if (!listingId || !dates?.checkIn || !dates?.checkOut) {
+        await saveStep(phoneNumber, 'STEP_1_DATES');
+        session.currentStep = 'STEP_1_DATES';
+        return {
+          nextStep: 'STEP_1_DATES',
+          textMessage:
+            `⚠️ Faltan los datos de fechas o propiedad. Volvamos a elegir tus fechas:\n\n` +
+            getStepMessage('STEP_1_DATES', session),
+          interactive: buildStep1DatesInteractive(),
+        };
+      }
+
+      const creation = await createBookingFn({
+        listingId,
+        guestPhone: phoneNumber,
+        guestFullName: kyc.guestFullName,
+        guestDocument: kyc.guestDocument,
+        guestKycRaw: kyc.rawText,
+        checkIn: dates.checkIn,
+        checkOut: dates.checkOut,
+        nights,
+        capacityKey: session.criteria.capacityKey,
+      });
+
+      if (!creation.ok) {
+        await saveStep(phoneNumber, 'STEP_1_DATES');
+        session.currentStep = 'STEP_1_DATES';
+        return {
+          nextStep: 'STEP_1_DATES',
+          textMessage:
+            `⚠️ ${creation.message}\n\n` +
+            `Por favor selecciona otras fechas para verificar disponibilidad:\n\n` +
+            getStepMessage('STEP_1_DATES', session),
+          interactive: buildStep1DatesInteractive(),
+        };
+      }
+
+      const accounts = await getAccountsFn();
+      const updatedBreakdown = {
+        totalAmount: creation.breakdown.totalAmount,
+        deposit20: creation.breakdown.deposit20,
+        remaining80: creation.breakdown.remaining80,
+        nights: creation.breakdown.nights,
+        checkIn: dates.checkIn,
+        checkOut: dates.checkOut,
+      };
+
+      await saveStep(phoneNumber, 'STEP_PAYMENT_GATEWAY', {
+        guestFullName: kyc.guestFullName,
+        guestDocument: kyc.guestDocument,
+        guestKycRaw: kyc.rawText,
+        pendingBookingId: creation.bookingId,
+        bookingCode: creation.bookingCode,
+        bookingBreakdown: updatedBreakdown,
+      });
+      session.currentStep = 'STEP_PAYMENT_GATEWAY';
+      session.criteria.guestFullName = kyc.guestFullName;
+      session.criteria.guestDocument = kyc.guestDocument;
+      session.criteria.guestKycRaw = kyc.rawText;
+      session.criteria.pendingBookingId = creation.bookingId;
+      session.criteria.bookingCode = creation.bookingCode;
+      session.criteria.bookingBreakdown = updatedBreakdown;
+
+      return {
+        nextStep: 'STEP_PAYMENT_GATEWAY',
+        textMessage: getStepMessage(
+          'STEP_PAYMENT_GATEWAY',
+          session,
+          formatCustodyAccountsMessage(accounts)
+        ),
+      };
+    }
+
+    case 'STEP_PAYMENT_GATEWAY': {
+      const accounts = await getAccountsFn();
+      return {
+        nextStep: 'STEP_PAYMENT_GATEWAY',
+        textMessage:
+          `📸 *Aún estamos esperando la captura de tu comprobante de pago.*\n` +
+          `Envía la *imagen/foto* directamente por este chat (no solo texto).\n\n` +
+          getStepMessage('STEP_PAYMENT_GATEWAY', session, formatCustodyAccountsMessage(accounts)),
+      };
+    }
+
+    case 'STEP_BOOKING_COMPLETED': {
+      return {
+        nextStep: 'STEP_BOOKING_COMPLETED',
+        textMessage: getStepMessage('STEP_BOOKING_COMPLETED', session),
       };
     }
 

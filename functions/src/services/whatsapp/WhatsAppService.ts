@@ -18,10 +18,16 @@ import { MetaCloudProvider } from './providers/MetaCloudProvider';
 import { PaymentVisionOCR } from '../ai/PaymentVisionOCR';
 import { WhatsAppPaymentIntake } from '../payments/WhatsAppPaymentIntake';
 import { BotConversationGate } from './BotConversationGate';
-import { processWhatsAppMessage } from '../../whatsapp/handler';
+import { getWhatsAppBotFeatures, type WhatsAppBotFeatures } from './botFeatures';
+import { processWhatsAppMessage, updateSessionStep } from '../../whatsapp/handler';
 import type { BotStepResponse, SanitizedIncomingMessage } from '../../whatsapp/types';
 
 export type BotProcessor = (msg: SanitizedIncomingMessage) => Promise<BotStepResponse>;
+
+export type OnPaymentSubmittedHook = (
+  phoneE164: string,
+  bookingId: string
+) => Promise<void>;
 
 export interface WhatsAppServiceDependencies {
   wahaAdapter?: WahaProvider;
@@ -29,6 +35,8 @@ export interface WhatsAppServiceDependencies {
   intake?: WhatsAppPaymentIntake;
   botProcessor?: BotProcessor;
   gate?: BotConversationGate;
+  features?: Partial<WhatsAppBotFeatures>;
+  onPaymentSubmitted?: OnPaymentSubmittedHook;
 }
 
 export const UNSUPPORTED_MEDIA_TEXT =
@@ -39,11 +47,12 @@ export const HUMAN_HANDOFF_TEXT =
 
 const LISTING_CARD_CLOSING_OPTIONS =
   `────────────────────\n` +
-  `¿Te gustaría hacer algo más?\n\n` +
-  `1️⃣ 🏖️ *Nueva Consulta en Lechería*\n` +
-  `2️⃣ 👤 *Hablar con un Asesor*\n` +
-  `3️⃣ 🏠 *Menú Principal*\n\n` +
-  `_Responde 1, 2 o 3_`;
+  `¿Cómo deseas continuar?\n\n` +
+  `1️⃣ 🚀 *Reservar Ahora (Anticipo 20%)*\n` +
+  `2️⃣ 🏖️ *Nueva Consulta en Lechería*\n` +
+  `3️⃣ 👤 *Hablar con un Asesor*\n` +
+  `0️⃣ 🏠 *Menú Principal*\n\n` +
+  `_Responde 1, 2, 3 o 0_`;
 
 type WebhookOutcome = {
   statusCode: number;
@@ -70,6 +79,7 @@ interface BuiltInteractiveList {
 }
 
 const DEFAULT_ROW_DESCRIPTIONS: Record<string, string> = {
+  btn_reserve_now: 'Bloquear fechas con anticipo del 20%',
   btn_next_option: 'Ver otro alojamiento libre para estas fechas',
   btn_availability: 'Buscar por fechas, personas y presupuesto',
   btn_booking: 'Consultar el estado con tu código REF',
@@ -281,6 +291,8 @@ export class WhatsAppService {
   private readonly intake: WhatsAppPaymentIntake;
   private readonly botProcessor: BotProcessor;
   private readonly gate: BotConversationGate;
+  private readonly features: WhatsAppBotFeatures;
+  private readonly onPaymentSubmittedFn: OnPaymentSubmittedHook;
 
   constructor(deps: WhatsAppServiceDependencies = {}) {
     const allowInsecureDev =
@@ -311,6 +323,14 @@ export class WhatsAppService {
     this.intake = deps.intake ?? new WhatsAppPaymentIntake(ocr);
     this.botProcessor = deps.botProcessor ?? processWhatsAppMessage;
     this.gate = deps.gate ?? BotConversationGate.fromEnv();
+    this.features = getWhatsAppBotFeatures(deps.features);
+    this.onPaymentSubmittedFn =
+      deps.onPaymentSubmitted ??
+      (async (phoneE164: string, bookingId: string) => {
+        await updateSessionStep(phoneE164, 'STEP_BOOKING_COMPLETED', {
+          pendingBookingId: bookingId,
+        });
+      });
   }
 
   public getActiveProviderName(): SupportedProvider {
@@ -321,6 +341,10 @@ export class WhatsAppService {
   public getAdapter(provider?: SupportedProvider): WhatsAppProviderAdapter {
     const target = provider ?? this.getActiveProviderName();
     return this.adapters[target];
+  }
+
+  public getFeatures(): WhatsAppBotFeatures {
+    return { ...this.features };
   }
 
   public async handleWebhook(
@@ -390,8 +414,38 @@ export class WhatsAppService {
     // 5. Imágenes: comprobantes de pago (requiere reserva PENDING_PAYMENT)
     const isImage = message.hasMedia && message.mediaType === 'image' && Boolean(message.mediaRef);
     if (isImage || !isWaha) {
+      if (isImage && !this.features.paymentOcrIntake) {
+        return {
+          statusCode: 200,
+          body: { ok: true, processed: false, action: 'PAYMENT_OCR_DISABLED' },
+        };
+      }
+
       const result = await this.intake.handleIncomingMessage(message, adapter);
+
+      if (result.processed && result.action === 'SUBMITTED_FOR_VERIFICATION' && result.bookingId) {
+        try {
+          await this.onPaymentSubmittedFn(message.fromPhone, result.bookingId);
+        } catch (syncErr) {
+          functions.logger.warn(
+            'WhatsAppService: no se pudo sincronizar sesión tras pago (no bloqueante)',
+            {
+              fromPhone: message.fromPhone,
+              bookingId: result.bookingId,
+              error: syncErr instanceof Error ? syncErr.message : String(syncErr),
+            }
+          );
+        }
+      }
+
       return this.outcome(result);
+    }
+
+    if (!this.features.conversationalBot) {
+      return {
+        statusCode: 200,
+        body: { ok: true, processed: false, action: 'IGNORED_CONVERSATIONAL_DISABLED' },
+      };
     }
 
     return this.handleAssistantMessage(message, adapter);

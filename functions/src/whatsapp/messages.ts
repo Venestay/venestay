@@ -90,9 +90,15 @@ export function buildListingCardResponse(
     `👥 *Capacidad:* ${capacityLabel}\n\n` +
     `✨ *Comodidades:*\n` +
     `${amenitiesText}\n\n` +
-    `🔗 *Enlace directo a la propiedad:*\n` +
+    `🔗 *Ver galería completa en web:*\n` +
     `👉 ${listing.url}\n\n` +
-    `💡 _Puedes abrir el enlace para ver todas las fotos, disponibilidad en calendario y pagar el anticipo del 20% mediante Pago Móvil o USDT._`;
+    `────────────────────\n` +
+    `¿Cómo deseas continuar?\n` +
+    `1️⃣ 🚀 *Reservar Ahora (Anticipo 20%)*\n` +
+    `2️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
+    `3️⃣ 👤 *Hablar con un Asesor*\n` +
+    `0️⃣ 🏠 *Menú Principal*\n\n` +
+    `_Responde con el número (1, 2, 3 o 0)_`;
 
   // Obtener configuración interactiva (botones nativos WhatsApp / sendList)
   const interactiveConfig = buildStep4ResultInteractive(hasMoreOptions);

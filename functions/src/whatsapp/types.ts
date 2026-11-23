@@ -41,6 +41,10 @@ export type WhatsAppStep =
   | 'STEP_2_CAPACITY'
   | 'STEP_3_PRICE'
   | 'STEP_4_RESULT_AND_URL'
+  | 'STEP_BOOKING_BREAKDOWN'
+  | 'STEP_GUEST_DATA'
+  | 'STEP_PAYMENT_GATEWAY'
+  | 'STEP_BOOKING_COMPLETED'
   | 'LOOKUP_BOOKING'
   | 'HUMAN_AGENT';
 
@@ -66,8 +70,12 @@ export const whatsAppStepSchema = z.enum([
   'STEP_2_CAPACITY',
   'STEP_3_PRICE',
   'STEP_4_RESULT_AND_URL',
+  'STEP_BOOKING_BREAKDOWN',
+  'STEP_GUEST_DATA',
+  'STEP_PAYMENT_GATEWAY',
+  'STEP_BOOKING_COMPLETED',
   'LOOKUP_BOOKING',
-  'HUMAN_AGENT'
+  'HUMAN_AGENT',
 ]);
 
 export interface WhatsAppSessionDoc {
@@ -93,6 +101,19 @@ export interface WhatsAppSessionDoc {
       zone: string;
       url: string;
     };
+    bookingBreakdown?: {
+      totalAmount: number;
+      deposit20: number;
+      remaining80: number;
+      nights: number;
+      checkIn: string;
+      checkOut: string;
+    };
+    guestFullName?: string;
+    guestDocument?: string;
+    guestKycRaw?: string;
+    pendingBookingId?: string;
+    bookingCode?: string;
   };
   lastInteractionAt: firestore.Timestamp;
   expiresAt: firestore.Timestamp;
