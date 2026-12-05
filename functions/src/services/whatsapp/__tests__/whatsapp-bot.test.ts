@@ -88,7 +88,13 @@ function setup(botImpl?: (msg: SanitizedIncomingMessage) => BotStepResponse) {
   const waha = new WahaProvider({ baseUrl: 'http://waha.test', apiKey: 'k', allowInsecureDev: true });
   const sent: Array<{ to: string; text: string }> = [];
   const sentPolls: Array<{ to: string; name: string; options: string[] }> = [];
-  const sentLists: Array<{ to: string; button: string; rows: Array<{ rowId: string; title: string }> }> = [];
+  const sentLists: Array<{
+    to: string;
+    title: string;
+    description?: string;
+    button: string;
+    rows: Array<{ rowId: string; title: string }>;
+  }> = [];
   const sentImages: Array<{ to: string; url: string; caption?: string }> = [];
   vi.spyOn(waha, 'sendTextMessage').mockImplementation(async (to, text) => {
     sent.push({ to, text });
@@ -101,6 +107,8 @@ function setup(botImpl?: (msg: SanitizedIncomingMessage) => BotStepResponse) {
   const sendListSpy = vi.spyOn(waha, 'sendListMessage').mockImplementation(async (to, list) => {
     sentLists.push({
       to,
+      title: list.title,
+      description: list.description,
       button: list.button,
       rows: list.sections.flatMap((s) => s.rows.map((r) => ({ rowId: r.rowId, title: r.title }))),
     });
@@ -383,7 +391,7 @@ describe('WhatsAppService — Asistente VeneStay vía WAHA', () => {
     await call(incoming(GUEST, 'hola'));
     expect(sent).toHaveLength(0);
     expect(sentLists).toHaveLength(1);
-    expect(sentLists[0].button).toBe('Ver opciones');
+    expect(sentLists[0].button).toBe('Elegir fechas');
     expect(sentLists[0].rows.map((r) => r.rowId)).toEqual([
       'btn_availability',
       'btn_booking',
@@ -454,6 +462,10 @@ describe('WhatsAppService — Asistente VeneStay vía WAHA', () => {
       { to: GUEST, url: 'https://cdn.test/cover.jpg', caption: '🏡 Ficha\n👉 https://venestay.com/listing/abc' },
     ]);
     expect(sentLists).toHaveLength(1);
+    expect(sentLists[0].title).toBe('🔒 ¿Aseguramos estas fechas?');
+    expect(sentLists[0].description).toContain('20% de anticipo en Custodia Segura');
+    expect(sentLists[0].button).toBe('Reservar / Opciones');
+    expect(sentLists[0].button.length).toBeLessThanOrEqual(20);
     expect(sentLists[0].rows.map((r) => r.rowId)).toEqual([
       'btn_next_option',
       'btn_availability',
@@ -495,7 +507,7 @@ describe('WhatsAppPaymentIntake — OCR desactivado', () => {
     internals.findPendingBookingForPhone = vi.fn(async () => 'booking_1');
     internals.reserveOcrAttempt = vi.fn(async () => ({ allowed: true, alreadyNotified: false }));
     internals.uploadProofToStorage = vi.fn(async () => 'https://storage.test/proof.jpg');
-    const commit = vi.fn(async () => 'payment_1');
+    const commit = vi.fn(async () => ({ paymentId: 'payment_1', bookingCode: 'VEN-777888' }));
     internals.commitPaymentAndBooking = commit;
 
     const adapter = {
@@ -530,6 +542,75 @@ describe('WhatsAppPaymentIntake — OCR desactivado', () => {
     expect(result.action).toBe('SUBMITTED_FOR_VERIFICATION');
     expect(result.ocrFlags).toEqual(['OCR_SKIPPED']);
     expect(commit).toHaveBeenCalledWith(expect.objectContaining({ ocrResult: null, ocrFlags: ['OCR_SKIPPED'] }));
-    expect(adapter.sendTextMessage).toHaveBeenCalledWith(GUEST, expect.stringContaining('Recibimos tu comprobante'));
+    expect(adapter.sendTextMessage).toHaveBeenCalledWith(GUEST, expect.stringContaining('REF: VEN-777888'));
+  });
+
+  it('acepta comprobantes en PDF (application/pdf) marcando OCR_SKIPPED y enviando confirmación con REF', async () => {
+    const auditPaymentReceipt = vi.fn();
+    const ocr = { auditPaymentReceipt } as unknown as PaymentVisionOCR;
+    const intake = new WhatsAppPaymentIntake(ocr, { enableOcr: true });
+
+    const internals = intake as unknown as Record<string, unknown>;
+    internals.findPendingBookingForPhone = vi.fn(async () => 'booking_pdf_1');
+    internals.reserveOcrAttempt = vi.fn(async () => ({ allowed: true, alreadyNotified: false }));
+    internals.uploadProofToStorage = vi.fn(async () => 'https://storage.test/proof.pdf');
+    const commit = vi.fn(async () => ({ paymentId: 'payment_pdf_1', bookingCode: 'VEN-PDF01' }));
+    internals.commitPaymentAndBooking = commit;
+
+    const adapter = {
+      name: 'waha' as const,
+      verifySignature: () => true,
+      parseIncomingWebhook: () => null,
+      downloadMedia: vi.fn(async () => ({
+        base64: 'JVBERi0xLjQ=',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4'),
+      })),
+      sendTextMessage: vi.fn(async () => true),
+    };
+
+    const result = await intake.handleIncomingMessage(
+      {
+        id: 'pdf_1',
+        provider: 'waha',
+        fromPhone: GUEST,
+        timestamp: 0,
+        body: '',
+        hasMedia: true,
+        mediaType: 'document',
+        mediaRef: '/api/files/comprobante.pdf',
+        mimeType: 'application/pdf',
+        rawPayload: {},
+      },
+      adapter
+    );
+
+    expect(auditPaymentReceipt).not.toHaveBeenCalled();
+    expect(result.processed).toBe(true);
+    expect(result.action).toBe('SUBMITTED_FOR_VERIFICATION');
+    expect(result.ocrFlags).toEqual(['OCR_SKIPPED']);
+    expect(adapter.sendTextMessage).toHaveBeenCalledWith(GUEST, expect.stringContaining('REF: VEN-PDF01'));
+  });
+
+  it('SPEC-UX: reactiva el bot pausado con "volver" y avisa si envía imagen sin reserva activa', async () => {
+    const { gate, sent, call } = setup();
+
+    // 1. Pausar bot y probar reactivación con "volver"
+    await gate.pause(GUEST, 'HUMAN_REQUESTED');
+    const stillPaused = await call(incoming(GUEST, 'gracias'));
+    expect(stillPaused.result?.action).toBe('IGNORED_BOT_PAUSED');
+
+    const resumed = await call(incoming(GUEST, 'volver'));
+    expect(resumed.result?.action).toBe('BOT_REPLIED');
+
+    // 2. Enviar imagen sin reserva PENDING_PAYMENT -> debe avisar en lugar de guardar silencio
+    const noBookingOutcome = await call(
+      incoming(GUEST, '', {
+        hasMedia: true,
+        media: { url: '/api/files/cap.jpg', mimetype: 'image/jpeg' },
+      })
+    );
+    expect(noBookingOutcome.result?.action).toBe('IGNORED_NO_BOOKING');
+    expect(sent.some((m) => m.text.includes('No encontramos una reserva pendiente'))).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-11-22 · Turno desde último re-anclaje: 4_
+_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-12-05 · Turno desde último re-anclaje: 4_
 
 ---
 
@@ -8,8 +8,14 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 > **El agente en cada ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### 1. Último Hito Completado en S05 (2026-11-22):
+### 1. Último Hito Completado en S05 (2026-12-02):
 
+- **Cierre Flujo WhatsApp ↔ Dashboard (3 Specs completadas en local, QA Gate 100% PASS, pendientes de commit/push autorizado y deploy Cloud):**
+  - **`SPEC-WHATSAPP-STEP4-CTA-COPY-001`:** Copy CRO en `sendList` de `STEP_4_RESULT_AND_URL` (`WhatsAppService.ts`): `🔒 ¿Aseguramos estas fechas?`, propuesta 20% Custodia Segura / 80% al llegar, botón `Reservar / Opciones` (≤20 chars) + fallback Poll + unit test en `whatsapp-bot.test.ts`.
+  - **`SPEC-BOOKING-WA-DASHBOARD-DATA-001`:** Persistido `guests` numérico (`capacityKeyToGuests`) y `agreedPercentage: 20` en `bookingFlow.ts`; corregido `REF` (`bookingCode`), conteo `guests`, fechas sin corrimiento UTC (`parseISO`) y enlace accesible `Ver Comprobante` (`proofUrl`) en `BookingList.tsx`.
+  - **`SPEC-WHATSAPP-APPROVAL-NOTIFY-002` (Opción 2 Híbrida):** Refinado `WhatsAppBookingNotifier.ts` (Confirmación sin URL 404 + Rechazo con motivo + `resolveActiveWhatsAppAdapter`), cableado con idempotencia (`whatsappConfirmedSentAt`/`whatsappRejectedSentAt`) en `booking.functions.ts` y botón 1-clic `Notificar por WhatsApp` (`wa.me`) en `BookingList.tsx` para reservas `CONFIRMED`/`REJECTED` con `guestPhone`.
+  - **`SPEC-WHATSAPP-OPS-ALERTS-001` & `002` (Alertas Operativas Web → WhatsApp + Puente Dev Local):** Creado `WhatsAppOpsAlertNotifier.ts` (`WA_OPS_ALERTS_ENABLED`, `WA_OPS_ALERT_PHONES`), declarados `secrets: [WAHA_BASE_URL, WAHA_API_KEY]` en `onBookingCreated`, `onBookingStateChanged` y `onChatMessageCreated` (`booking.functions.ts`), 9 unit tests en `whatsapp-ops-alerts.test.ts` y puente dev local en tiempo real `functions/scripts/watch-web-alerts-local.mjs` (`npm --prefix functions run watch:ops-alerts`).
+  - **Validación en vivo:** Confirmado flujo E2E local (WAHA `:3002` + Puente TCP `5002→5001` + `firebase emulators:start --only functions` → Cloud Firestore → Dashboard). Build `0`, TSC `0`, ESLint `0`, Vitest WhatsApp `39/39 PASS`, `detect.mjs` `0`.
 - **Integración Quirúrgica Flujo E2E Reserva + Anticipo 20% In-Chat sobre `qa` (`SPEC-WHATSAPP-E2E-MERGE-001`):**
   - Integrados los 3 bloques de `docs/runbooks/wa_bot_e2e_waha.patch` (`botFeatures.ts`, `bookingFlow.ts`, `bookingFlow.test.ts`, `WhatsAppBookingNotifier.ts`, `MetaCloudProvider.sendImageMessage`) sobre `qa`, preservando al 100% `BotConversationGate`, `sendList`, `datePicker.ts`, `sendImage` (6s) y `btn_next_option`.
   - Añadido CTA tocable **`🚀 Reservar Ahora (20%)`** (`btn_reserve_now`) en `STEP_4_RESULT_AND_URL` y flujo completo `STEP_BOOKING_BREAKDOWN` → `STEP_GUEST_DATA` (Mini-KYC) → `STEP_PAYMENT_GATEWAY` (creación `PENDING_PAYMENT` + `VEN-XXXXXX` + cuentas desde `config/venestay_payments`) → `STEP_BOOKING_COMPLETED` (hook no-bloqueante `onPaymentSubmitted` en `WhatsAppService.ts`) + kill-switch `WA_BOT_CONVERSATIONAL`.
@@ -65,9 +71,9 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 ### 2. Backlog Inmediato S05 (Pendientes de Cierre):
 
 - **Próximo Foco (Siguiente Conversación):**
-  1. Validar en vivo **Foto Real (`sendImage`) + "Ver otra opción"** (`SPEC-WHATSAPP-IMAGE-NEXT-OPTION-003`).
-  2. Integrar **FAQs conciliadas + respaldo opcional con Gemini** (`WHATSAPP_ENABLE_AI_FAQ`) para preguntas libres fuera del menú.
-  3. **Salida a Producción 24/7:** deploy de `handleWahaWebhook` + WAHA en VPS (o migración a `MetaCloudProvider` + WhatsApp Flows `DatePicker` con número dedicado).
+  1. Verificar visualmente en Dashboard (`BookingList.tsx`) los cambios de `SPEC-BOOKING-WA-DASHBOARD-DATA-001` y `SPEC-WHATSAPP-APPROVAL-NOTIFY-002` (`REF: VEN-XXXXXX`, `guests`, fechas sin desfase UTC, botón `Ver Comprobante` y botón `Notificar por WhatsApp`), y hacer commit/push a `cerz30/qa` cuando el usuario autorice.
+  2. **Salida a Producción 24/7 (vuelta automática Cloud → WhatsApp):** desplegar WAHA en VPS con HTTPS (`docs/runbooks/WAHA_VPS_SETUP.md`) o túnel HTTPS temporal + deploy de `handleWahaWebhook` y `onBookingStatusChange` con `WA_BOT_AUTO_PDF=true` (o migrar a `MetaCloudProvider`).
+  3. Integrar **FAQs conciliadas + respaldo opcional con Gemini** (`WHATSAPP_ENABLE_AI_FAQ`) para preguntas libres fuera del menú.
 - **WAHA / OCR:** Recargar créditos/billing en AI Studio (`GEMINI_API_KEY`) si se quiere activar lectura OCR real o AI FAQ; `booking.functions.ts:263` tiene un `admin.firestore.FieldValue.serverTimestamp()` heredado pendiente de migrar a import modular.
 - **Flujo de Cobro 20/80 (`SPEC-CHECKOUT-PAY-001`):** Frontend OK; falta seed `config/venestay_payments` y sección 80% en `functions/src/templates/booking-pdf.ts`.
 - **Evolución Conversacional Post-Aprobación:** Subida asistida de comprobante y envío de PDF por email.
@@ -79,10 +85,10 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 ```text
 SPRINT    : S05 (Asistente Inteligente WhatsApp WAHA & Conversión)
-QA_GATE   : PASS | Functions tsc 0, Root tsc 0, ESLint 0, Vitest WhatsApp 40/40 PASS | 2026-11-22
-BLOQUEANTE: ninguno (Cloud deploy pendiente de Secret Manager + URL pública WAHA/VPS)
-RAMA_LOCAL: qa (respaldo en cerz30/backup/s05-whatsapp-waha-2026-11-20; 0 pushes no autorizados)
-TURNO_REANCLA: 20
+QA_GATE   : PASS | Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp 59/59 | 2026-12-05
+BLOQUEANTE: ninguno (Cloud deploy pendiente de Secret Manager + URL pública WAHA/VPS + seed config/venestay_payments)
+RAMA_LOCAL: qa (sincronizada con cerz30/qa)
+TURNO_REANCLA: 19
 ```
 
 ---
@@ -130,6 +136,16 @@ TURNO_REANCLA: 20
 
 | Fecha      | Tarea / Spec                                                                                 | Estado     | QA   | Resumen                                                                                                                                                                                                                                   |
 | :--------- | :------------------------------------------------------------------------------------------- | :--------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | Selector Progresivo de Método de Pago WA (`SPEC-WHATSAPP-PAYMENT-SELECTOR-004`)              | COMPLETADO | PASS | Selector tocable `sendList` (Pago Móvil tasa USDT con cálculo en Bs, Binance Pay USDT, Zelle USD) leyendo `config/venestay_payments` con flags `enabled` + comando `CAMBIAR`. Build 0, ESLint 0, Vitest 59/59. |
+| 2026-12-04 | Endurecimiento Validaciones Bot WA (`SPEC-WHATSAPP-VALIDATIONS-003`)                         | COMPLETADO | PASS | Mini-KYC estricto por defecto (`WA_BOT_KYC_STRICT=true`, limpieza `DNI`), exigencia de fechas exactas en flexible, bloqueo `PENDING_PAYMENT` duplicado, doble envío comprobante sin 500 + límite 10MB, >8 personas y anti-bucle (3 intentos). Build 0, Vitest 58/58. |
+| 2026-12-04 | Flujo Acortado WhatsApp 18 Propiedades (`SPEC-WHATSAPP-UX-SHORT-FLOW-002`)                   | COMPLETADO | PASS | Fechas directo en 1er menú (`MAIN_MENU` fusionado con `STEP_1_DATES` + Asesor), salto adaptativo de `STEP_3_PRICE` si hay 1–5 libres y 4ª opción `price_all` (`Ver todas`). Build 0, Vitest 57/57. |
+| 2026-12-04 | Ocultar Estado de Reserva & Quick Wins UX (`SPEC-WHATSAPP-UX-QUICKWINS-001`)                 | COMPLETADO | PASS | Feature flag `WA_BOT_BOOKING_LOOKUP=false`, checkout directo a `STEP_GUEST_DATA` (sin teclear 1), soporte comprobantes PDF + aviso si expiró + confirmación con `REF`, reactivación flexible tras pausa (`volver`/`0`/`inicio`). Build 0, Vitest 56/56. |
+| 2026-12-03 | Captura `guestMessage` y `totalAmount` en Alerta Reserva (`SPEC-WHATSAPP-OPS-ALERTS-003`)    | COMPLETADO | PASS | Incluido `guestMessage` (truncado 400 chars) y `totalAmount ?? totalPrice` en `WhatsAppOpsAlertNotifier.ts`, `onBookingCreated` y `watch-web-alerts-local.mjs`. Build 0, TSC 0, ESLint 0, Vitest 39/39. |
+| 2026-12-02 | Secretos WAHA + Puente Dev Alertas Web (`SPEC-WHATSAPP-OPS-ALERTS-002`)                      | COMPLETADO | PASS | Agregados `secrets: [WAHA_BASE_URL, WAHA_API_KEY]` en `onBookingCreated`/`onBookingStateChanged`/`onChatMessageCreated` y creado `functions/scripts/watch-web-alerts-local.mjs` (`watch:ops-alerts`). Build 0, TSC 0, ESLint 0, Vitest 38/38. |
+| 2026-12-02 | Alertas Operativas Web → WhatsApp (`SPEC-WHATSAPP-OPS-ALERTS-001`)                           | COMPLETADO | PASS | Creado `WhatsAppOpsAlertNotifier.ts` (`WA_OPS_ALERTS_ENABLED` + `WA_OPS_ALERT_PHONES`) y cableado no bloqueante con idempotencia en `onBookingCreated` y `onChatMessageCreated` (`booking.functions.ts`). Build 0, TSC 0, ESLint 0, Vitest 38/38. |
+| 2026-12-02 | Notificación Híbrida Aprobación/Rechazo WhatsApp (`SPEC-WHATSAPP-APPROVAL-NOTIFY-002`)       | COMPLETADO | PASS | Refinado `WhatsAppBookingNotifier.ts` (Confirmación sin URL 404 + Rechazo + `resolveActiveWhatsAppAdapter`), cableado con idempotencia (`whatsappConfirmedSentAt`/`whatsappRejectedSentAt`) en `booking.functions.ts` y botón 1-clic `Notificar por WhatsApp` en `BookingList.tsx`. Build 0, TSC 0, ESLint 0, Vitest 39/39, detect.mjs 0. |
+| 2026-12-02 | Fix Datos WhatsApp en Dashboard (`SPEC-BOOKING-WA-DASHBOARD-DATA-001`)                       | COMPLETADO | PASS | Persistido `guests` numérico (`capacityKeyToGuests`) y `agreedPercentage: 20` en `bookingFlow.ts`; corregido `REF` (`bookingCode`), `guests`, fechas sin desfase UTC (`parseISO`) y enlace `Ver Comprobante` (`proofUrl`) en `BookingList.tsx`. Build 0, TSC 0, ESLint 0, Vitest 37/37, detect.mjs 0. |
+| 2026-12-02 | Copy CRO Botón Cierre Ficha WhatsApp (`SPEC-WHATSAPP-STEP4-CTA-COPY-001`)                    | COMPLETADO | PASS | Actualizado copy `sendList` y fallback Poll de `STEP_4_RESULT_AND_URL` en `WhatsAppService.ts` (`🔒 ¿Aseguramos estas fechas?`, propuesta 20/80 Custodia Segura, botón `Reservar / Opciones`) + test unitario en `whatsapp-bot.test.ts`. Build 0, TSC 0, Vitest 36/36. |
 | 2026-11-23 | Endurecimiento `.gitignore` & Sanitización Pre-Push (`SPEC-REPO-GITIGNORE-HARDEN-001`)       | COMPLETADO | PASS | Endurecido `.gitignore` (`.env.*`, `!.env.example`, `*.secret*`, `*firebase-adminsdk*.json`, `*.pem`, `*.key`, `*.patch`), sanitizadas credenciales locales en docs y validado push limpio a `cerz30/qa`.                                |
 | 2026-11-23 | Prototipo HTML Kit Visual de Captación de Anfitriones (`SPEC-MKT-HOST-KIT-HTML-001`)         | COMPLETADO | PASS | Creados `public/host_acquisition_kit_preview.html` (3 vistas: Dossier PDF A4 imprimible, Estado WhatsApp 9:16 + storyboard Higgsfield 35s, y 3 guiones 1-a-1 personalizables/copiables auditados con `ig-human`) y `public/brand/host-kit-hero.png`. TSC 0, 0 cambios en `src/`/`functions/`. |
 | 2026-11-22 | Instalación Suite Instagram Agent Skills (`SPEC-AGENTS-INSTAGRAM-SKILL-001`)                 | COMPLETADO | PASS | Instalados los 13 skills `ig-*` en `.agents/skills/`, adaptadas rutas `~/.claude/instagram/*` → `docs/marketing/instagram-*.md`, creado `docs/marketing/instagram-voice.md` para VeneStay. `py_compile` 6/6 OK, TSC 0, ESLint 0.            |

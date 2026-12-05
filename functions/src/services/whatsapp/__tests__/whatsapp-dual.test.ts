@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   isIgnorableJid,
   normalizePhoneToE164,
@@ -9,6 +9,12 @@ import {
 } from '../normalize';
 import { WahaProvider } from '../providers/WahaProvider';
 import { MetaCloudProvider } from '../providers/MetaCloudProvider';
+import {
+  buildBookingConfirmedWhatsAppMessage,
+  buildBookingRejectedWhatsAppMessage,
+  notifyWhatsAppBookingConfirmed,
+  notifyWhatsAppBookingRejected,
+} from '../WhatsAppBookingNotifier';
 
 describe('WhatsApp Normalize & Filters', () => {
   it('normaliza JID de WAHA y formato local venezolano a E.164', () => {
@@ -233,5 +239,67 @@ describe('MetaCloudProvider', () => {
     expect(parsed?.mediaRef).toBe('media-id-999');
     expect(parsed?.mimeType).toBe('image/png');
     expect(parsed?.body).toBe('Comprobante Zelle');
+  });
+});
+
+describe('WhatsAppBookingNotifier — Confirmación y Rechazo (SPEC-WHATSAPP-APPROVAL-NOTIFY-002)', () => {
+  it('genera copy de confirmación sin enlace 404 y envía por adaptador cuando está habilitado', async () => {
+    const msg = buildBookingConfirmedWhatsAppMessage({
+      bookingId: 'bk_12345678',
+      bookingCode: 'VEN-998877',
+      guestName: 'Carlos Rodríguez',
+      listingTitle: 'Apartamento Lechería',
+      startDate: '2026-12-04',
+      endDate: '2026-12-06',
+      depositAmount: 28,
+      remainingAmount: 112,
+    });
+    expect(msg).toContain('REF: VEN-998877');
+    expect(msg).toContain('$28.00 USD');
+    expect(msg).toContain('$112.00 USD');
+    expect(msg).not.toContain('/booking/voucher/');
+
+    const sendTextMessage = vi.fn(async () => true);
+    const res = await notifyWhatsAppBookingConfirmed(
+      {
+        bookingId: 'bk_12345678',
+        bookingCode: 'VEN-998877',
+        guestPhone: '+584141234567',
+      },
+      {
+        adapter: { name: 'waha', sendTextMessage },
+        features: { autoPdfVoucher: true },
+      }
+    );
+    expect(res).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567' });
+    expect(sendTextMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('genera copy de rechazo con motivo y envía por adaptador sin lanzar excepciones', async () => {
+    const msg = buildBookingRejectedWhatsAppMessage({
+      bookingId: 'bk_12345678',
+      bookingCode: 'VEN-998877',
+      listingTitle: 'Apartamento Lechería',
+      rejectionReason: 'Comprobante ilegible',
+    });
+    expect(msg).toContain('REF: VEN-998877');
+    expect(msg).toContain('Comprobante ilegible');
+    expect(msg).toContain('ASESOR');
+
+    const sendTextMessage = vi.fn(async () => true);
+    const res = await notifyWhatsAppBookingRejected(
+      {
+        bookingId: 'bk_12345678',
+        bookingCode: 'VEN-998877',
+        guestPhone: '+584141234567',
+        rejectionReason: 'Comprobante ilegible',
+      },
+      {
+        adapter: { name: 'waha', sendTextMessage },
+        features: { autoPdfVoucher: true },
+      }
+    );
+    expect(res).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567' });
+    expect(sendTextMessage).toHaveBeenCalledTimes(1);
   });
 });

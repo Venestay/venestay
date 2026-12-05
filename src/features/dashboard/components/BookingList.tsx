@@ -10,6 +10,7 @@ import {
   Hash,
   Filter,
   Trash2,
+  ExternalLink,
 } from 'lucide-react';
 import { format, parseISO, isWithinInterval, startOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -34,6 +35,55 @@ function isQaAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const lower = email.toLowerCase();
   return lower.endsWith('@venestay.com') || QA_ADMIN_EMAILS.includes(lower);
+}
+
+function formatBookingDate(value: string | undefined, pattern: string): string | null {
+  if (!value) return null;
+  const parsed = parseISO(value.slice(0, 10));
+  return isNaN(parsed.getTime()) ? null : format(parsed, pattern);
+}
+
+function buildWhatsAppStatusNoticeUrl(
+  booking: Booking,
+  kind: 'CONFIRMED' | 'REJECTED'
+): string | null {
+  const digits = (booking.guestPhone || '').replace(/\D/g, '');
+  if (!digits) return null;
+
+  const refCode = (booking.bookingCode || booking.id.slice(0, 8)).toUpperCase();
+  const title = booking.listingTitle || 'Alojamiento VeneStay Lechería';
+
+  if (kind === 'CONFIRMED') {
+    const startLabel = formatBookingDate(booking.startDate, 'dd/MM/yyyy') || booking.startDate;
+    const endLabel = formatBookingDate(booking.endDate, 'dd/MM/yyyy') || booking.endDate;
+    const deposit20 = Math.round(booking.totalAmount * 0.2 * 100) / 100;
+    const remaining80 = Math.round((booking.totalAmount - deposit20) * 100) / 100;
+    const text =
+      `🎉 *¡Tu Reserva en VeneStay está Confirmada!*\n\n` +
+      `• *Código Oficial:* REF: ${refCode}\n` +
+      `• *Estado:* 🟢 Confirmada (Anticipo 20% verificado en Custodia)\n` +
+      `• *Titular:* ${booking.guestName}\n` +
+      `• *Propiedad:* ${title}\n` +
+      `• *Fechas:* ${startLabel} al ${endLabel}\n` +
+      `• *Anticipo 20% recibido:* $${deposit20.toFixed(2)} USD\n` +
+      `• *Saldo 80% al Check-in:* $${remaining80.toFixed(2)} USD\n\n` +
+      `📍 *Siguiente paso:*\n` +
+      `Te enviaremos la ubicación exacta y las instrucciones de check-in antes de tu llegada.\n\n` +
+      `_Gracias por reservar con VeneStay._`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  }
+
+  const reason =
+    (booking.rejectionReason || '').trim() ||
+    'El monto o la referencia no coincidieron con el anticipo esperado.';
+  const text =
+    `⚠️ *No pudimos validar tu comprobante*\n\n` +
+    `• *Código:* REF: ${refCode}\n` +
+    `• *Propiedad:* ${title}\n` +
+    `• *Motivo:* ${reason}\n\n` +
+    `🔁 *¿Cómo resolverlo?*\n` +
+    `• Si fue un error de captura, envíanos nuevamente el comprobante en este chat o responde para revisarlo juntos.`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
 
@@ -255,14 +305,14 @@ const BookingList: React.FC<BookingListProps> = ({
                   </span>
                 )}
               </button>
-              <span className="shrink-0 text-[10px] font-black text-gray-300 uppercase">
-                REF: {booking.id.slice(0, 8)}
+              <span className="shrink-0 text-[10px] font-black text-gray-400 uppercase">
+                REF: {booking.bookingCode || booking.id.slice(0, 8)}
               </span>
               {isAdmin && (
                 <button
                   onClick={() => setBookingToDelete(booking)}
-                  title={`Eliminar reserva ${booking.id.slice(0, 8).toUpperCase()}`}
-                  aria-label={`Eliminar reserva ${booking.id.slice(0, 8).toUpperCase()}`}
+                  title={`Eliminar reserva ${(booking.bookingCode || booking.id.slice(0, 8)).toUpperCase()}`}
+                  aria-label={`Eliminar reserva ${(booking.bookingCode || booking.id.slice(0, 8)).toUpperCase()}`}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-400 transition-all hover:bg-red-100 hover:text-red-600 active:scale-95"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -280,16 +330,17 @@ const BookingList: React.FC<BookingListProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex items-center text-xs font-bold text-gray-500">
                     <Calendar className="text-brand-500 mr-2 h-4 w-4" />
-                    {booking.startDate &&
-                    !isNaN(new Date(booking.startDate).getTime()) &&
-                    booking.endDate &&
-                    !isNaN(new Date(booking.endDate).getTime())
-                      ? `${format(new Date(booking.startDate), 'dd/MM')} - ${format(new Date(booking.endDate), 'dd/MM/yy')}`
-                      : 'Fechas inválidas'}
+                    {(() => {
+                      const startLabel = formatBookingDate(booking.startDate, 'dd/MM');
+                      const endLabel = formatBookingDate(booking.endDate, 'dd/MM/yy');
+                      return startLabel && endLabel
+                        ? `${startLabel} - ${endLabel}`
+                        : 'Fechas inválidas';
+                    })()}
                   </div>
                   <div className="flex items-center text-xs font-bold text-gray-500">
                     <Users className="text-brand-500 mr-2 h-4 w-4" />
-                    {booking.guests} Huéspedes
+                    {booking.guests || booking.capacityKey || '—'} Huéspedes
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 rounded-2xl bg-gray-50 p-3">
@@ -351,6 +402,19 @@ const BookingList: React.FC<BookingListProps> = ({
                       {booking.paymentReference}
                     </span>
                   </div>
+                )}
+
+                {booking.proofUrl && (
+                  <a
+                    href={booking.proofUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Ver comprobante de pago de ${booking.guestName}`}
+                    className="mt-1 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-500/40 bg-brand-500/15 px-3 py-2 text-[10px] font-black tracking-widest text-brand-500 uppercase transition-colors hover:bg-brand-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <span>Ver Comprobante</span>
+                  </a>
                 )}
               </div>
             </div>
@@ -454,22 +518,58 @@ const BookingList: React.FC<BookingListProps> = ({
             </div>
 
             {booking.status === 'CONFIRMED' && (
-              <div className="flex w-full items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 py-3">
-                <span className="text-[10px] font-black tracking-widest text-emerald-600 uppercase">
-                  Reserva Asegurada ✓
-                </span>
+              <div className="flex flex-col gap-2">
+                <div className="flex w-full items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 py-3">
+                  <span className="text-[10px] font-black tracking-widest text-emerald-600 uppercase">
+                    Reserva Asegurada ✓
+                  </span>
+                </div>
+                {(() => {
+                  const waUrl = buildWhatsAppStatusNoticeUrl(booking, 'CONFIRMED');
+                  if (!waUrl) return null;
+                  return (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Notificar confirmación por WhatsApp a ${booking.guestName}`}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-brand-navy/15 bg-brand-navy px-4 py-2.5 text-[10px] font-black tracking-widest text-white uppercase transition-colors hover:bg-brand-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                    >
+                      <MessageSquare className="h-4 w-4 text-brand-500" />
+                      <span>Notificar por WhatsApp</span>
+                    </a>
+                  );
+                })()}
               </div>
             )}
             {booking.status === 'REJECTED' && (
-              <div className="flex w-full flex-col items-center justify-center rounded-2xl border border-red-100 bg-red-50 py-3">
-                <span className="text-[10px] font-black tracking-widest text-red-600 uppercase">
-                  Pago Rechazado ✕
-                </span>
-                {booking.rejectionReason && (
-                  <p className="mt-1 text-[9px] font-bold text-red-400">
-                    {booking.rejectionReason}
-                  </p>
-                )}
+              <div className="flex flex-col gap-2">
+                <div className="flex w-full flex-col items-center justify-center rounded-2xl border border-red-100 bg-red-50 py-3">
+                  <span className="text-[10px] font-black tracking-widest text-red-600 uppercase">
+                    Pago Rechazado ✕
+                  </span>
+                  {booking.rejectionReason && (
+                    <p className="mt-1 text-[9px] font-bold text-red-400">
+                      {booking.rejectionReason}
+                    </p>
+                  )}
+                </div>
+                {(() => {
+                  const waUrl = buildWhatsAppStatusNoticeUrl(booking, 'REJECTED');
+                  if (!waUrl) return null;
+                  return (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Notificar rechazo por WhatsApp a ${booking.guestName}`}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white px-4 py-2.5 text-[10px] font-black tracking-widest text-red-600 uppercase transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+                    >
+                      <MessageSquare className="h-4 w-4" />
+                      <span>Notificar rechazo por WhatsApp</span>
+                    </a>
+                  );
+                })()}
               </div>
             )}
             {booking.status === 'EXPIRED' && (

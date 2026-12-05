@@ -114,6 +114,8 @@ export interface WhatsAppSessionDoc {
     guestKycRaw?: string;
     pendingBookingId?: string;
     bookingCode?: string;
+    selectedPaymentMethod?: 'pago_movil' | 'binance' | 'zelle';
+    invalidAttempts?: number;
   };
   lastInteractionAt: firestore.Timestamp;
   expiresAt: firestore.Timestamp;

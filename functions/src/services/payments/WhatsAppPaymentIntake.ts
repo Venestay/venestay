@@ -41,9 +41,16 @@ export class WhatsAppPaymentIntake {
     message: NormalizedMessage,
     adapter: WhatsAppProviderAdapter
   ): Promise<IntakeResult> {
-    // 1. Solo procesamos imágenes; los textos los atiende el asesor humano
-    if (!message.hasMedia || message.mediaType !== 'image' || !message.mediaRef) {
-      functions.logger.info('WhatsApp intake: mensaje sin imagen ignorado', {
+    // 1. Procesamos imágenes y comprobantes PDF; los textos los atiende el bot o el asesor humano
+    const isImage = message.hasMedia && message.mediaType === 'image' && Boolean(message.mediaRef);
+    const isPdf =
+      message.hasMedia &&
+      message.mediaType === 'document' &&
+      (message.mimeType || '').toLowerCase().includes('pdf') &&
+      Boolean(message.mediaRef);
+
+    if ((!isImage && !isPdf) || !message.mediaRef) {
+      functions.logger.info('WhatsApp intake: mensaje sin comprobante (imagen/PDF) ignorado', {
         messageId: message.id,
         fromPhone: message.fromPhone,
         mediaType: message.mediaType,
@@ -79,17 +86,27 @@ export class WhatsAppPaymentIntake {
       return { processed: false, action: 'QUOTA_EXCEEDED', bookingId };
     }
 
-    // 4. Descargar media y guardar en Firebase Storage
+    // 4. Descargar media, validar tamaño/integridad y guardar en Firebase Storage
     const media = await adapter.downloadMedia(message.mediaRef, message.mimeType);
+    const MAX_PROOF_BYTES = 10 * 1024 * 1024;
+    if (!media.buffer || media.buffer.length === 0 || media.buffer.length > MAX_PROOF_BYTES) {
+      await this.safeSendText(
+        adapter,
+        message.fromPhone,
+        '⚠️ El comprobante llegó vacío o supera el tamaño máximo permitido (10 MB). Por favor envía una captura más liviana.'
+      );
+      return { processed: false, action: 'REJECTED_NOT_VOUCHER', bookingId };
+    }
     const proofUrl = await this.uploadProofToStorage(bookingId, media.buffer, media.mimeType);
 
-    // 5. Ejecutar OCR con Gemini (no bloqueante si falla; omitido si está desactivado)
+    // 5. Ejecutar OCR con Gemini (solo para imágenes; omitido en PDF o si está desactivado)
     const ocrFlags: OCRFlag[] = [];
     let ocrResult: PaymentOCRResult | null = null;
 
-    if (!this.enableOcr) {
-      functions.logger.info('WhatsApp intake: OCR desactivado, comprobante a revisión manual', {
+    if (!this.enableOcr || isPdf) {
+      functions.logger.info('WhatsApp intake: OCR omitido, comprobante a revisión manual', {
         bookingId,
+        reason: isPdf ? 'pdf_document' : 'ocr_disabled',
       });
       ocrFlags.push('OCR_SKIPPED');
     } else {
@@ -173,7 +190,7 @@ export class WhatsAppPaymentIntake {
     }
 
     // 7. Commit transaccional en subcolección payments + actualización de booking
-    const paymentId = await this.commitPaymentAndBooking({
+    const commitRes = await this.commitPaymentAndBooking({
       bookingId,
       proofUrl,
       ocrResult,
@@ -182,19 +199,40 @@ export class WhatsAppPaymentIntake {
       messageId: message.id,
     });
 
-    // 8. Respuesta de confirmación al huésped
-    const refText = ocrResult?.reference ? ` (Ref. ${ocrResult.reference})` : '';
+    const refCode = commitRes.bookingCode || bookingId.slice(0, 8).toUpperCase();
+
+    if (commitRes.alreadySubmitted) {
+      await this.safeSendText(
+        adapter,
+        message.fromPhone,
+        `✅ Ya recibimos tu comprobante anterior para \`REF: ${refCode}\` y se encuentra en verificación. Te avisaremos por este mismo chat en breve.`
+      );
+      return {
+        processed: true,
+        action: 'SUBMITTED_FOR_VERIFICATION',
+        bookingId,
+        ocrFlags,
+      };
+    }
+
+    // 8. Respuesta de confirmación enriquecida al huésped
+    const refLine = ocrResult?.reference ? `• *Referencia bancaria:* ${ocrResult.reference}\n` : '';
     await this.safeSendText(
       adapter,
       message.fromPhone,
-      `Recibimos tu comprobante${refText}. Un asesor lo verificará en breve.`
+      `🎉 *¡Comprobante Recibido!*\n\n` +
+        `• *Código:* \`REF: ${refCode}\`\n` +
+        refLine +
+        `• *Estado:* En verificación por Tesorería VeneStay.\n` +
+        `• *Tiempo estimado:* Te confirmaremos por este mismo chat en breve.\n\n` +
+        `_Escribe *MENU* para volver al inicio o *ASESOR* si necesitas ayuda._`
     );
 
     return {
       processed: true,
       action: 'SUBMITTED_FOR_VERIFICATION',
       bookingId,
-      paymentId,
+      paymentId: commitRes.paymentId,
       ocrFlags,
     };
   }
@@ -312,7 +350,8 @@ export class WhatsAppPaymentIntake {
     buffer: Buffer,
     mimeType: string
   ): Promise<string> {
-    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const lowerMime = mimeType.toLowerCase();
+    const ext = lowerMime.includes('pdf') ? 'pdf' : lowerMime.includes('png') ? 'png' : 'jpg';
     const filePath = `bookings/${bookingId}/payments/${Date.now()}_wa.${ext}`;
     const downloadToken = crypto.randomUUID();
 
@@ -367,12 +406,14 @@ export class WhatsAppPaymentIntake {
     ocrFlags: OCRFlag[];
     provider: string;
     messageId: string;
-  }): Promise<string> {
+  }): Promise<{ paymentId: string; bookingCode?: string; alreadySubmitted?: boolean }> {
     const { bookingId, proofUrl, ocrResult, ocrFlags, provider, messageId } = params;
     const bookingRef = db.collection('bookings').doc(bookingId);
     const paymentRef = bookingRef.collection('payments').doc();
     const nowIso = new Date().toISOString();
     const reference = ocrResult?.reference || 'OCR_PENDIENTE';
+    let bookingCode: string | undefined;
+    let alreadySubmitted = false;
 
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(bookingRef);
@@ -381,6 +422,13 @@ export class WhatsAppPaymentIntake {
       }
 
       const bookingData = snap.data() || {};
+      if (typeof bookingData.bookingCode === 'string' && bookingData.bookingCode.trim()) {
+        bookingCode = bookingData.bookingCode.trim();
+      }
+      if (bookingData.status === 'AWAITING_VERIFICATION') {
+        alreadySubmitted = true;
+        return;
+      }
       if (bookingData.status !== 'PENDING_PAYMENT') {
         throw new Error(`Reserva ${bookingId} ya no está en PENDING_PAYMENT`);
       }
@@ -422,7 +470,7 @@ export class WhatsAppPaymentIntake {
       });
     });
 
-    return paymentRef.id;
+    return { paymentId: alreadySubmitted ? '' : paymentRef.id, bookingCode, alreadySubmitted };
   }
 
   private async safeSendText(

@@ -28,19 +28,26 @@ export interface MiniKycResult {
   errorMessage?: string;
 }
 
+export type WhatsAppPaymentMethodKey = 'pago_movil' | 'binance' | 'zelle';
+
 export interface CustodyPaymentAccounts {
+  usdtRateBs?: number;
   pagoMovil: {
+    enabled?: boolean;
     bank: string;
     phone: string;
     rif: string;
     holder: string;
   };
   zelle: {
+    enabled?: boolean;
     email: string;
     holder: string;
   };
   binance?: {
+    enabled?: boolean;
     emailOrId: string;
+    binanceId?: string;
     holder: string;
   };
 }
@@ -68,8 +75,9 @@ export type CreateWhatsAppBookingResult =
     }
   | {
       ok: false;
-      reason: 'LISTING_NOT_FOUND' | 'DATES_UNAVAILABLE' | 'INVALID_DATES';
+      reason: 'LISTING_NOT_FOUND' | 'DATES_UNAVAILABLE' | 'INVALID_DATES' | 'EXISTING_PENDING_BOOKING';
       message: string;
+      existingBookingCode?: string;
     };
 
 function round2(n: number): number {
@@ -281,7 +289,7 @@ export function calculateEscrowBreakdown(
  */
 export function parseGuestMiniKyc(
   rawInput: string,
-  options: { strictValidation: boolean } = { strictValidation: false }
+  options: { strictValidation: boolean } = { strictValidation: true }
 ): MiniKycResult {
   const cleaned = rawInput.trim().replace(/\s+/g, ' ');
   if (cleaned.length < 3) {
@@ -295,7 +303,7 @@ export function parseGuestMiniKyc(
     };
   }
 
-  // Buscar patrón de cédula venezolana o pasaporte (V-12345678, E-12345678, P-..., o 6-10 dígitos)
+  // Buscar patrón de cédula venezolana, DNI o pasaporte (V-12345678, E-12345678, P-..., o 6-10 dígitos)
   const docRegex = /\b(?:[VEJPvejp][-\s.]?\d{5,10}|[Pp][Aa][Ss]?[-\s.]?[A-Za-z0-9]{5,12}|\d{6,10})\b/;
   const docMatch = cleaned.match(docRegex);
   const extractedDoc = docMatch ? docMatch[0].toUpperCase().replace(/\s+/g, '') : '';
@@ -304,21 +312,61 @@ export function parseGuestMiniKyc(
     ? cleaned
         .replace(docMatch[0], ' ')
         .replace(/[,;:|/-]+/g, ' ')
-        .replace(/\b(?:ci|c\.i\.|cedula|cédula|doc|documento|pasaporte)\b/gi, ' ')
+        .replace(/\b(?:ci|c\.i\.|cedula|cédula|dni|id|rut|doc|documento|pasaporte|nro|num|numero|número)\b/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim()
-    : cleaned;
+    : cleaned
+        .replace(/[,;:|/-]+/g, ' ')
+        .replace(/\b(?:ci|c\.i\.|cedula|cédula|dni|id|rut|doc|documento|pasaporte)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
   if (options.strictValidation) {
-    const wordCount = namePart.split(' ').filter((w) => w.length >= 2).length;
-    if (!extractedDoc || wordCount < 2) {
+    const rawWords = namePart ? namePart.split(' ') : [];
+    const alphaWordRegex = /^[a-záéíóúüñ]{2,}$/i;
+    const validAlphaWords = rawWords.filter((w) => alphaWordRegex.test(w));
+
+    if (!extractedDoc && validAlphaWords.length < 2) {
       return {
         valid: false,
         guestFullName: namePart,
         guestDocument: extractedDoc,
         rawText: cleaned,
         errorMessage:
-          'Necesitamos tu *Nombre y Apellido* junto con tu *Cédula o Pasaporte* (ej: `Carlos Rodriguez V-18234567`) para validar el titular del pago.',
+          'Necesitamos tu *Nombre y Apellido* junto con tu *Cédula, DNI o Pasaporte* (ej: `Carlos Rodriguez V-18234567`) para validar el titular del pago.',
+      };
+    }
+
+    if (!extractedDoc) {
+      return {
+        valid: false,
+        guestFullName: namePart,
+        guestDocument: '',
+        rawText: cleaned,
+        errorMessage:
+          'Falta tu *Cédula, DNI o Pasaporte*. Escribe tu Nombre, Apellido y documento en un solo mensaje (ej: `Carlos Rodriguez V-18234567`).',
+      };
+    }
+
+    if (validAlphaWords.length < 2 || rawWords.length !== validAlphaWords.length) {
+      return {
+        valid: false,
+        guestFullName: namePart,
+        guestDocument: extractedDoc,
+        rawText: cleaned,
+        errorMessage:
+          'Falta tu *Nombre y Apellido* completo (sin símbolos ni números). Ejemplo: `Carlos Rodriguez V-18234567`.',
+      };
+    }
+
+    if (validAlphaWords.length > 5) {
+      return {
+        valid: false,
+        guestFullName: namePart,
+        guestDocument: extractedDoc,
+        rawText: cleaned,
+        errorMessage:
+          'Por favor escribe *solo* tu Nombre, Apellido y Cédula/Pasaporte (ej: `Carlos Rodriguez V-18234567`).',
       };
     }
   }
@@ -329,6 +377,19 @@ export function parseGuestMiniKyc(
     guestDocument: extractedDoc || 'PENDIENTE_PRUEBA',
     rawText: cleaned,
   };
+}
+
+export function capacityKeyToGuests(capacityKey?: string): number {
+  switch (capacityKey) {
+    case '1-2':
+      return 2;
+    case '3-4':
+      return 4;
+    case '5-8':
+      return 8;
+    default:
+      return 2;
+  }
 }
 
 export function generateWhatsAppBookingCode(): string {
@@ -350,16 +411,28 @@ export function datesOverlap(
  * con fallback institucional seguro para pruebas locales / sandbox.
  */
 export async function getCustodyPaymentAccounts(): Promise<CustodyPaymentAccounts> {
+  const envRate = Number(process.env.VENESTAY_USDT_RATE_BS);
+  const fallbackRate = Number.isFinite(envRate) && envRate > 0 ? envRate : undefined;
+
   const fallback: CustodyPaymentAccounts = {
+    ...(fallbackRate ? { usdtRateBs: fallbackRate } : {}),
     pagoMovil: {
+      enabled: true,
       bank: process.env.VENESTAY_PM_BANK || 'Banesco (0134)',
       phone: process.env.VENESTAY_PM_PHONE || '0424-8680233',
       rif: process.env.VENESTAY_PM_RIF || 'J-50000000-0',
       holder: process.env.VENESTAY_PM_HOLDER || 'VeneStay C.A.',
     },
     zelle: {
+      enabled: true,
       email: process.env.VENESTAY_ZELLE_EMAIL || 'pagos-custodia@venestay.com',
       holder: process.env.VENESTAY_ZELLE_HOLDER || 'VeneStay LLC',
+    },
+    binance: {
+      enabled: true,
+      emailOrId: process.env.VENESTAY_BINANCE_ID || 'pagos-usdt@venestay.com',
+      ...(process.env.VENESTAY_BINANCE_UID ? { binanceId: process.env.VENESTAY_BINANCE_UID } : {}),
+      holder: process.env.VENESTAY_BINANCE_HOLDER || 'VeneStay',
     },
   };
 
@@ -368,22 +441,31 @@ export async function getCustodyPaymentAccounts(): Promise<CustodyPaymentAccount
     if (!snap.exists) return fallback;
 
     const d = snap.data() || {};
+    const fsRate = Number(d.usdtRateBs ?? d.usdtRate ?? d.exchangeRateUsdt);
+    const usdtRateBs = Number.isFinite(fsRate) && fsRate > 0 ? fsRate : fallbackRate;
+    const binanceEmailOrId = d.binance?.emailOrId || d.binance?.email || d.binance?.binanceId || d.binanceEmail || d.binanceId;
+
     return {
+      ...(usdtRateBs ? { usdtRateBs } : {}),
       pagoMovil: {
+        enabled: d.pagoMovil?.enabled !== false,
         bank: d.pagoMovil?.bank || d.pagoMovilBank || fallback.pagoMovil.bank,
         phone: d.pagoMovil?.phone || d.pagoMovilPhone || fallback.pagoMovil.phone,
-        rif: d.pagoMovil?.rif || d.pagoMovilRif || fallback.pagoMovil.rif,
+        rif: d.pagoMovil?.rif || d.pagoMovil?.cedula || d.pagoMovilRif || fallback.pagoMovil.rif,
         holder: d.pagoMovil?.holder || d.pagoMovilHolder || fallback.pagoMovil.holder,
       },
       zelle: {
+        enabled: d.zelle?.enabled !== false,
         email: d.zelle?.email || d.zelleEmail || fallback.zelle.email,
         holder: d.zelle?.holder || d.zelleHolder || fallback.zelle.holder,
       },
-      ...(d.binance?.emailOrId
+      ...(binanceEmailOrId
         ? {
             binance: {
-              emailOrId: d.binance.emailOrId,
-              holder: d.binance.holder || 'VeneStay',
+              enabled: d.binance?.enabled !== false,
+              emailOrId: String(binanceEmailOrId),
+              binanceId: d.binance?.binanceId ? String(d.binance.binanceId) : undefined,
+              holder: d.binance?.holder || 'VeneStay',
             },
           }
         : {}),
@@ -425,8 +507,38 @@ export async function createWhatsAppPendingBooking(
   const pricePerNight = typeof listing.pricePerNight === 'number' ? listing.pricePerNight : 50;
   const breakdown = calculateEscrowBreakdown(pricePerNight, nights);
 
-  // Anti-overbooking básico contra reservas activas del mismo listing (sin índice compuesto)
   const nowIso = new Date().toISOString();
+
+  // Evitar múltiples reservas PENDING_PAYMENT simultáneas del mismo número
+  const existingPendingSnap = await db
+    .collection('bookings')
+    .where('guestPhone', '==', params.guestPhone)
+    .where('status', '==', 'PENDING_PAYMENT')
+    .limit(5)
+    .get();
+
+  const activeExisting = existingPendingSnap.docs.find((doc) => {
+    const b = doc.data();
+    return typeof b.paymentExpiresAt !== 'string' || b.paymentExpiresAt >= nowIso;
+  });
+
+  if (activeExisting) {
+    const existingData = activeExisting.data();
+    const existingCode =
+      typeof existingData.bookingCode === 'string' && existingData.bookingCode
+        ? existingData.bookingCode
+        : activeExisting.id.slice(0, 8).toUpperCase();
+    return {
+      ok: false,
+      reason: 'EXISTING_PENDING_BOOKING',
+      existingBookingCode: existingCode,
+      message:
+        `Ya tienes una reserva pendiente de pago activa (\`REF: ${existingCode}\`).\n` +
+        `Envía tu comprobante por este chat para confirmarla, o escribe *ASESOR* si deseas cancelarla o modificarla.`,
+    };
+  }
+
+  // Anti-overbooking básico contra reservas activas del mismo listing (sin índice compuesto)
   const activeStatuses = new Set([
     'CONFIRMED',
     'PENDING_PAYMENT',
@@ -485,7 +597,9 @@ export async function createWhatsAppPendingBooking(
     startDate: params.checkIn,
     endDate: params.checkOut,
     nights,
+    guests: capacityKeyToGuests(params.capacityKey),
     capacityKey: params.capacityKey || '1-2',
+    agreedPercentage: 20,
     pricePerNight: breakdown.pricePerNight,
     totalAmount: breakdown.totalAmount,
     depositAmount: breakdown.deposit20,

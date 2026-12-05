@@ -17,6 +17,7 @@
 
 import { BotInteractiveConfig, WhatsAppCapacityKey } from './types';
 import { computeWeekendRange } from './datePicker';
+import type { CustodyPaymentAccounts } from './bookingFlow';
 
 // ============================================================
 // SIDs Registrados en Twilio Content Builder (VeneStay)
@@ -49,9 +50,55 @@ function getSid(envKey: string): string | undefined {
  * Menú Principal (Home)
  * Componente: quick-reply | 3 botones (límite máximo de Meta)
  */
-export function buildMainMenuInteractive(senderName: string): BotInteractiveConfig | undefined {
+export function buildMainMenuInteractive(
+  senderName: string,
+  showBookingLookup = false
+): BotInteractiveConfig | undefined {
   const contentSid = getSid('TWILIO_CS_MAIN_MENU');
   if (!contentSid) return undefined;
+
+  if (!showBookingLookup) {
+    const thisWeekend = computeWeekendRange('this_weekend');
+    const nextWeekend = computeWeekendRange('next_weekend');
+
+    return {
+      contentSid,
+      contentVariables: { '1': senderName || 'Huésped' },
+      interactiveType: 'list-picker',
+      listSections: [
+        {
+          title: '¿Para qué fechas buscas?',
+          rows: [
+            {
+              id: 'date_weekend',
+              title: '🏖️ Este fin de semana',
+              description: thisWeekend.label,
+            },
+            {
+              id: 'date_next_weekend',
+              title: '🗓️ Próximo fin de semana',
+              description: nextWeekend.label,
+            },
+            {
+              id: 'date_exact_picker',
+              title: '📅 Elegir fechas exactas',
+              description: 'Toca mes, día de llegada y noches',
+            },
+            {
+              id: 'date_flexible',
+              title: '🌴 Fechas flexibles',
+              description: 'Sin fecha fija por ahora',
+            },
+            {
+              id: 'btn_agent',
+              title: '👤 Hablar con un Asesor',
+              description: 'Atención personalizada en este chat',
+            },
+          ],
+        },
+      ],
+    };
+  }
 
   return {
     contentSid,
@@ -59,8 +106,8 @@ export function buildMainMenuInteractive(senderName: string): BotInteractiveConf
     interactiveType: 'quick-reply',
     buttons: [
       { id: 'btn_availability', title: '🏖️ Consultar Disponibilidad' },
-      { id: 'btn_booking',      title: '📅 Estado de Mi Reserva'     },
-      { id: 'btn_agent',        title: '👤 Hablar con un Asesor'     },
+      { id: 'btn_booking', title: '📅 Estado de Mi Reserva' },
+      { id: 'btn_agent', title: '👤 Hablar con un Asesor' },
     ],
   };
 }
@@ -149,19 +196,22 @@ export function buildStep3PriceInteractive(
 
   const buttonsMap: Record<WhatsAppCapacityKey, Array<{ id: string; title: string }>> = {
     '1-2': [
-      { id: 'price_1_eco',  title: '💵 $50 - $65'   },
-      { id: 'price_1_mid',  title: '💵 $70 - $95'   },
-      { id: 'price_1_high', title: '💵 $100 - $140' },
+      { id: 'price_1_eco',  title: '💵 $50 - $65'              },
+      { id: 'price_1_mid',  title: '💵 $70 - $95'              },
+      { id: 'price_1_high', title: '💵 $100 - $140'            },
+      { id: 'price_all',    title: '✨ Ver todas las opciones' },
     ],
     '3-4': [
-      { id: 'price_2_eco',  title: '💵 $50 - $70'   },
-      { id: 'price_2_mid',  title: '💵 $75 - $95'   },
-      { id: 'price_2_high', title: '💵 $100 - $140' },
+      { id: 'price_2_eco',  title: '💵 $50 - $70'              },
+      { id: 'price_2_mid',  title: '💵 $75 - $95'              },
+      { id: 'price_2_high', title: '💵 $100 - $140'            },
+      { id: 'price_all',    title: '✨ Ver todas las opciones' },
     ],
     '5-8': [
-      { id: 'price_3_eco',  title: '💵 $65 - $95'   },
-      { id: 'price_3_mid',  title: '💵 $100 - $150' },
-      { id: 'price_3_high', title: '💵 $160 - $300' },
+      { id: 'price_3_eco',  title: '💵 $65 - $95'              },
+      { id: 'price_3_mid',  title: '💵 $100 - $150'            },
+      { id: 'price_3_high', title: '💵 $160 - $300'            },
+      { id: 'price_all',    title: '✨ Ver todas las opciones' },
     ],
   };
 
@@ -192,6 +242,61 @@ export function buildStep4ResultInteractive(hasMoreOptions = false): BotInteract
     contentSid,
     interactiveType: 'quick-reply',
     buttons,
+  };
+}
+
+/**
+ * Selector Progresivo de Método de Pago (SPEC-WHATSAPP-PAYMENT-SELECTOR-004).
+ * Muestra únicamente los métodos habilitados en config/venestay_payments.
+ */
+export function buildPaymentMethodInteractive(
+  accounts: CustodyPaymentAccounts
+): BotInteractiveConfig | undefined {
+  const rows: Array<{ id: string; title: string; description?: string }> = [];
+
+  if (accounts.pagoMovil?.enabled !== false) {
+    rows.push({
+      id: 'pay_pago_movil',
+      title: '📱 Pago Móvil (Bs)',
+      description: accounts.usdtRateBs
+        ? `Tasa USDT: Bs. ${accounts.usdtRateBs.toFixed(2)}`
+        : 'Transferencia en Bs (tasa USDT)',
+    });
+  }
+
+  if (accounts.binance && accounts.binance.enabled !== false && accounts.binance.emailOrId) {
+    rows.push({
+      id: 'pay_binance',
+      title: '🟡 Binance Pay (USDT)',
+      description: 'Envío por correo o ID de Binance',
+    });
+  }
+
+  if (accounts.zelle?.enabled !== false) {
+    rows.push({
+      id: 'pay_zelle',
+      title: '💵 Zelle (USD)',
+      description: 'Transferencia en dólares (EE.UU.)',
+    });
+  }
+
+  rows.push({
+    id: 'btn_agent',
+    title: '👤 Hablar con un Asesor',
+    description: 'Ayuda con tu pago o dudas',
+  });
+
+  if (rows.length < 2) return undefined;
+
+  return {
+    contentSid: getSid('TWILIO_CS_RESULT') || 'WAHA_PAYMENT_METHODS',
+    interactiveType: 'list-picker',
+    listSections: [
+      {
+        title: 'Métodos de pago disponibles',
+        rows,
+      },
+    ],
   };
 }
 

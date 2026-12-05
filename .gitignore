@@ -42,6 +42,7 @@ serviceAccountKey.json
 
 # Temporary patch files
 *.patch
+*_local_apply.md
 
 # Local Tools
 /tools/

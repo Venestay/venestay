@@ -45,6 +45,9 @@ export const UNSUPPORTED_MEDIA_TEXT =
 export const HUMAN_HANDOFF_TEXT =
   '🛎️ Un asesor de VeneStay te responderá en este mismo chat en breve. Escribe *MENU* para volver al asistente.';
 
+export const NO_PENDING_BOOKING_PROOF_TEXT =
+  '⚠️ No encontramos una reserva pendiente de pago activa para este número (puede que haya expirado o aún no la hayas generado). Escribe *ASESOR* para ayudarte o *MENU* para iniciar una reserva.';
+
 const LISTING_CARD_CLOSING_OPTIONS =
   `────────────────────\n` +
   `¿Cómo deseas continuar?\n\n` +
@@ -68,6 +71,19 @@ function normalizeCommand(input: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+const RESUME_COMMANDS = new Set([
+  'menu',
+  '0',
+  'inicio',
+  'volver',
+  'volver al menu',
+  'menu principal',
+]);
+
+function isResumeCommand(command: string): boolean {
+  return RESUME_COMMANDS.has(command);
+}
+
 interface BuiltInteractivePoll {
   poll: PollMessagePayload;
   optionMap: Record<string, string>;
@@ -89,6 +105,10 @@ const DEFAULT_ROW_DESCRIPTIONS: Record<string, string> = {
   cap_1_2: 'Pareja o viaje individual',
   cap_3_4: 'Familia pequeña',
   cap_5_8: 'Grupo o familia grande',
+  price_all: 'Mostrar todas las disponibles (desde menor precio)',
+  pay_pago_movil: 'Transferencia en Bolívares (tasa USDT)',
+  pay_binance: 'Envío sin comisión por Email o ID',
+  pay_zelle: 'Transferencia en dólares (EE.UU.)',
 };
 
 function buildListMeta(
@@ -99,9 +119,9 @@ function buildListMeta(
     case 'MAIN_MENU':
       return {
         title: 'VeneStay Lechería',
-        description: `👋 ¡Hola${senderName ? ` ${senderName}` : ''}! Bienvenido al asistente oficial de VeneStay.\n📍 Propiedades verificadas en Lechería, Anzoátegui.\n\n¿En qué podemos ayudarte hoy?`,
-        button: 'Ver opciones',
-        sectionTitle: 'Opciones principales',
+        description: `👋 ¡Hola${senderName ? ` ${senderName}` : ''}! Bienvenido a *VeneStay*.\n📍 Propiedades verificadas en Lechería, Anzoátegui.\n\n📅 ¿Para qué fechas buscas alojamiento?\n_(También puedes escribirlas directo, ej: 15 al 18 dic)_`,
+        button: 'Elegir fechas',
+        sectionTitle: '¿Para qué fechas buscas?',
       };
     case 'STEP_1_DATES':
       return {
@@ -154,10 +174,18 @@ function buildListMeta(
       };
     case 'STEP_4_RESULT_AND_URL':
       return {
-        title: '¿Algo más?',
-        description: '¿Te gustaría hacer otra consulta o hablar con un asesor?',
-        button: 'Ver opciones',
-        sectionTitle: 'Siguientes pasos',
+        title: '🔒 ¿Aseguramos estas fechas?',
+        description:
+          'Bloquea esta propiedad hoy con solo el 20% de anticipo en Custodia Segura. El 80% restante lo pagas al llegar.',
+        button: 'Reservar / Opciones',
+        sectionTitle: '¿Cómo deseas continuar?',
+      };
+    case 'STEP_PAYMENT_GATEWAY':
+      return {
+        title: '💳 Elige tu Método de Pago',
+        description: botResponse.textMessage.slice(0, 1000),
+        button: 'Elegir método',
+        sectionTitle: 'Métodos de pago disponibles',
       };
     default:
       return {
@@ -233,7 +261,7 @@ function buildPollQuestion(botResponse: BotStepResponse, senderName: string): st
     case 'STEP_3_PRICE':
       return '💵 Paso 3 de 3 · ¿Cuál es tu presupuesto por noche (USD)?';
     case 'STEP_4_RESULT_AND_URL':
-      return '¿Te gustaría hacer algo más?';
+      return '🔒 ¿Aseguramos estas fechas con el 20% de anticipo?';
     default:
       return 'Selecciona una opción:';
   }
@@ -411,10 +439,17 @@ export class WhatsAppService {
       return this.outcome({ processed: false, action: 'IGNORED_UNRESOLVED_SENDER' });
     }
 
-    // 5. Imágenes: comprobantes de pago (requiere reserva PENDING_PAYMENT)
+    // 5. Imágenes o PDF: comprobantes de pago (requiere reserva PENDING_PAYMENT)
     const isImage = message.hasMedia && message.mediaType === 'image' && Boolean(message.mediaRef);
-    if (isImage || !isWaha) {
-      if (isImage && !this.features.paymentOcrIntake) {
+    const isPdf =
+      message.hasMedia &&
+      message.mediaType === 'document' &&
+      (message.mimeType || '').toLowerCase().includes('pdf') &&
+      Boolean(message.mediaRef);
+    const isPaymentProof = isImage || isPdf;
+
+    if (isPaymentProof || !isWaha) {
+      if (isPaymentProof && !this.features.paymentOcrIntake) {
         return {
           statusCode: 200,
           body: { ok: true, processed: false, action: 'PAYMENT_OCR_DISABLED' },
@@ -422,6 +457,16 @@ export class WhatsAppService {
       }
 
       const result = await this.intake.handleIncomingMessage(message, adapter);
+
+      if (
+        isWaha &&
+        isPaymentProof &&
+        !result.processed &&
+        result.action === 'IGNORED_NO_BOOKING' &&
+        this.gate.isAllowed(message.fromPhone)
+      ) {
+        await this.safeSend(adapter, message.fromPhone, NO_PENDING_BOOKING_PROOF_TEXT);
+      }
 
       if (result.processed && result.action === 'SUBMITTED_FOR_VERIFICATION' && result.bookingId) {
         try {
@@ -494,10 +539,10 @@ export class WhatsAppService {
 
     const command = normalizeCommand(message.body || '');
 
-    // 8. Chat pausado (operador humano / asesor): solo "menu" lo reactiva
+    // 8. Chat pausado (operador humano / asesor): comandos flexibles lo reactivan
     const pause = await this.gate.getPauseState(phone);
     if (pause.paused) {
-      if (command !== 'menu') {
+      if (!isResumeCommand(command)) {
         return this.outcome({ processed: false, action: 'IGNORED_BOT_PAUSED' });
       }
       await this.gate.resume(phone);

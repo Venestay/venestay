@@ -16,6 +16,7 @@ import {
   buildStep2CapacityInteractive,
   buildStep3PriceInteractive,
   buildStep4ResultInteractive,
+  buildPaymentMethodInteractive,
 } from './interactive';
 import {
   addDaysUtc,
@@ -39,6 +40,7 @@ import {
   type CreateWhatsAppBookingParams,
   type CreateWhatsAppBookingResult,
   type CustodyPaymentAccounts,
+  type WhatsAppPaymentMethodKey,
 } from './bookingFlow';
 import { getWhatsAppBotFeatures, type WhatsAppBotFeatures } from '../services/whatsapp/botFeatures';
 
@@ -48,6 +50,7 @@ const TTL_HOURS = 24;
 export interface ProcessWhatsAppMessageDeps {
   getOrCreateSession?: typeof getOrCreateSession;
   updateSessionStep?: typeof updateSessionStep;
+  searchAvailableListings?: typeof searchAvailableListingsService;
   createBooking?: (params: CreateWhatsAppBookingParams) => Promise<CreateWhatsAppBookingResult>;
   getPaymentAccounts?: () => Promise<CustodyPaymentAccounts>;
   features?: Partial<WhatsAppBotFeatures>;
@@ -63,6 +66,15 @@ function normalizeInput(input: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
+}
+
+function looksLikeDateAttempt(rawClean: string): boolean {
+  if (/\d{1,2}\s*[/-]\s*\d{1,2}/.test(rawClean)) return true;
+  if (/\b\d{1,2}\s+al\s+\d{1,2}\b/.test(rawClean)) return true;
+  if (/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/.test(rawClean) && /\d/.test(rawClean)) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -176,10 +188,24 @@ export async function updateSessionStep(
 export function getStepMessage(
   step: WhatsAppStep,
   session: WhatsAppSessionDoc,
-  customParam?: string
+  customParam?: string,
+  showBookingLookup = false
 ): string {
   switch (step) {
     case 'MAIN_MENU':
+      if (!showBookingLookup) {
+        return (
+          `👋 ¡Hola${session.senderName ? ` ${session.senderName}` : ''}! Bienvenido a *VeneStay*.\n\n` +
+          `📍 Propiedades verificadas en *Lechería, Anzoátegui*.\n` +
+          `📅 ¿Para qué fechas buscas alojamiento?\n\n` +
+          `1️⃣ 🏖️ *Este fin de semana*\n` +
+          `2️⃣ 🗓️ *Próximo fin de semana*\n` +
+          `3️⃣ 📅 *Elegir fechas exactas* (mes, día y noches)\n` +
+          `4️⃣ 🌴 *Fechas flexibles*\n` +
+          `5️⃣ 👤 *Hablar con un Asesor*\n\n` +
+          `_Responde 1-5 o escribe tus fechas directo (ej: 15 al 18 dic)_`
+        );
+      }
       return (
         `👋 ¡Hola${session.senderName ? ` ${session.senderName}` : ''}! Bienvenido al asistente oficial de *VeneStay*.\n\n` +
         `📍 Actualmente contamos con propiedades disponibles y verificadas en *Lechería, Anzoátegui*.\n\n` +
@@ -242,33 +268,36 @@ export function getStepMessage(
       if (cap === '1-2') {
         return (
           `✅ *Capacidad: ${label}* en Lechería.\n\n` +
-          `💵 *Paso 3 de 3: Rango de Precios*\n` +
+          `💵 *Rango de Precios*\n` +
           `Elige el presupuesto por noche que más se ajuste a tu viaje:\n\n` +
           `1️⃣ 🏷️ *$50 - $65 USD / noche*\n` +
           `2️⃣ 🏷️ *$70 - $95 USD / noche*\n` +
-          `3️⃣ 🏷️ *$100 - $140 USD / noche*\n\n` +
-          `_Responde 1, 2 o 3 (o escribe 0 para volver al Menú)_`
+          `3️⃣ 🏷️ *$100 - $140 USD / noche*\n` +
+          `4️⃣ ✨ *Ver todas las opciones*\n\n` +
+          `_Responde 1, 2, 3 o 4 (o escribe 0 para volver al Menú)_`
         );
       }
       if (cap === '3-4') {
         return (
           `✅ *Capacidad: ${label}* en Lechería.\n\n` +
-          `💵 *Paso 3 de 3: Rango de Precios*\n` +
+          `💵 *Rango de Precios*\n` +
           `Elige el presupuesto por noche que más se ajuste a tu viaje:\n\n` +
           `1️⃣ 🏷️ *$50 - $70 USD / noche*\n` +
           `2️⃣ 🏷️ *$75 - $95 USD / noche*\n` +
-          `3️⃣ 🏷️ *$100 - $140 USD / noche*\n\n` +
-          `_Responde 1, 2 o 3 (o escribe 0 para volver al Menú)_`
+          `3️⃣ 🏷️ *$100 - $140 USD / noche*\n` +
+          `4️⃣ ✨ *Ver todas las opciones*\n\n` +
+          `_Responde 1, 2, 3 o 4 (o escribe 0 para volver al Menú)_`
         );
       }
       return (
         `✅ *Capacidad: ${label}* en Lechería.\n\n` +
-        `💵 *Paso 3 de 3: Rango de Precios*\n` +
+        `💵 *Rango de Precios*\n` +
         `Elige el presupuesto por noche que más se ajuste a tu viaje:\n\n` +
         `1️⃣ 🏷️ *$65 - $95 USD / noche*\n` +
         `2️⃣ 🏷️ *$100 - $150 USD / noche*\n` +
-        `3️⃣ 🏷️ *$160 - $300 USD / noche*\n\n` +
-        `_Responde 1, 2 o 3 (o escribe 0 para volver al Menú)_`
+        `3️⃣ 🏷️ *$160 - $300 USD / noche*\n` +
+        `4️⃣ ✨ *Ver todas las opciones*\n\n` +
+        `_Responde 1, 2, 3 o 4 (o escribe 0 para volver al Menú)_`
       );
     }
 
@@ -309,25 +338,45 @@ export function getStepMessage(
       );
     }
 
-    case 'STEP_GUEST_DATA':
+    case 'STEP_GUEST_DATA': {
+      const b = session.criteria.bookingBreakdown;
+      const title = session.criteria.listingSnapshot?.title || 'Alojamiento VeneStay Lechería';
+      const summaryHeader = b
+        ? `🧾 *Resumen de tu Reserva — VeneStay*\n` +
+          `• *Propiedad:* ${title}\n` +
+          `• *Fechas:* ${b.checkIn} al ${b.checkOut} (${b.nights} ${b.nights === 1 ? 'noche' : 'noches'})\n` +
+          `• *Total:* $${b.totalAmount.toFixed(2)} USD\n` +
+          `• 🔒 *Anticipo 20% (Custodia VeneStay):* $${b.deposit20.toFixed(2)} USD\n` +
+          `• 🔑 *Saldo 80% al Check-in:* $${b.remaining80.toFixed(2)} USD\n\n`
+        : '';
+
       return (
+        `${summaryHeader}` +
         `📋 *Paso Rápido: Identificación del Titular*\n\n` +
-        `Para generar tu reserva y validar que el depósito provenga del mismo titular, escribe en un solo mensaje tu *Nombre Completo y Cédula o Pasaporte*.\n\n` +
+        `Para generar tu reserva y bloquear las fechas, escribe en un solo mensaje tu *Nombre Completo y Cédula o Pasaporte*.\n\n` +
         `✍️ *Ejemplo:* \`Carlos Rodriguez V-18234567\`\n\n` +
         `_💡 La persona registrada aquí debe coincidir con quien figure en el comprobante de pago. (Escribe 0 para cancelar)_`
       );
+    }
 
     case 'STEP_PAYMENT_GATEWAY': {
       const refCode = session.criteria.bookingCode || 'PENDIENTE';
       const dep20 = session.criteria.bookingBreakdown?.deposit20?.toFixed(2) || '0.00';
+      if (customParam) {
+        return (
+          `💳 *Reserva \`REF: ${refCode}\` — Anticipo 20%: $${dep20} USD*\n` +
+          `• *Titular:* ${session.criteria.guestFullName || 'Huésped'} (${session.criteria.guestDocument || 'N/A'})\n\n` +
+          `${customParam}\n\n` +
+          `📸 *Siguiente paso:* Envía la *captura o PDF de tu comprobante* directamente por este chat.\n` +
+          `_Escribe *CAMBIAR* para elegir otro método de pago o *ASESOR* si necesitas ayuda._`
+        );
+      }
       return (
         `💳 *Reserva Creada — Pendiente de Anticipo (20%)*\n\n` +
-        `• *Código de Referencia:* \`REF: ${refCode}\`\n` +
+        `• *Código:* \`REF: ${refCode}\`\n` +
         `• *Monto a transferir (20%):* *$${dep20} USD*\n` +
-        `• *Titular registrado:* ${session.criteria.guestFullName || 'Huésped'} (${session.criteria.guestDocument || 'N/A'})\n\n` +
-        `${customParam || ''}\n` +
-        `📸 *Siguiente paso:* Envía la *foto o captura de tu comprobante de pago* directamente por este mismo chat para validarlo.\n\n` +
-        `_Escribe ASESOR si necesitas ayuda o 0 para volver al Menú._`
+        `• *Titular:* ${session.criteria.guestFullName || 'Huésped'} (${session.criteria.guestDocument || 'N/A'})\n\n` +
+        `👇 *Selecciona tu método de pago preferido* para recibir los datos exactos:`
       );
     }
 
@@ -364,7 +413,52 @@ export function getStepMessage(
 }
 
 /**
- * Formatea las cuentas de custodia oficiales para WhatsApp.
+ * Formatea los datos de un único método de pago elegido por el usuario (fácil de copiar en celular).
+ */
+function formatSinglePaymentMethodMessage(
+  method: WhatsAppPaymentMethodKey,
+  accounts: CustodyPaymentAccounts,
+  depositUsd: number
+): string {
+  if (method === 'pago_movil') {
+    const bsLine =
+      accounts.usdtRateBs && accounts.usdtRateBs > 0
+        ? `• *Monto en Bs (tasa USDT ${accounts.usdtRateBs.toFixed(2)}):* *Bs. ${(depositUsd * accounts.usdtRateBs).toFixed(2)}*\n`
+        : `• *Monto:* $${depositUsd.toFixed(2)} USD calculados a *tasa USDT del día*\n`;
+    return (
+      `📱 *Datos para Pago Móvil:*\n` +
+      bsLine +
+      `• *Banco:* ${accounts.pagoMovil.bank}\n` +
+      `• *Teléfono:* \`${accounts.pagoMovil.phone}\`\n` +
+      `• *Cédula / RIF:* \`${accounts.pagoMovil.rif}\`\n` +
+      `• *Titular:* ${accounts.pagoMovil.holder}`
+    );
+  }
+
+  if (method === 'binance' && accounts.binance) {
+    const idLine = accounts.binance.binanceId
+      ? `• *Binance ID:* \`${accounts.binance.binanceId}\`\n`
+      : '';
+    return (
+      `🟡 *Datos para Binance Pay (USDT):*\n` +
+      `• *Monto exacto:* *${depositUsd.toFixed(2)} USDT*\n` +
+      `• *Correo / ID:* \`${accounts.binance.emailOrId}\`\n` +
+      idLine +
+      `• *Titular:* ${accounts.binance.holder}`
+    );
+  }
+
+  return (
+    `💵 *Datos para Zelle (USD):*\n` +
+    `• *Monto exacto:* *$${depositUsd.toFixed(2)} USD*\n` +
+    `• *Correo:* \`${accounts.zelle.email}\`\n` +
+    `• *Titular:* ${accounts.zelle.holder}\n` +
+    `_💡 En el concepto coloca únicamente tu nombre o código REF._`
+  );
+}
+
+/**
+ * Formatea las cuentas de custodia oficiales para WhatsApp (respaldo).
  */
 function formatCustodyAccountsMessage(accounts: CustodyPaymentAccounts): string {
   const binanceBlock = accounts.binance
@@ -397,6 +491,7 @@ export async function processWhatsAppMessage(
 
   const loadSession = deps.getOrCreateSession ?? getOrCreateSession;
   const saveStep = deps.updateSessionStep ?? updateSessionStep;
+  const searchListingsFn = deps.searchAvailableListings ?? searchAvailableListingsService;
   const createBookingFn = deps.createBooking ?? createWhatsAppPendingBooking;
   const getAccountsFn = deps.getPaymentAccounts ?? getCustodyPaymentAccounts;
   const features = getWhatsAppBotFeatures(deps.features);
@@ -413,11 +508,14 @@ export async function processWhatsAppMessage(
   });
 
   // Si es sesión nueva o expirada y no envió un comando directo, enviar Menú Principal
-  if (isNewOrExpired && !['1', '2', '3', 'menu', 'hola', 'inicio'].includes(rawClean)) {
+  const directStartCommands = features.bookingLookupMenu
+    ? ['1', '2', '3', 'menu', 'hola', 'inicio']
+    : ['1', '2', '3', '4', '5', 'menu', 'hola', 'inicio'];
+  if (isNewOrExpired && !directStartCommands.includes(rawClean)) {
     return {
       nextStep: 'MAIN_MENU',
-      textMessage: getStepMessage('MAIN_MENU', session),
-      interactive: buildMainMenuInteractive(session.senderName || ''),
+      textMessage: getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+      interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
     };
   }
 
@@ -431,8 +529,8 @@ export async function processWhatsAppMessage(
     session.criteria = {};
     return {
       nextStep: 'MAIN_MENU',
-      textMessage: getStepMessage('MAIN_MENU', session),
-      interactive: buildMainMenuInteractive(session.senderName || ''),
+      textMessage: getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+      interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
     };
   }
 
@@ -442,6 +540,7 @@ export async function processWhatsAppMessage(
   const isFreeTextKycStep = session.currentStep === 'STEP_GUEST_DATA';
 
   if (
+    features.bookingLookupMenu &&
     !isFreeTextKycStep &&
     !(isBookingActionContext && (rawClean.includes('reservar') || rawClean === 'btn_reserve_now' || rawClean === 'btn_book_now')) &&
     (rawClean === 'btn_booking' ||
@@ -510,25 +609,45 @@ export async function processWhatsAppMessage(
   // 3. Máquina de Estados según currentStep
   switch (session.currentStep) {
     case 'MAIN_MENU': {
-      if (rawClean === '1' || rawClean.includes('disponib') || rawClean === 'fechas') {
-        await updateSessionStep(phoneNumber, 'STEP_1_DATES');
-        session.currentStep = 'STEP_1_DATES';
+      if (features.bookingLookupMenu) {
+        if (rawClean === '1' || rawClean.includes('disponib') || rawClean === 'fechas') {
+          await saveStep(phoneNumber, 'STEP_1_DATES');
+          session.currentStep = 'STEP_1_DATES';
+          return {
+            nextStep: 'STEP_1_DATES',
+            textMessage: getStepMessage('STEP_1_DATES', session),
+            interactive: buildStep1DatesInteractive(),
+          };
+        }
+        if (rawClean === '2' || rawClean.includes('reserva')) {
+          await saveStep(phoneNumber, 'LOOKUP_BOOKING');
+          session.currentStep = 'LOOKUP_BOOKING';
+          return {
+            nextStep: 'LOOKUP_BOOKING',
+            textMessage: getStepMessage('LOOKUP_BOOKING', session),
+          };
+        }
+        if (rawClean === '3' || rawClean.includes('asesor')) {
+          await saveStep(phoneNumber, 'HUMAN_AGENT');
+          session.currentStep = 'HUMAN_AGENT';
+          return {
+            nextStep: 'HUMAN_AGENT',
+            textMessage: getStepMessage('HUMAN_AGENT', session),
+          };
+        }
+
         return {
-          nextStep: 'STEP_1_DATES',
-          textMessage: getStepMessage('STEP_1_DATES', session),
-          interactive: buildStep1DatesInteractive(),
+          nextStep: 'MAIN_MENU',
+          textMessage:
+            `❓ Opción no reconocida. Por favor selecciona una de las opciones:\n\n` +
+            getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+          interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
         };
       }
-      if (rawClean === '2' || rawClean.includes('reserva')) {
-        await updateSessionStep(phoneNumber, 'LOOKUP_BOOKING');
-        session.currentStep = 'LOOKUP_BOOKING';
-        return {
-          nextStep: 'LOOKUP_BOOKING',
-          textMessage: getStepMessage('LOOKUP_BOOKING', session),
-        };
-      }
-      if (rawClean === '3' || rawClean.includes('asesor')) {
-        await updateSessionStep(phoneNumber, 'HUMAN_AGENT');
+
+      // Modo acortado (SPEC-WHATSAPP-UX-SHORT-FLOW-002): Fechas directo en el 1er menú + Asesor en 5
+      if (rawClean === '5' || rawClean === 'btn_agent' || rawClean.includes('asesor')) {
+        await saveStep(phoneNumber, 'HUMAN_AGENT');
         session.currentStep = 'HUMAN_AGENT';
         return {
           nextStep: 'HUMAN_AGENT',
@@ -536,13 +655,132 @@ export async function processWhatsAppMessage(
         };
       }
 
-      // Fallback amigable → devuelve el menú con botones interactivos
+      // Intenta resolver fechas directo desde el 1er menú (misma lógica que STEP_1_DATES)
+      const freeParsedMain = parseFreeTextDateRange(body);
+      if (freeParsedMain) {
+        const customDates = { checkIn: freeParsedMain.checkIn, checkOut: freeParsedMain.checkOut };
+        await saveStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'custom',
+          dateLabel: freeParsedMain.label,
+          customDates,
+          nights: freeParsedMain.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'custom';
+        session.criteria.dateLabel = freeParsedMain.label;
+        session.criteria.customDates = customDates;
+        session.criteria.nights = freeParsedMain.nights;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${freeParsedMain.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      if (
+        rawClean === '3' ||
+        rawClean === 'date_exact_picker' ||
+        rawClean === 'date_custom' ||
+        rawClean.includes('fechas exactas') ||
+        rawClean.includes('elegir fechas')
+      ) {
+        await saveStep(phoneNumber, 'STEP_1_CHECKIN_MONTH');
+        session.currentStep = 'STEP_1_CHECKIN_MONTH';
+        return {
+          nextStep: 'STEP_1_CHECKIN_MONTH',
+          textMessage: getStepMessage('STEP_1_CHECKIN_MONTH', session),
+          interactive: buildMonthsInteractive(),
+        };
+      }
+
+      if (
+        rawClean === '1' ||
+        rawClean === 'date_weekend' ||
+        rawClean.includes('este fin de semana') ||
+        rawClean.includes('weekend')
+      ) {
+        const wk = computeWeekendRange('this_weekend');
+        const customDates = { checkIn: wk.checkIn, checkOut: wk.checkOut };
+        await saveStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'this_weekend',
+          dateLabel: wk.label,
+          customDates,
+          nights: wk.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'this_weekend';
+        session.criteria.dateLabel = wk.label;
+        session.criteria.customDates = customDates;
+        session.criteria.nights = wk.nights;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${wk.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      if (
+        rawClean === '2' ||
+        rawClean === 'date_next_weekend' ||
+        rawClean === 'date_next_week' ||
+        rawClean.includes('proximo fin de semana') ||
+        rawClean.includes('proxima semana')
+      ) {
+        const wk = computeWeekendRange('next_weekend');
+        const customDates = { checkIn: wk.checkIn, checkOut: wk.checkOut };
+        await saveStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'next_weekend',
+          dateLabel: wk.label,
+          customDates,
+          nights: wk.nights,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'next_weekend';
+        session.criteria.dateLabel = wk.label;
+        session.criteria.customDates = customDates;
+        session.criteria.nights = wk.nights;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: `✅ *Fechas:* ${wk.label}\n\n${getStepMessage('STEP_2_CAPACITY', session)}`,
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      if (
+        rawClean === '4' ||
+        rawClean === 'date_flexible' ||
+        rawClean.includes('flexible') ||
+        rawClean.includes('sin fecha')
+      ) {
+        await saveStep(phoneNumber, 'STEP_2_CAPACITY', {
+          dateRangeKey: 'flexible',
+          dateLabel: 'Fechas flexibles',
+          customDates: undefined,
+          nights: undefined,
+        });
+        session.currentStep = 'STEP_2_CAPACITY';
+        session.criteria.dateRangeKey = 'flexible';
+        session.criteria.dateLabel = 'Fechas flexibles';
+        session.criteria.customDates = undefined;
+        session.criteria.nights = undefined;
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage: getStepMessage('STEP_2_CAPACITY', session),
+          interactive: buildStep2CapacityInteractive(),
+        };
+      }
+
+      // Fallback amigable → si intentó escribir una fecha inválida, explicar el motivo
+      const dateHint = looksLikeDateAttempt(rawClean)
+        ? `⚠️ *No pudimos validar esas fechas.*\nAsegúrate de que sean *fechas futuras*, de mínimo *1 noche* y máximo *30 noches* (ej: \`15 al 18 dic\` o \`20/12 al 23/12\`).\n\n`
+        : `❓ Opción no reconocida. Por favor selecciona una de las opciones:\n\n`;
+
       return {
         nextStep: 'MAIN_MENU',
         textMessage:
-          `❓ Opción no reconocida. Por favor selecciona una de las opciones:\n\n` +
-          getStepMessage('MAIN_MENU', session),
-        interactive: buildMainMenuInteractive(session.senderName || ''),
+          dateHint +
+          getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+        interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
       };
     }
 
@@ -668,11 +906,13 @@ export async function processWhatsAppMessage(
         };
       }
 
+      const step1Hint = looksLikeDateAttempt(rawClean)
+        ? `⚠️ *No pudimos validar esas fechas.*\nAsegúrate de que sean *fechas futuras*, de mínimo *1 noche* y máximo *30 noches* (ej: \`15 al 18 dic\`).\n\n`
+        : `❓ ¿Para qué fechas buscas hospedaje?\n\n`;
+
       return {
         nextStep: 'STEP_1_DATES',
-        textMessage:
-          `❓ ¿Para qué fechas buscas hospedaje?\n\n` +
-          getStepMessage('STEP_1_DATES', session),
+        textMessage: step1Hint + getStepMessage('STEP_1_DATES', session),
         interactive: buildStep1DatesInteractive(),
       };
     }
@@ -898,13 +1138,82 @@ export async function processWhatsAppMessage(
       }
 
       if (selectedCap) {
-        await updateSessionStep(phoneNumber, 'STEP_3_PRICE', { capacityKey: selectedCap });
-        session.currentStep = 'STEP_3_PRICE';
         session.criteria.capacityKey = selectedCap;
+
+        // Salto inteligente de presupuesto (SPEC-WHATSAPP-UX-SHORT-FLOW-002):
+        // Si hay 1..5 propiedades libres, mostrar directo la foto; si hay >5 (catálogo amplio), ofrecer filtro de precio.
+        const availableAll = await searchListingsFn(
+          selectedCap,
+          'price_all',
+          session.criteria.dateRangeKey,
+          session.criteria.customDates
+        );
+
+        if (availableAll.length === 0 && session.criteria.customDates) {
+          await saveStep(phoneNumber, 'STEP_4_RESULT_AND_URL', { capacityKey: selectedCap });
+          session.currentStep = 'STEP_4_RESULT_AND_URL';
+          const noAvailMsg =
+            `😔 *Sin disponibilidad para las fechas elegidas*\n` +
+            `📅 ${session.criteria.dateLabel || `${session.criteria.customDates.checkIn} al ${session.criteria.customDates.checkOut}`}\n\n` +
+            `Todos nuestros alojamientos en Lechería están reservados en esas fechas.\n` +
+            `¿Deseas probar con *otras fechas* o hablar con un asesor para ver alternativas cercanas?`;
+          return {
+            nextStep: 'STEP_4_RESULT_AND_URL',
+            textMessage:
+              `${noAvailMsg}\n\n` +
+              `1️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
+              `2️⃣ 👤 *Hablar con un Asesor*\n` +
+              `3️⃣ 🏠 *Menú Principal*`,
+            interactive: buildStep4ResultInteractive(),
+          };
+        }
+
+        if (availableAll.length >= 1 && availableAll.length <= 5) {
+          const listingResult = availableAll[0];
+          const hasMoreOptions = availableAll.length > 1;
+          const shownListingIds = [listingResult.id];
+          const listingSnapshot = {
+            title: listingResult.title,
+            priceUsd: listingResult.pricePerNight,
+            zone: listingResult.location || 'Lechería',
+            url: listingResult.url,
+          };
+
+          await saveStep(phoneNumber, 'STEP_4_RESULT_AND_URL', {
+            capacityKey: selectedCap,
+            selectedPriceRange: 'price_all',
+            matchedListingId: listingResult.id,
+            shownListingIds,
+            listingSnapshot,
+          });
+          session.currentStep = 'STEP_4_RESULT_AND_URL';
+          session.criteria.selectedPriceRange = 'price_all';
+          session.criteria.matchedListingId = listingResult.id;
+          session.criteria.shownListingIds = shownListingIds;
+          session.criteria.listingSnapshot = listingSnapshot;
+
+          return buildListingCardResponse(listingResult, hasMoreOptions);
+        }
+
+        await saveStep(phoneNumber, 'STEP_3_PRICE', { capacityKey: selectedCap });
+        session.currentStep = 'STEP_3_PRICE';
         return {
           nextStep: 'STEP_3_PRICE',
           textMessage: getStepMessage('STEP_3_PRICE', session),
           interactive: buildStep3PriceInteractive(selectedCap),
+        };
+      }
+
+      // Detectar grupos mayores a 8 personas (capacidad máxima por unidad)
+      const guestCountMatch = rawClean.match(/\b(\d{1,2})\b/);
+      if (guestCountMatch && Number(guestCountMatch[1]) > 8) {
+        return {
+          nextStep: 'STEP_2_CAPACITY',
+          textMessage:
+            `👥 Nuestros alojamientos aceptan hasta *8 personas* por unidad.\n` +
+            `Si viajas en un grupo más grande, escribe *ASESOR* para combinar varias unidades, o elige una capacidad abajo:\n\n` +
+            getStepMessage('STEP_2_CAPACITY', session),
+          interactive: buildStep2CapacityInteractive(),
         };
       }
 
@@ -921,7 +1230,14 @@ export async function processWhatsAppMessage(
       const cap = session.criteria.capacityKey || '1-2';
       let selectedRange = '';
 
-      if (cap === '1-2') {
+      if (
+        rawClean === '4' ||
+        rawClean === 'price_all' ||
+        rawClean.includes('todas') ||
+        rawClean.includes('cualquier')
+      ) {
+        selectedRange = 'price_all';
+      } else if (cap === '1-2') {
         if (
           rawClean === '1' ||
           rawClean === 'price_1_eco' ||
@@ -1018,7 +1334,7 @@ export async function processWhatsAppMessage(
 
       if (selectedRange) {
         session.criteria.selectedPriceRange = selectedRange;
-        const availableListings = await searchAvailableListingsService(
+        const availableListings = await searchListingsFn(
           cap,
           selectedRange,
           session.criteria.dateRangeKey,
@@ -1157,10 +1473,26 @@ export async function processWhatsAppMessage(
           };
         }
 
-        const fallbackDates = parseStayDates('1', nowFn())!;
-        const checkIn = session.criteria.customDates?.checkIn || fallbackDates.checkIn;
-        const checkOut = session.criteria.customDates?.checkOut || fallbackDates.checkOut;
-        const nights = session.criteria.nights || fallbackDates.nights;
+        // Si eligió "Fechas flexibles" (sin fechas concretas), exigir fechas exactas antes de reservar
+        if (
+          !session.criteria.customDates?.checkIn ||
+          !session.criteria.customDates?.checkOut ||
+          session.criteria.dateRangeKey === 'flexible'
+        ) {
+          await saveStep(phoneNumber, 'STEP_1_CHECKIN_MONTH');
+          session.currentStep = 'STEP_1_CHECKIN_MONTH';
+          return {
+            nextStep: 'STEP_1_CHECKIN_MONTH',
+            textMessage:
+              `📅 Antes de reservar *${session.criteria.listingSnapshot.title}*, necesitamos confirmar tus *fechas exactas* de llegada y salida.\n\n` +
+              getStepMessage('STEP_1_CHECKIN_MONTH', session),
+            interactive: buildMonthsInteractive(),
+          };
+        }
+
+        const checkIn = session.criteria.customDates.checkIn;
+        const checkOut = session.criteria.customDates.checkOut;
+        const nights = session.criteria.nights || parseStayDates(`${checkIn} al ${checkOut}`, nowFn())?.nights || 2;
         const calc = calculateEscrowBreakdown(session.criteria.listingSnapshot.priceUsd, nights);
         const bookingBreakdown = {
           totalAmount: calc.totalAmount,
@@ -1171,19 +1503,19 @@ export async function processWhatsAppMessage(
           checkOut,
         };
 
-        await saveStep(phoneNumber, 'STEP_BOOKING_BREAKDOWN', {
+        await saveStep(phoneNumber, 'STEP_GUEST_DATA', {
           customDates: { checkIn, checkOut },
           nights: calc.nights,
           bookingBreakdown,
         });
-        session.currentStep = 'STEP_BOOKING_BREAKDOWN';
+        session.currentStep = 'STEP_GUEST_DATA';
         session.criteria.customDates = { checkIn, checkOut };
         session.criteria.nights = calc.nights;
         session.criteria.bookingBreakdown = bookingBreakdown;
 
         return {
-          nextStep: 'STEP_BOOKING_BREAKDOWN',
-          textMessage: getStepMessage('STEP_BOOKING_BREAKDOWN', session),
+          nextStep: 'STEP_GUEST_DATA',
+          textMessage: getStepMessage('STEP_GUEST_DATA', session),
         };
       }
 
@@ -1228,8 +1560,8 @@ export async function processWhatsAppMessage(
         session.criteria = {};
         return {
           nextStep: 'MAIN_MENU',
-          textMessage: getStepMessage('MAIN_MENU', session),
-          interactive: buildMainMenuInteractive(session.senderName || ''),
+          textMessage: getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+          interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
         };
       }
       return {
@@ -1267,9 +1599,16 @@ export async function processWhatsAppMessage(
     case 'STEP_GUEST_DATA': {
       const kyc = parseGuestMiniKyc(body, { strictValidation: features.kycStrictValidation });
       if (!kyc.valid) {
+        const nextAttempts = (session.criteria.invalidAttempts || 0) + 1;
+        await saveStep(phoneNumber, 'STEP_GUEST_DATA', { invalidAttempts: nextAttempts });
+        session.criteria.invalidAttempts = nextAttempts;
+        const helpHint =
+          nextAttempts >= 3
+            ? `\n\n💡 _¿Prefieres que un asesor humano complete la reserva contigo? Escribe *ASESOR* o *0* para volver al Menú._`
+            : '';
         return {
           nextStep: 'STEP_GUEST_DATA',
-          textMessage: `❓ ${kyc.errorMessage || 'Datos incompletos.'}`,
+          textMessage: `❓ ${kyc.errorMessage || 'Datos incompletos.'}${helpHint}`,
         };
       }
 
@@ -1302,7 +1641,19 @@ export async function processWhatsAppMessage(
       });
 
       if (!creation.ok) {
-        await saveStep(phoneNumber, 'STEP_1_DATES');
+        if (creation.reason === 'EXISTING_PENDING_BOOKING') {
+          await saveStep(phoneNumber, 'STEP_PAYMENT_GATEWAY', {
+            bookingCode: creation.existingBookingCode,
+            invalidAttempts: 0,
+          });
+          session.currentStep = 'STEP_PAYMENT_GATEWAY';
+          return {
+            nextStep: 'STEP_PAYMENT_GATEWAY',
+            textMessage: `⏳ ${creation.message}`,
+          };
+        }
+
+        await saveStep(phoneNumber, 'STEP_1_DATES', { invalidAttempts: 0 });
         session.currentStep = 'STEP_1_DATES';
         return {
           nextStep: 'STEP_1_DATES',
@@ -1331,6 +1682,7 @@ export async function processWhatsAppMessage(
         pendingBookingId: creation.bookingId,
         bookingCode: creation.bookingCode,
         bookingBreakdown: updatedBreakdown,
+        invalidAttempts: 0,
       });
       session.currentStep = 'STEP_PAYMENT_GATEWAY';
       session.criteria.guestFullName = kyc.guestFullName;
@@ -1340,24 +1692,100 @@ export async function processWhatsAppMessage(
       session.criteria.bookingCode = creation.bookingCode;
       session.criteria.bookingBreakdown = updatedBreakdown;
 
+      const paymentInteractive = buildPaymentMethodInteractive(accounts);
       return {
         nextStep: 'STEP_PAYMENT_GATEWAY',
         textMessage: getStepMessage(
           'STEP_PAYMENT_GATEWAY',
           session,
-          formatCustodyAccountsMessage(accounts)
+          paymentInteractive ? undefined : formatCustodyAccountsMessage(accounts)
         ),
+        interactive: paymentInteractive,
       };
     }
 
     case 'STEP_PAYMENT_GATEWAY': {
       const accounts = await getAccountsFn();
+      const depositUsd = session.criteria.bookingBreakdown?.deposit20 ?? 0;
+      const hasBinance = Boolean(
+        accounts.binance && accounts.binance.enabled !== false && accounts.binance.emailOrId
+      );
+
+      if (
+        rawClean === 'cambiar' ||
+        rawClean.includes('otro metodo') ||
+        rawClean.includes('cambiar metodo') ||
+        rawClean === 'metodos'
+      ) {
+        return {
+          nextStep: 'STEP_PAYMENT_GATEWAY',
+          textMessage: getStepMessage('STEP_PAYMENT_GATEWAY', session),
+          interactive: buildPaymentMethodInteractive(accounts),
+        };
+      }
+
+      let chosenMethod: WhatsAppPaymentMethodKey | null = null;
+      if (
+        accounts.pagoMovil?.enabled !== false &&
+        (rawClean === 'pay_pago_movil' ||
+          rawClean === '1' ||
+          rawClean.includes('pago movil') ||
+          rawClean.includes('movil') ||
+          rawClean.includes('bolivar'))
+      ) {
+        chosenMethod = 'pago_movil';
+      } else if (
+        hasBinance &&
+        (rawClean === 'pay_binance' ||
+          rawClean === '2' ||
+          rawClean.includes('binance') ||
+          rawClean.includes('usdt'))
+      ) {
+        chosenMethod = 'binance';
+      } else if (
+        accounts.zelle?.enabled !== false &&
+        (rawClean === 'pay_zelle' ||
+          rawClean === (hasBinance ? '3' : '2') ||
+          rawClean.includes('zelle'))
+      ) {
+        chosenMethod = 'zelle';
+      }
+
+      if (chosenMethod) {
+        await saveStep(phoneNumber, 'STEP_PAYMENT_GATEWAY', {
+          selectedPaymentMethod: chosenMethod,
+        });
+        session.criteria.selectedPaymentMethod = chosenMethod;
+        return {
+          nextStep: 'STEP_PAYMENT_GATEWAY',
+          textMessage: getStepMessage(
+            'STEP_PAYMENT_GATEWAY',
+            session,
+            formatSinglePaymentMethodMessage(chosenMethod, accounts, depositUsd)
+          ),
+        };
+      }
+
+      const activeMethod = session.criteria.selectedPaymentMethod;
+      if (activeMethod) {
+        return {
+          nextStep: 'STEP_PAYMENT_GATEWAY',
+          textMessage:
+            `📸 *Aún estamos esperando la captura o PDF de tu comprobante.*\n\n` +
+            getStepMessage(
+              'STEP_PAYMENT_GATEWAY',
+              session,
+              formatSinglePaymentMethodMessage(activeMethod, accounts, depositUsd)
+            ),
+        };
+      }
+
       return {
         nextStep: 'STEP_PAYMENT_GATEWAY',
         textMessage:
-          `📸 *Aún estamos esperando la captura de tu comprobante de pago.*\n` +
-          `Envía la *imagen/foto* directamente por este chat (no solo texto).\n\n` +
-          getStepMessage('STEP_PAYMENT_GATEWAY', session, formatCustodyAccountsMessage(accounts)),
+          `👇 *Primero elige tu método de pago* (o envía directamente la captura/PDF si ya transferiste):\n\n` +
+          getStepMessage('STEP_PAYMENT_GATEWAY', session),
+        interactive: buildPaymentMethodInteractive(accounts),
       };
     }
 
@@ -1391,7 +1819,8 @@ export async function processWhatsAppMessage(
         session.criteria = {};
         return {
           nextStep: 'MAIN_MENU',
-          textMessage: getStepMessage('MAIN_MENU', session),
+          textMessage: getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+          interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
         };
       }
 
@@ -1416,7 +1845,8 @@ export async function processWhatsAppMessage(
         session.criteria = {};
         return {
           nextStep: 'MAIN_MENU',
-          textMessage: getStepMessage('MAIN_MENU', session),
+          textMessage: getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+          interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
         };
       }
       return {
@@ -1430,7 +1860,8 @@ export async function processWhatsAppMessage(
       session.currentStep = 'MAIN_MENU';
       return {
         nextStep: 'MAIN_MENU',
-        textMessage: getStepMessage('MAIN_MENU', session),
+        textMessage: getStepMessage('MAIN_MENU', session, undefined, features.bookingLookupMenu),
+        interactive: buildMainMenuInteractive(session.senderName || '', features.bookingLookupMenu),
       };
     }
   }

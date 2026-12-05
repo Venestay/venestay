@@ -140,14 +140,24 @@ export async function searchAvailableListingsService(
   _dateRangeKey?: string,
   customDates?: { checkIn: string; checkOut: string }
 ): Promise<ListingSearchResult[]> {
-  const range = PRICE_RANGES_CONFIG[priceRangeId] || {
-    id: priceRangeId,
-    capacityKey,
-    label: 'Rango Estándar',
-    minPrice: 40,
-    maxPrice: 300,
-    zone: 'Lechería',
-  };
+  const isAllPrices = priceRangeId === 'price_all';
+  const range = isAllPrices
+    ? {
+        id: 'price_all',
+        capacityKey,
+        label: 'Todas las opciones',
+        minPrice: 0,
+        maxPrice: 99999,
+        zone: 'Lechería',
+      }
+    : PRICE_RANGES_CONFIG[priceRangeId] || {
+        id: priceRangeId,
+        capacityKey,
+        label: 'Rango Estándar',
+        minPrice: 40,
+        maxPrice: 300,
+        zone: 'Lechería',
+      };
 
   const minGuests = capacityKey === '1-2' ? 1 : capacityKey === '3-4' ? 3 : 5;
 
@@ -287,6 +297,11 @@ export async function searchAvailableListingsService(
 
     const byRatingDesc = (a: { rating?: number }, b: { rating?: number }) =>
       (b.rating || 0) - (a.rating || 0);
+    const byPriceAscThenRating = (
+      a: { pricePerNight: number; rating?: number },
+      b: { pricePerNight: number; rating?: number }
+    ) => a.pricePerNight - b.pricePerNight || (b.rating || 0) - (a.rating || 0);
+    const exactSorter = isAllPrices ? byPriceAscThenRating : byRatingDesc;
 
     // 2. Ordenar en tiers sin duplicar: exactos -> capacidad -> resto disponible
     const exactMatches = candidateListings
@@ -297,7 +312,7 @@ export async function searchAvailableListingsService(
           item.pricePerNight >= range.minPrice &&
           item.pricePerNight <= range.maxPrice
       )
-      .sort(byRatingDesc);
+      .sort(exactSorter);
 
     const exactIds = new Set(exactMatches.map((item) => item.id));
 

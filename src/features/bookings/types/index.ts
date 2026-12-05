@@ -35,6 +35,10 @@ export interface DirectBookingRequestPayload {
 
 export interface Booking {
   id: string;
+  bookingCode?: string;
+  capacityKey?: string;
+  guestPhone?: string;
+  source?: string;
   listingId: string;
   listingTitle: string;
   guestId: string;
