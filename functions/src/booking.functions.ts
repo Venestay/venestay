@@ -1,6 +1,8 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
+import { defineSecret } from 'firebase-functions/params';
 import {
   buildConfirmationEmailHTML,
   buildBookingRequestEmailHTML,
@@ -11,8 +13,19 @@ import {
 } from './templates/booking-emails';
 import { buildBookingConfirmationPDF } from './templates/booking-pdf';
 import { buildChatMessageEmailHTML } from './templates/chat-emails';
+import {
+  notifyWhatsAppBookingConfirmed,
+  notifyWhatsAppBookingRejected,
+} from './services/whatsapp/WhatsAppBookingNotifier';
+import {
+  notifyOpsNewBookingRequest,
+  notifyOpsNewWebChatMessage,
+} from './services/whatsapp/WhatsAppOpsAlertNotifier';
 
 import { db, DATABASE_ID } from './config/db';
+
+const WAHA_BASE_URL = defineSecret('WAHA_BASE_URL');
+const WAHA_API_KEY = defineSecret('WAHA_API_KEY');
 
 
 
@@ -119,7 +132,11 @@ export const cronCompleteBookings = functions.pubsub
  * Envía un correo electrónico al anfitrión cuando se crea una reserva en PENDING_APPROVAL.
  */
 export const onBookingCreated = onDocumentCreated(
-  { document: 'bookings/{bookingId}', database: DATABASE_ID },
+  {
+    document: 'bookings/{bookingId}',
+    database: DATABASE_ID,
+    secrets: [WAHA_BASE_URL, WAHA_API_KEY],
+  },
   async (event) => {
     const snap = event.data;
     if (!snap) return;
@@ -127,18 +144,23 @@ export const onBookingCreated = onDocumentCreated(
     const bookingId = event.params.bookingId;
 
     if (booking.status === 'PENDING_APPROVAL') {
+      let listing: Record<string, unknown> | undefined;
+      try {
+        const listingSnap = await db.collection('listings').doc(booking.listingId).get();
+        listing = listingSnap.data();
+      } catch (err) {
+        console.warn(`[onBookingCreated] Error reading listing ${booking.listingId}:`, err);
+      }
+
       try {
         const hostSnap = await db.collection('users').doc(booking.ownerId).get();
         const host = hostSnap.data();
 
         if (host && host.email) {
-          const listingSnap = await db.collection('listings').doc(booking.listingId).get();
-          const listing = listingSnap.data();
-
           await db.collection('mail').add({
             to: host.email,
             message: {
-              subject: `Nueva solicitud de reserva para ${listing?.title || 'tu propiedad'} — VeneStay`,
+              subject: `Nueva solicitud de reserva para ${String(listing?.title || 'tu propiedad')} — VeneStay`,
               html: buildBookingRequestEmailHTML(booking, host, listing || {}),
             },
           });
@@ -146,6 +168,50 @@ export const onBookingCreated = onDocumentCreated(
         }
       } catch (err) {
         console.error('Error queueing booking request email:', err);
+      }
+
+      // Alerta operativa WhatsApp (WAHA / Meta) no bloqueante e idempotente (SPEC-WHATSAPP-OPS-ALERTS-001)
+      if (!booking.whatsappOpsRequestNotifiedAt) {
+        try {
+          let guestName: string | undefined =
+            typeof booking.guestName === 'string' && booking.guestName.trim()
+              ? booking.guestName
+              : undefined;
+          if (!guestName && booking.guestId) {
+            const guestSnap = await db.collection('users').doc(booking.guestId).get();
+            const guestData = guestSnap.data();
+            if (typeof guestData?.displayName === 'string' && guestData.displayName.trim()) {
+              guestName = guestData.displayName;
+            }
+          }
+
+          const opsRes = await notifyOpsNewBookingRequest({
+            bookingId,
+            bookingCode: typeof booking.bookingCode === 'string' ? booking.bookingCode : undefined,
+            guestName,
+            guestMessage: typeof booking.guestMessage === 'string' ? booking.guestMessage : undefined,
+            listingTitle: typeof listing?.title === 'string' ? listing.title : undefined,
+            startDate: typeof booking.startDate === 'string' ? booking.startDate : undefined,
+            endDate: typeof booking.endDate === 'string' ? booking.endDate : undefined,
+            guests: typeof booking.guests === 'number' ? booking.guests : undefined,
+            totalPrice:
+              typeof booking.totalAmount === 'number'
+                ? booking.totalAmount
+                : typeof booking.totalPrice === 'number'
+                  ? booking.totalPrice
+                  : undefined,
+            appBaseUrl: typeof booking.appBaseUrl === 'string' ? booking.appBaseUrl : undefined,
+          });
+
+          if (opsRes.sent) {
+            await snap.ref.update({ whatsappOpsRequestNotifiedAt: FieldValue.serverTimestamp() });
+            console.log(
+              `[onBookingCreated] WhatsApp ops alert sent via ${opsRes.provider} to ${opsRes.sentTo.length} recipient(s) for booking ${bookingId}.`
+            );
+          }
+        } catch (err) {
+          console.error('[onBookingCreated] Error sending WhatsApp ops alert (non-blocking):', err);
+        }
       }
     }
   }
@@ -157,7 +223,11 @@ export const onBookingCreated = onDocumentCreated(
  * y generamos los mensajes automáticos y notificaciones correspondientes.
  */
 export const onBookingStateChanged = onDocumentUpdated(
-  { document: 'bookings/{bookingId}', database: DATABASE_ID },
+  {
+    document: 'bookings/{bookingId}',
+    database: DATABASE_ID,
+    secrets: [WAHA_BASE_URL, WAHA_API_KEY],
+  },
   async (event) => {
     if (!event.data) return null;
     const before = event.data.before.data();
@@ -275,24 +345,39 @@ export const onBookingStateChanged = onDocumentUpdated(
 
     // Correo automático al confirmar con guard de idempotencia
     if (after.status === 'CONFIRMED' && before.status !== 'CONFIRMED') {
+      let sharedPdfBuffer: Buffer | undefined;
+      let sharedListing: Record<string, unknown> | undefined;
+      let sharedGuest: Record<string, unknown> | undefined;
+
       if (!after.confirmationEmailSentAt) {
         try {
           // Obtener datos del huésped
-          const guestSnap = await db.collection('users').doc(after.guestId).get();
-          const guest = guestSnap.data();
+          const guestSnap = after.guestId
+            ? await db.collection('users').doc(after.guestId).get()
+            : null;
+          sharedGuest = guestSnap?.data() as Record<string, unknown> | undefined;
 
-          if (guest && guest.email) {
+          if (sharedGuest && sharedGuest.email) {
             // Obtener datos del listing
-            const listingSnap = await db.collection('listings').doc(after.listingId).get();
-            const listing = listingSnap.data();
+            const listingSnap = after.listingId
+              ? await db.collection('listings').doc(after.listingId).get()
+              : null;
+            sharedListing = listingSnap?.data() as Record<string, unknown> | undefined;
 
             // Generar PDF
             const attachments = [];
             try {
-              const pdfBuffer = await buildBookingConfirmationPDF(after, guest, listing || {});
+              sharedPdfBuffer = await buildBookingConfirmationPDF(
+                { id: bookingId, ...after },
+                sharedGuest,
+                sharedListing || {}
+              );
+              const refForPdf =
+                (typeof after.bookingCode === 'string' && after.bookingCode) ||
+                (bookingId || '').slice(0, 8).toUpperCase();
               attachments.push({
-                filename: `VeneStay-Reserva-${(bookingId || '').slice(0, 8).toUpperCase()}.pdf`,
-                content: pdfBuffer.toString('base64'),
+                filename: `VeneStay-Reserva-${refForPdf}.pdf`,
+                content: sharedPdfBuffer.toString('base64'),
                 encoding: 'base64',
                 contentType: 'application/pdf',
               });
@@ -303,10 +388,10 @@ export const onBookingStateChanged = onDocumentUpdated(
 
             // Escribir en la colección mail
             await db.collection('mail').add({
-              to: guest.email,
+              to: sharedGuest.email,
               message: {
-                subject: `Confirmación de tu estadía en ${listing?.title || 'VeneStay'} — VeneStay`,
-                html: buildConfirmationEmailHTML(after, guest, listing || {}),
+                subject: `Confirmación de tu estadía en ${(sharedListing?.title as string) || 'VeneStay'} — VeneStay`,
+                html: buildConfirmationEmailHTML(after, sharedGuest, sharedListing || {}),
                 attachments: attachments.length > 0 ? attachments : undefined,
               },
             });
@@ -318,6 +403,68 @@ export const onBookingStateChanged = onDocumentUpdated(
           }
         } catch (err) {
           console.error('Error queueing confirmation email:', err);
+        }
+      }
+
+      // Notificación automática por WhatsApp con PDF adjunto (no bloqueante, con guard de idempotencia)
+      if (!after.whatsappConfirmedSentAt && typeof after.guestPhone === 'string' && after.guestPhone.trim()) {
+        try {
+          const totalNum = typeof after.totalAmount === 'number' ? after.totalAmount : 0;
+          const depositNum =
+            typeof after.depositAmount === 'number'
+              ? after.depositAmount
+              : Math.round(totalNum * 0.2 * 100) / 100;
+          const remainingNum =
+            typeof after.remainingAmount === 'number'
+              ? after.remainingAmount
+              : Math.round((totalNum - depositNum) * 100) / 100;
+
+          // Si la reserva nació por WhatsApp (sin email), generar el PDF ahora para adjuntarlo vía WAHA
+          if (!sharedPdfBuffer) {
+            try {
+              if (!sharedListing && after.listingId) {
+                const listingSnap = await db.collection('listings').doc(after.listingId).get();
+                sharedListing = listingSnap.data() as Record<string, unknown> | undefined;
+              }
+              const guestForPdf = sharedGuest || {
+                displayName: after.guestName || 'Huésped VeneStay',
+                phoneNumber: after.guestPhone,
+              };
+              sharedPdfBuffer = await buildBookingConfirmationPDF(
+                { id: bookingId, ...after },
+                guestForPdf,
+                sharedListing || { title: after.listingTitle || 'Alojamiento VeneStay Lechería' }
+              );
+            } catch (pdfWaErr) {
+              console.warn('Error generando PDF para WhatsApp (continúa con texto):', pdfWaErr);
+            }
+          }
+
+          const refCode =
+            typeof after.bookingCode === 'string' && after.bookingCode
+              ? after.bookingCode
+              : bookingId.slice(0, 8).toUpperCase();
+
+          const waRes = await notifyWhatsAppBookingConfirmed({
+            bookingId,
+            bookingCode: typeof after.bookingCode === 'string' ? after.bookingCode : undefined,
+            guestPhone: after.guestPhone,
+            guestName: typeof after.guestName === 'string' ? after.guestName : undefined,
+            listingTitle: typeof after.listingTitle === 'string' ? after.listingTitle : undefined,
+            startDate: typeof after.startDate === 'string' ? after.startDate.slice(0, 10) : undefined,
+            endDate: typeof after.endDate === 'string' ? after.endDate.slice(0, 10) : undefined,
+            depositAmount: depositNum,
+            remainingAmount: remainingNum,
+            pdfBuffer: sharedPdfBuffer,
+            pdfFilename: `VeneStay-Reserva-${refCode}.pdf`,
+          });
+          if (waRes.sent) {
+            await db.collection('bookings').doc(bookingId).update({
+              whatsappConfirmedSentAt: FieldValue.serverTimestamp(),
+            });
+          }
+        } catch (waErr) {
+          console.error('Error sending WhatsApp booking confirmation (non-blocking):', waErr);
         }
       }
     }
@@ -346,6 +493,26 @@ export const onBookingStateChanged = onDocumentUpdated(
           }
         } catch (err) {
           console.error('Error queueing rejection email:', err);
+        }
+      }
+
+      // Notificación automática por WhatsApp en rechazo (no bloqueante, con guard de idempotencia)
+      if (!after.whatsappRejectedSentAt && typeof after.guestPhone === 'string' && after.guestPhone.trim()) {
+        try {
+          const waRes = await notifyWhatsAppBookingRejected({
+            bookingId,
+            bookingCode: typeof after.bookingCode === 'string' ? after.bookingCode : undefined,
+            guestPhone: after.guestPhone,
+            listingTitle: typeof after.listingTitle === 'string' ? after.listingTitle : undefined,
+            rejectionReason: typeof after.rejectionReason === 'string' ? after.rejectionReason : undefined,
+          });
+          if (waRes.sent) {
+            await db.collection('bookings').doc(bookingId).update({
+              whatsappRejectedSentAt: FieldValue.serverTimestamp(),
+            });
+          }
+        } catch (waErr) {
+          console.error('Error sending WhatsApp booking rejection (non-blocking):', waErr);
         }
       }
     }
@@ -510,7 +677,11 @@ export const getProofSignedURL = functions.https.onCall(
  *  4. Marca emailNotified: true en el mensaje para evitar re-envíos.
  */
 export const onChatMessageCreated = onDocumentCreated(
-  { document: 'messages/{messageId}', database: DATABASE_ID },
+  {
+    document: 'messages/{messageId}',
+    database: DATABASE_ID,
+    secrets: [WAHA_BASE_URL, WAHA_API_KEY],
+  },
   async (event) => {
     const snap = event.data;
     if (!snap) return;
@@ -597,33 +768,56 @@ export const onChatMessageCreated = onDocumentCreated(
     const recipientName: string = recipient.displayName || 'Usuario';
 
     if (!recipientEmail) {
-      console.warn(`[onChatMessageCreated] Recipient ${recipientId} has no email. Skipping notification.`);
-      return;
+      console.warn(`[onChatMessageCreated] Recipient ${recipientId} has no email. Skipping email notification.`);
+    } else {
+      // Enviar email via Firebase Extension (colección 'mail')
+      try {
+        await db.collection('mail').add({
+          to: recipientEmail,
+          message: {
+            subject: `💬 ${senderName} te ha enviado un mensaje — VeneStay`,
+            html: buildChatMessageEmailHTML({
+              senderName,
+              recipientName,
+              messageText: message.text,
+              bookingId,
+              listingTitle,
+              appBaseUrl: booking.appBaseUrl,
+            }),
+          },
+        });
+
+        // Marcar el mensaje como notificado (anti-duplicado)
+        await snap.ref.update({ emailNotified: true });
+
+        console.log(`[onChatMessageCreated] Email sent to ${recipientEmail} for booking ${bookingId}. Message: ${messageId}`);
+      } catch (err) {
+        console.error('[onChatMessageCreated] Error sending chat notification email:', err);
+      }
     }
 
-    // Enviar email via Firebase Extension (colección 'mail')
-    try {
-      await db.collection('mail').add({
-        to: recipientEmail,
-        message: {
-          subject: `💬 ${senderName} te ha enviado un mensaje — VeneStay`,
-          html: buildChatMessageEmailHTML({
-            senderName,
-            recipientName,
-            messageText: message.text,
-            bookingId,
-            listingTitle,
-            appBaseUrl: booking.appBaseUrl,
-          }),
-        },
-      });
+    // Alerta operativa WhatsApp (WAHA / Meta) no bloqueante e idempotente (SPEC-WHATSAPP-OPS-ALERTS-001)
+    if (!message.whatsappOpsNotifiedAt) {
+      try {
+        const opsRes = await notifyOpsNewWebChatMessage({
+          bookingId,
+          bookingCode: typeof booking.bookingCode === 'string' ? booking.bookingCode : undefined,
+          senderName,
+          recipientName,
+          listingTitle,
+          messageText: message.text,
+          appBaseUrl: typeof booking.appBaseUrl === 'string' ? booking.appBaseUrl : undefined,
+        });
 
-      // Marcar el mensaje como notificado (anti-duplicado)
-      await snap.ref.update({ emailNotified: true });
-
-      console.log(`[onChatMessageCreated] Email sent to ${recipientEmail} for booking ${bookingId}. Message: ${messageId}`);
-    } catch (err) {
-      console.error('[onChatMessageCreated] Error sending chat notification email:', err);
+        if (opsRes.sent) {
+          await snap.ref.update({ whatsappOpsNotifiedAt: FieldValue.serverTimestamp() });
+          console.log(
+            `[onChatMessageCreated] WhatsApp ops alert sent via ${opsRes.provider} to ${opsRes.sentTo.length} recipient(s) for booking ${bookingId}. Message: ${messageId}`
+          );
+        }
+      } catch (err) {
+        console.error('[onChatMessageCreated] Error sending WhatsApp ops alert (non-blocking):', err);
+      }
     }
   }
 );

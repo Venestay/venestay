@@ -2,7 +2,8 @@
   "name": "functions",
   "scripts": {
     "build": "tsc",
-    "watch": "tsc -w"
+    "watch": "tsc -w",
+    "watch:ops-alerts": "node scripts/watch-web-alerts-local.mjs"
   },
   "engines": {
     "node": "22"

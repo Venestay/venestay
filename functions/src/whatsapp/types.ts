@@ -21,17 +21,30 @@ export interface SanitizedIncomingMessage {
   phoneNumber: string; // Formato E.164 sin "whatsapp:" ej: +584141234567
   body: string;
   senderName: string;
-  messageSid: string;
-  accountSid: string;
-  rawPayload: TwilioWebhookPayload;
+  /** Identificador del mensaje en el proveedor (Twilio MessageSid, WAHA id, etc.) */
+  messageSid?: string;
+  /** Solo Twilio */
+  accountSid?: string;
+  /** Payload original del proveedor (Twilio, WAHA o Meta) */
+  rawPayload?: unknown;
 }
+
+export type WhatsAppBotPauseReason = 'OPERATOR_TAKEOVER' | 'HUMAN_REQUESTED';
 
 export type WhatsAppStep =
   | 'MAIN_MENU'
   | 'STEP_1_DATES'
+  | 'STEP_1_CHECKIN_MONTH'
+  | 'STEP_1_CHECKIN_WEEK'
+  | 'STEP_1_CHECKIN_DAY'
+  | 'STEP_1_NIGHTS'
   | 'STEP_2_CAPACITY'
   | 'STEP_3_PRICE'
   | 'STEP_4_RESULT_AND_URL'
+  | 'STEP_BOOKING_BREAKDOWN'
+  | 'STEP_GUEST_DATA'
+  | 'STEP_PAYMENT_GATEWAY'
+  | 'STEP_BOOKING_COMPLETED'
   | 'LOOKUP_BOOKING'
   | 'HUMAN_AGENT';
 
@@ -39,6 +52,7 @@ export type WhatsAppCapacityKey = '1-2' | '3-4' | '5-8';
 
 export type WhatsAppDateRangeKey =
   | 'this_weekend'
+  | 'next_weekend'
   | 'next_week'
   | 'next_month'
   | 'flexible'
@@ -49,11 +63,19 @@ export const whatsAppCapacityKeySchema = z.enum(['1-2', '3-4', '5-8']);
 export const whatsAppStepSchema = z.enum([
   'MAIN_MENU',
   'STEP_1_DATES',
+  'STEP_1_CHECKIN_MONTH',
+  'STEP_1_CHECKIN_WEEK',
+  'STEP_1_CHECKIN_DAY',
+  'STEP_1_NIGHTS',
   'STEP_2_CAPACITY',
   'STEP_3_PRICE',
   'STEP_4_RESULT_AND_URL',
+  'STEP_BOOKING_BREAKDOWN',
+  'STEP_GUEST_DATA',
+  'STEP_PAYMENT_GATEWAY',
+  'STEP_BOOKING_COMPLETED',
   'LOOKUP_BOOKING',
-  'HUMAN_AGENT'
+  'HUMAN_AGENT',
 ]);
 
 export interface WhatsAppSessionDoc {
@@ -65,18 +87,45 @@ export interface WhatsAppSessionDoc {
     dateRangeKey?: WhatsAppDateRangeKey;
     dateLabel?: string;
     customDates?: { checkIn: string; checkOut: string };
+    selectedMonth?: string;
+    selectedWeekStart?: string;
+    selectedCheckIn?: string;
+    nights?: number;
     capacityKey?: WhatsAppCapacityKey;
     selectedPriceRange?: string;
     matchedListingId?: string;
+    shownListingIds?: string[];
     listingSnapshot?: {
       title: string;
       priceUsd: number;
       zone: string;
       url: string;
     };
+    bookingBreakdown?: {
+      totalAmount: number;
+      deposit20: number;
+      remaining80: number;
+      nights: number;
+      checkIn: string;
+      checkOut: string;
+    };
+    guestFullName?: string;
+    guestDocument?: string;
+    guestKycRaw?: string;
+    pendingBookingId?: string;
+    bookingCode?: string;
+    selectedPaymentMethod?: 'pago_movil' | 'binance' | 'zelle';
+    invalidAttempts?: number;
   };
   lastInteractionAt: firestore.Timestamp;
   expiresAt: firestore.Timestamp;
+  /** Epoch ms hasta el cual el bot permanece silenciado en este chat (canal WAHA) */
+  botPausedUntil?: number;
+  pausedReason?: WhatsAppBotPauseReason;
+  /** Hash SHA-256 del último texto enviado por el bot (detección de eco fromMe) */
+  lastBotReplyHash?: string;
+  /** Hashes recientes (máx. 10) de textos enviados por el bot, para ecos de envíos múltiples */
+  recentBotReplyHashes?: string[];
 }
 
 export interface BotInteractiveConfig {
@@ -121,6 +170,12 @@ export interface ListingSearchResult {
   baths?: number;
   url: string;
   isFallback?: boolean;
+  requestedDates?: {
+    checkIn: string;
+    checkOut: string;
+    nights: number;
+    label: string;
+  };
 }
 
 export interface BookingLookupResult {

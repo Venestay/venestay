@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import * as functions from 'firebase-functions';
 import { db } from '../../config/db';
 import { PaymentVisionOCR } from '../ai/PaymentVisionOCR';
@@ -22,20 +23,34 @@ interface QuotaCheckResult {
   reason?: string;
 }
 
+export interface WhatsAppPaymentIntakeOptions {
+  /** Activa la lectura OCR con Gemini. Por defecto: WHATSAPP_ENABLE_OCR === 'true' (apagado). */
+  enableOcr?: boolean;
+}
+
 export class WhatsAppPaymentIntake {
   private readonly ocrService: PaymentVisionOCR;
+  private readonly enableOcr: boolean;
 
-  constructor(ocrService: PaymentVisionOCR) {
+  constructor(ocrService: PaymentVisionOCR, options: WhatsAppPaymentIntakeOptions = {}) {
     this.ocrService = ocrService;
+    this.enableOcr = options.enableOcr ?? process.env.WHATSAPP_ENABLE_OCR === 'true';
   }
 
   public async handleIncomingMessage(
     message: NormalizedMessage,
     adapter: WhatsAppProviderAdapter
   ): Promise<IntakeResult> {
-    // 1. Solo procesamos imágenes; los textos los atiende el asesor humano
-    if (!message.hasMedia || message.mediaType !== 'image' || !message.mediaRef) {
-      functions.logger.info('WhatsApp intake: mensaje sin imagen ignorado', {
+    // 1. Procesamos imágenes y comprobantes PDF; los textos los atiende el bot o el asesor humano
+    const isImage = message.hasMedia && message.mediaType === 'image' && Boolean(message.mediaRef);
+    const isPdf =
+      message.hasMedia &&
+      message.mediaType === 'document' &&
+      (message.mimeType || '').toLowerCase().includes('pdf') &&
+      Boolean(message.mediaRef);
+
+    if ((!isImage && !isPdf) || !message.mediaRef) {
+      functions.logger.info('WhatsApp intake: mensaje sin comprobante (imagen/PDF) ignorado', {
         messageId: message.id,
         fromPhone: message.fromPhone,
         mediaType: message.mediaType,
@@ -71,43 +86,60 @@ export class WhatsAppPaymentIntake {
       return { processed: false, action: 'QUOTA_EXCEEDED', bookingId };
     }
 
-    // 4. Descargar media y guardar en Firebase Storage
+    // 4. Descargar media, validar tamaño/integridad y guardar en Firebase Storage
     const media = await adapter.downloadMedia(message.mediaRef, message.mimeType);
+    const MAX_PROOF_BYTES = 10 * 1024 * 1024;
+    if (!media.buffer || media.buffer.length === 0 || media.buffer.length > MAX_PROOF_BYTES) {
+      await this.safeSendText(
+        adapter,
+        message.fromPhone,
+        '⚠️ El comprobante llegó vacío o supera el tamaño máximo permitido (10 MB). Por favor envía una captura más liviana.'
+      );
+      return { processed: false, action: 'REJECTED_NOT_VOUCHER', bookingId };
+    }
     const proofUrl = await this.uploadProofToStorage(bookingId, media.buffer, media.mimeType);
 
-    // 5. Ejecutar OCR con Gemini (no bloqueante si falla)
+    // 5. Ejecutar OCR con Gemini (solo para imágenes; omitido en PDF o si está desactivado)
     const ocrFlags: OCRFlag[] = [];
     let ocrResult: PaymentOCRResult | null = null;
 
-    try {
-      ocrResult = await this.ocrService.auditPaymentReceipt(media.base64, media.mimeType);
-
-      if (!ocrResult.isPaymentVoucher && ocrResult.confidence === 'HIGH') {
-        await this.safeSendText(
-          adapter,
-          message.fromPhone,
-          'La imagen enviada no parece ser un comprobante de pago legible. Por favor, envía una captura clara donde se vea la referencia y el monto.'
-        );
-        return {
-          processed: false,
-          action: 'REJECTED_NOT_VOUCHER',
-          bookingId,
-          ocrFlags: ['NOT_A_VOUCHER'],
-        };
-      }
-
-      if (ocrResult.confidence === 'LOW') {
-        ocrFlags.push('LOW_CONFIDENCE');
-      }
-      if (!ocrResult.reference) {
-        ocrFlags.push('MISSING_REFERENCE');
-      }
-    } catch (ocrErr) {
-      functions.logger.error('WhatsApp intake: fallo en Gemini OCR, continúa flujo manual', {
+    if (!this.enableOcr || isPdf) {
+      functions.logger.info('WhatsApp intake: OCR omitido, comprobante a revisión manual', {
         bookingId,
-        error: ocrErr instanceof Error ? ocrErr.message : String(ocrErr),
+        reason: isPdf ? 'pdf_document' : 'ocr_disabled',
       });
-      ocrFlags.push('OCR_FAILED');
+      ocrFlags.push('OCR_SKIPPED');
+    } else {
+      try {
+        ocrResult = await this.ocrService.auditPaymentReceipt(media.base64, media.mimeType);
+
+        if (!ocrResult.isPaymentVoucher && ocrResult.confidence === 'HIGH') {
+          await this.safeSendText(
+            adapter,
+            message.fromPhone,
+            'La imagen enviada no parece ser un comprobante de pago legible. Por favor, envía una captura clara donde se vea la referencia y el monto.'
+          );
+          return {
+            processed: false,
+            action: 'REJECTED_NOT_VOUCHER',
+            bookingId,
+            ocrFlags: ['NOT_A_VOUCHER'],
+          };
+        }
+
+        if (ocrResult.confidence === 'LOW') {
+          ocrFlags.push('LOW_CONFIDENCE');
+        }
+        if (!ocrResult.reference) {
+          ocrFlags.push('MISSING_REFERENCE');
+        }
+      } catch (ocrErr) {
+        functions.logger.error('WhatsApp intake: fallo en Gemini OCR, continúa flujo manual', {
+          bookingId,
+          error: ocrErr instanceof Error ? ocrErr.message : String(ocrErr),
+        });
+        ocrFlags.push('OCR_FAILED');
+      }
     }
 
     // 6. Control atómico de referencia duplicada
@@ -139,7 +171,7 @@ export class WhatsAppPaymentIntake {
             messageId: message.id,
             ocr: ocrResult,
             ocrFlags: ['DUPLICATE_REFERENCE'],
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
           });
 
         await this.safeSendText(
@@ -158,7 +190,7 @@ export class WhatsAppPaymentIntake {
     }
 
     // 7. Commit transaccional en subcolección payments + actualización de booking
-    const paymentId = await this.commitPaymentAndBooking({
+    const commitRes = await this.commitPaymentAndBooking({
       bookingId,
       proofUrl,
       ocrResult,
@@ -167,19 +199,40 @@ export class WhatsAppPaymentIntake {
       messageId: message.id,
     });
 
-    // 8. Respuesta de confirmación al huésped
-    const refText = ocrResult?.reference ? ` (Ref. ${ocrResult.reference})` : '';
+    const refCode = commitRes.bookingCode || bookingId.slice(0, 8).toUpperCase();
+
+    if (commitRes.alreadySubmitted) {
+      await this.safeSendText(
+        adapter,
+        message.fromPhone,
+        `✅ Ya recibimos tu comprobante anterior para \`REF: ${refCode}\` y se encuentra en verificación. Te avisaremos por este mismo chat en breve.`
+      );
+      return {
+        processed: true,
+        action: 'SUBMITTED_FOR_VERIFICATION',
+        bookingId,
+        ocrFlags,
+      };
+    }
+
+    // 8. Respuesta de confirmación enriquecida al huésped
+    const refLine = ocrResult?.reference ? `• *Referencia bancaria:* ${ocrResult.reference}\n` : '';
     await this.safeSendText(
       adapter,
       message.fromPhone,
-      `Recibimos tu comprobante${refText}. Un asesor lo verificará en breve.`
+      `🎉 *¡Comprobante Recibido!*\n\n` +
+        `• *Código:* \`REF: ${refCode}\`\n` +
+        refLine +
+        `• *Estado:* En verificación por Tesorería VeneStay.\n` +
+        `• *Tiempo estimado:* Te confirmaremos por este mismo chat en breve.\n\n` +
+        `_Escribe *MENU* para volver al inicio o *ASESOR* si necesitas ayuda._`
     );
 
     return {
       processed: true,
       action: 'SUBMITTED_FOR_VERIFICATION',
       bookingId,
-      paymentId,
+      paymentId: commitRes.paymentId,
       ocrFlags,
     };
   }
@@ -277,7 +330,7 @@ export class WhatsAppPaymentIntake {
         if (!alreadyNotified) {
           tx.update(bookingRef, {
             ocrQuotaNotified: true,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           });
         }
         return { allowed: false, alreadyNotified, reason: 'QUOTA_EXCEEDED' };
@@ -285,7 +338,7 @@ export class WhatsAppPaymentIntake {
 
       tx.update(bookingRef, {
         ocrAttempts: attempts + 1,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
 
       return { allowed: true, alreadyNotified: false };
@@ -297,12 +350,13 @@ export class WhatsAppPaymentIntake {
     buffer: Buffer,
     mimeType: string
   ): Promise<string> {
-    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const lowerMime = mimeType.toLowerCase();
+    const ext = lowerMime.includes('pdf') ? 'pdf' : lowerMime.includes('png') ? 'png' : 'jpg';
     const filePath = `bookings/${bookingId}/payments/${Date.now()}_wa.${ext}`;
     const downloadToken = crypto.randomUUID();
 
     try {
-      const bucket = admin.storage().bucket();
+      const bucket = getStorage().bucket();
       const file = bucket.file(filePath);
       await file.save(buffer, {
         contentType: mimeType,
@@ -333,7 +387,7 @@ export class WhatsAppPaymentIntake {
     try {
       await db.collection('paymentReferences').doc(refKey).create({
         ...metadata,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
       return true;
     } catch (err: unknown) {
@@ -352,12 +406,14 @@ export class WhatsAppPaymentIntake {
     ocrFlags: OCRFlag[];
     provider: string;
     messageId: string;
-  }): Promise<string> {
+  }): Promise<{ paymentId: string; bookingCode?: string; alreadySubmitted?: boolean }> {
     const { bookingId, proofUrl, ocrResult, ocrFlags, provider, messageId } = params;
     const bookingRef = db.collection('bookings').doc(bookingId);
     const paymentRef = bookingRef.collection('payments').doc();
     const nowIso = new Date().toISOString();
     const reference = ocrResult?.reference || 'OCR_PENDIENTE';
+    let bookingCode: string | undefined;
+    let alreadySubmitted = false;
 
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(bookingRef);
@@ -366,6 +422,13 @@ export class WhatsAppPaymentIntake {
       }
 
       const bookingData = snap.data() || {};
+      if (typeof bookingData.bookingCode === 'string' && bookingData.bookingCode.trim()) {
+        bookingCode = bookingData.bookingCode.trim();
+      }
+      if (bookingData.status === 'AWAITING_VERIFICATION') {
+        alreadySubmitted = true;
+        return;
+      }
       if (bookingData.status !== 'PENDING_PAYMENT') {
         throw new Error(`Reserva ${bookingId} ya no está en PENDING_PAYMENT`);
       }
@@ -385,7 +448,7 @@ export class WhatsAppPaymentIntake {
         messageId,
         ocr: ocrResult,
         ocrFlags,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
 
       tx.update(bookingRef, {
@@ -394,8 +457,8 @@ export class WhatsAppPaymentIntake {
         paymentReference: reference,
         paymentSubmittedAt: nowIso,
         paymentSource: 'WHATSAPP_BOT',
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        statusHistory: admin.firestore.FieldValue.arrayUnion({
+        updatedAt: FieldValue.serverTimestamp(),
+        statusHistory: FieldValue.arrayUnion({
           status: 'AWAITING_VERIFICATION',
           timestamp: nowIso,
           actorId: 'whatsapp-bot',
@@ -407,7 +470,7 @@ export class WhatsAppPaymentIntake {
       });
     });
 
-    return paymentRef.id;
+    return { paymentId: alreadySubmitted ? '' : paymentRef.id, bookingCode, alreadySubmitted };
   }
 
   private async safeSendText(

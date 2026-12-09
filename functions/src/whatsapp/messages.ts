@@ -45,7 +45,10 @@ export const formatAmenityBadges = formatRealAmenities;
 /**
  * Construye la Ficha Enriquecida para entregar la propiedad y el Deep Link con UTM.
  */
-export function buildListingCardResponse(listing: ListingSearchResult): BotStepResponse {
+export function buildListingCardResponse(
+  listing: ListingSearchResult,
+  hasMoreOptions = false
+): BotStepResponse {
   const amenitiesText = formatRealAmenities(listing.amenities);
   const coverImage = listing.images && listing.images.length > 0 ? listing.images[0] : undefined;
 
@@ -64,21 +67,41 @@ export function buildListingCardResponse(listing: ListingSearchResult): BotStepR
 
   const capacityLabel = `${listing.maxGuests} personas${capacityDetail}`;
 
+  let stayEstimateBlock = '';
+  if (listing.requestedDates && listing.requestedDates.nights > 0) {
+    const nights = listing.requestedDates.nights;
+    const totalUsd = listing.pricePerNight * nights;
+    const deposit20 = Math.round(totalUsd * 0.2 * 100) / 100;
+    const balance80 = Math.round((totalUsd - deposit20) * 100) / 100;
+    stayEstimateBlock =
+      `📅 *Fechas disponibles:* ${listing.requestedDates.label}\n` +
+      `💰 *Total estimado (${nights} ${nights === 1 ? 'noche' : 'noches'}):* $${totalUsd} USD\n` +
+      `   • Anticipo 20% para reservar: *$${deposit20} USD*\n` +
+      `   • Saldo 80% al llegar: *$${balance80} USD*\n`;
+  }
+
   const text =
     `🎯 *Esta es la propiedad disponible que coincide con tu búsqueda:*\n\n` +
     fallbackNotice +
     `🏡 *${listing.title}*\n` +
     `💵 *$${listing.pricePerNight} USD / noche*\n` +
+    stayEstimateBlock +
     `📍 *Sector:* ${listing.location}\n` +
     `👥 *Capacidad:* ${capacityLabel}\n\n` +
     `✨ *Comodidades:*\n` +
     `${amenitiesText}\n\n` +
-    `🔗 *Enlace directo a la propiedad:*\n` +
+    `🔗 *Ver galería completa en web:*\n` +
     `👉 ${listing.url}\n\n` +
-    `💡 _Puedes abrir el enlace para ver todas las fotos, disponibilidad en calendario y pagar el anticipo del 20% mediante Pago Móvil o USDT._`;
+    `────────────────────\n` +
+    `¿Cómo deseas continuar?\n` +
+    `1️⃣ 🚀 *Reservar Ahora (Anticipo 20%)*\n` +
+    `2️⃣ 🔄 *Nueva Consulta en Lechería*\n` +
+    `3️⃣ 👤 *Hablar con un Asesor*\n` +
+    `0️⃣ 🏠 *Menú Principal*\n\n` +
+    `_Responde con el número (1, 2, 3 o 0)_`;
 
-  // Obtener configuración interactiva (botones nativos WhatsApp)
-  const interactiveConfig = buildStep4ResultInteractive();
+  // Obtener configuración interactiva (botones nativos WhatsApp / sendList)
+  const interactiveConfig = buildStep4ResultInteractive(hasMoreOptions);
 
   return {
     nextStep: 'STEP_4_RESULT_AND_URL',

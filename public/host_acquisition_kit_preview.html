@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeneStay — Kit Visual de Captación de Anfitriones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1120;
+      --navy-soft: #131d35;
+      --navy-muted: #1e293b;
+      --gold: #c5a059;
+      --gold-light: #e2c891;
+      --gold-tint: #fbf7ef;
+      --white: #ffffff;
+      --ink: #0b1120;
+      --ink-muted: #475569;
+      --border: #e2e8f0;
+      --success: #0f766e;
+      --danger: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #070b15;
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessible Focus Ring */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Top Control Bar (hidden on print) */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+      padding: 14px 24px;
+    }
+
+    .studio-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--white);
+    }
+
+    .studio-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .studio-brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .studio-brand-sub {
+      font-size: 12px;
+      color: var(--gold-light);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .print-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .print-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    /* Main Workspace Canvas */
+    .stage {
+      max-width: 1120px;
+      margin: 32px auto 64px;
+      padding: 0 20px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* ============================================================
+       VIEW 1: EXECUTIVE A4 DOSSIER (PRINT-READY PDF)
+       ============================================================ */
+    .dossier-sheet {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(197, 160, 89, 0.25);
+    }
+
+    .dossier-hero {
+      position: relative;
+      min-height: 360px;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 44px 40px;
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    .dossier-hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.42;
+    }
+
+    .dossier-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        rgba(11, 17, 32, 0.94) 0%,
+        rgba(11, 17, 32, 0.78) 52%,
+        rgba(11, 17, 32, 0.45) 100%
+      );
+    }
+
+    .dossier-hero-top,
+    .dossier-hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .dossier-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .dossier-logo {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(197, 160, 89, 0.16);
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .dossier-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.14;
+      font-weight: 700;
+      max-width: 640px;
+      margin-bottom: 14px;
+    }
+
+    .dossier-title span {
+      color: var(--gold-light);
+      font-style: italic;
+    }
+
+    .dossier-subtitle {
+      font-size: 15px;
+      color: #e2e8f0;
+      max-width: 580px;
+      line-height: 1.6;
+    }
+
+    .dossier-body {
+      padding: 36px 44px 40px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #8f6d2c;
+      margin-bottom: 6px;
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 23px;
+      color: var(--navy);
+      margin-bottom: 18px;
+    }
+
+    /* Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .compare-card {
+      border-radius: 14px;
+      padding: 20px 22px;
+      border: 1px solid var(--border);
+    }
+
+    .compare-card.old {
+      background: #f8fafc;
+    }
+
+    .compare-card.new {
+      background: var(--gold-tint);
+      border-color: rgba(197, 160, 89, 0.5);
+    }
+
+    .compare-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-card.old h3 {
+      color: var(--danger);
+    }
+
+    .compare-card.new h3 {
+      color: var(--navy);
+    }
+
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: #334155;
+    }
+
+    .compare-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .compare-list .mark {
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .compare-card.old .mark {
+      color: #b91c1c;
+    }
+
+    .compare-card.new .mark {
+      color: #0f766e;
+    }
+
+    /* Custodia 20/80 Flow */
+    .custodia-box {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 26px 28px;
+      margin-bottom: 30px;
+    }
+
+    .custodia-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .custodia-header h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 21px;
+      color: var(--gold-light);
+    }
+
+    .custodia-header span {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .flow-step {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .flow-step-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .flow-step-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .flow-step-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    /* Verification Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .pillar {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--white);
+    }
+
+    .pillar-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #8f6d2c;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .pillar-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .pillar-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* CTA Footer */
+    .dossier-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 26px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #0b1120 0%, #162340 100%);
+      border-left: 5px solid var(--gold);
+      color: var(--white);
+    }
+
+    .dossier-cta h4 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    .dossier-cta p {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .cta-badge {
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       VIEW 2: WHATSAPP STATUS 9:16 + FACELESS VIDEO STORYBOARD
+       ============================================================ */
+    .status-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 32px;
+      align-items: start;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .phone-frame {
+      width: 360px;
+      aspect-ratio: 9 / 16;
+      border-radius: 34px;
+      background: var(--navy);
+      border: 8px solid #1e293b;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 24px 30px;
+      color: var(--white);
+    }
+
+    .phone-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+    }
+
+    .phone-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 17, 32, 0.85) 0%,
+        rgba(11, 17, 32, 0.35) 35%,
+        rgba(11, 17, 32, 0.92) 72%,
+        rgba(11, 17, 32, 0.98) 100%
+      );
+    }
+
+    .phone-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .phone-progress {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .phone-progress span {
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .phone-progress span.active {
+      background: var(--gold);
+    }
+
+    .phone-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phone-header img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: var(--navy);
+      padding: 3px;
+    }
+
+    .phone-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 27px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .phone-headline span {
+      color: var(--gold-light);
+    }
+
+    .phone-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+
+    .phone-bullets li {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .phone-cta-pill {
+      display: block;
+      text-align: center;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .storyboard-panel {
+      background: var(--navy-soft);
+      border: 1px solid rgba(197, 160, 89, 0.28);
+      border-radius: 18px;
+      padding: 28px;
+      color: var(--white);
+    }
+
+    .storyboard-panel h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .storyboard-panel > p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+
+    .beat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .beat-time {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .beat-voice {
+      font-size: 14px;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .beat-visual {
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    /* ============================================================
+       VIEW 3: WHATSAPP 1-ON-1 HUMANIZED SCRIPTS
+       ============================================================ */
+    .scripts-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .personalize-bar {
+      background: var(--navy-soft);
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      color: var(--white);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(11, 17, 32, 0.8);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .script-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .script-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .script-meta h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .script-meta span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--navy);
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: #1a2744;
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .script-bubble {
+      background: #f1f5f9;
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 14px;
+      color: var(--navy);
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .compare-grid,
+      .flow-steps,
+      .pillars-grid,
+      .status-layout,
+      .personalize-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .dossier-hero,
+      .dossier-body {
+        padding: 24px;
+      }
+
+      .phone-frame {
+        margin: 0 auto;
+        max-width: 100%;
+      }
+    }
+
+    /* Clean Print / PDF Export (A4) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      body {
+        background: var(--white) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .studio-bar,
+      #panel-status,
+      #panel-scripts {
+        display: none !important;
+      }
+
+      .stage {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+      }
+
+      #panel-dossier {
+        display: block !important;
+      }
+
+      .dossier-sheet {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        max-width: none;
+      }
+
+      .dossier-hero {
+        min-height: 280px;
+        padding: 26px 32px;
+      }
+
+      .dossier-body {
+        padding: 24px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-bar" aria-label="Controles de previsualización">
+    <div class="studio-bar-inner">
+      <div class="studio-brand">
+        <img src="/brand/isotype.png" alt="Isotipo VeneStay" />
+        <div>
+          <div class="studio-brand-title">VeneStay · Kit de Captación de Anfitriones</div>
+          <div class="studio-brand-sub">Prototipo Visual (Sin Instagram) · Dossier PDF + Estado WhatsApp + Guiones</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Vistas del kit de anfitriones">
+        <button class="tab-btn" role="tab" id="tab-dossier" aria-selected="true" aria-controls="panel-dossier" data-target="panel-dossier">
+          1. Dossier Ejecutivo (PDF)
+        </button>
+        <button class="tab-btn" role="tab" id="tab-status" aria-selected="false" aria-controls="panel-status" data-target="panel-status">
+          2. Estado WhatsApp (9:16)
+        </button>
+        <button class="tab-btn" role="tab" id="tab-scripts" aria-selected="false" aria-controls="panel-scripts" data-target="panel-scripts">
+          3. Guiones WhatsApp 1-a-1
+        </button>
+      </nav>
+
+      <button class="print-btn" type="button" onclick="window.print()" aria-label="Exportar o imprimir Dossier en PDF">
+        Exportar Dossier PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- ==================== VIEW 1: DOSSIER PDF ==================== -->
+    <section id="panel-dossier" class="view-panel active" role="tabpanel" aria-labelledby="tab-dossier">
+      <article class="dossier-sheet">
+        <div class="dossier-hero">
+          <img class="dossier-hero-bg" src="/brand/host-kit-hero.png" alt="Terraza costera moderna al atardecer en el Caribe venezolano" />
+          <div class="dossier-hero-overlay"></div>
+
+          <div class="dossier-hero-top">
+            <img class="dossier-logo" src="/brand/logo.png" alt="VeneStay" />
+            <span class="eyebrow-pill">Programa de Anfitriones Verificados · Venezuela</span>
+          </div>
+
+          <div class="dossier-hero-content">
+            <h1 class="dossier-title">
+              Tu propiedad merece huéspedes reales, <span>no reservas de palabra.</span>
+            </h1>
+            <p class="dossier-subtitle">
+              Conectamos apartamentos, villas y posadas verificadas en Venezuela con familias y viajeros de la diáspora, asegurando cada fecha con anticipo validado 20/80 y atención concierge por WhatsApp.
+            </p>
+          </div>
+        </div>
+
+        <div class="dossier-body">
+          <div class="section-kicker">Por qué los propietarios se cambian</div>
+          <h2 class="section-heading">Menos desgaste en WhatsApp, más control sobre tus fechas</h2>
+
+          <div class="compare-grid">
+            <div class="compare-card old">
+              <h3>Alquiler informal por cuenta propia</h3>
+              <ul class="compare-list">
+                <li><span class="mark">✕</span> Responder "¿precio?" decenas de veces a curiosos que nunca reservan.</li>
+                <li><span class="mark">✕</span> Apartar un fin de semana de palabra y que cancelen el viernes a última hora.</li>
+                <li><span class="mark">✕</span> Discusiones por pagos, comprobantes sueltos y falta de respaldo escrito.</li>
+                <li><span class="mark">✕</span> Competir por precio contra anuncios viejos sin verificación real.</li>
+              </ul>
+            </div>
+
+            <div class="compare-card new">
+              <h3>Anfitrión Verificado en VeneStay</h3>
+              <ul class="compare-list">
+                <li><span class="mark">✓</span> Asistente concierge filtra disponibilidad, fechas y presupuesto por WhatsApp.</li>
+                <li><span class="mark">✓</span> Ninguna fecha se bloquea sin anticipo del 20% validado y trazable.</li>
+                <li><span class="mark">✓</span> Comprobante profesional de estadía en PDF con saldo claro para el check-in.</li>
+                <li><span class="mark">✓</span> Sello de verificación que destaca tu planta eléctrica y agua 24/7.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="custodia-box">
+            <div class="custodia-header">
+              <h3>Cómo funciona la Custodia Segura 20/80</h3>
+              <span>Reglas claras desde el primer minuto</span>
+            </div>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-num">20%</div>
+                <div class="flow-step-title">Anticipo validado</div>
+                <div class="flow-step-desc">El huésped transfiere el 20% para confirmar seriamente sus fechas. Cero bloqueos de palabra.</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-num">PDF</div>
+                <div class="flow-step-title">Reserva formalizada</div>
+                <div class="flow-step-desc">Se bloquea el calendario real de tu propiedad y se emite comprobante claro con desglose exacto.</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-num">80%</div>
+                <div class="flow-step-title">Saldo al ingresar</div>
+                <div class="flow-step-desc">El 80% restante se liquida al check-in según los métodos acordados, con tranquilidad para ambas partes.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-kicker">Qué destacamos de tu propiedad</div>
+          <h2 class="section-heading">Lo que el viajero exigente busca y paga mejor en Venezuela</h2>
+
+          <div class="pillars-grid">
+            <div class="pillar">
+              <div class="pillar-tag">Atributo clave</div>
+              <div class="pillar-title">Planta Eléctrica</div>
+              <div class="pillar-desc">Resaltamos continuidad eléctrica real para justificar tu tarifa.</div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-tag">Comodidad 24/7</div>
+              <div class="pillar-title">Agua Garantizada</div>
+              <div class="pillar-desc">Tanque y suministro verificado para evitar reclamos en estadía.</div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-tag">Atención</div>
+              <div class="pillar-title">Concierge WhatsApp</div>
+              <div class="pillar-desc">Cotización ágil y acompañamiento humano antes del viaje.</div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-tag">Reputación</div>
+              <div class="pillar-title">Reseñas Reales</div>
+              <div class="pillar-desc">Evaluaciones verificadas de huéspedes que elevan tu conversión.</div>
+            </div>
+          </div>
+
+          <div class="dossier-cta">
+            <div>
+              <h4>¿Tienes una propiedad en Morrocoy, Tucacas, Margarita o Caracas?</h4>
+              <p>Publicar tu alojamiento toma menos de 10 minutos con acompañamiento directo de nuestro equipo.</p>
+            </div>
+            <a class="cta-badge" href="#panel-scripts" onclick="switchTab('panel-scripts'); return false;">
+              Quiero sumar mi propiedad →
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 2: WHATSAPP STATUS 9:16 ==================== -->
+    <section id="panel-status" class="view-panel" role="tabpanel" aria-labelledby="tab-status">
+      <div class="status-layout">
+        <div class="phone-frame" aria-label="Vista previa Estado de WhatsApp 9:16">
+          <img class="phone-bg" src="/brand/host-kit-hero.png" alt="Terraza costera VeneStay" />
+          <div class="phone-gradient"></div>
+
+          <div class="phone-layer">
+            <div class="phone-progress" aria-hidden="true">
+              <span class="active"></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="phone-header">
+              <img src="/brand/isotype.png" alt="VeneStay" />
+              <div>
+                <div style="font-size:13px;font-weight:700;">VeneStay</div>
+                <div style="font-size:11px;color:#cbd5e1;">Anfitriones Verificados</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-layer">
+            <div class="eyebrow-pill" style="margin-bottom:12px;">Para propietarios en Venezuela</div>
+            <h2 class="phone-headline">
+              Deja de perder fines de semana por <span>cancelaciones de última hora.</span>
+            </h2>
+            <ul class="phone-bullets">
+              <li><strong style="color:#e2c891;">Custodia 20/80:</strong> fechas bloqueadas solo con anticipo validado.</li>
+              <li><strong style="color:#e2c891;">Cero curiosos:</strong> nuestro concierge filtra por WhatsApp.</li>
+              <li><strong style="color:#e2c891;">Valor real:</strong> destacamos tu planta eléctrica y agua 24/7.</li>
+            </ul>
+            <div class="phone-cta-pill">Responde "ANFITRION" y te envío el dossier</div>
+          </div>
+        </div>
+
+        <aside class="storyboard-panel">
+          <h2>Guion listo para Higgsfield Faceless Video (35s)</h2>
+          <p>
+            Esta misma pieza vertical sirve tanto como imagen fija para Estados de WhatsApp como guion de 3 escenas para producir el video narrado con <code>higgsfield-faceless-video</code>.
+          </p>
+
+          <div class="beat-card">
+            <div class="beat-time">0:00 – 0:08 · Gancho (Dolor real)</div>
+            <div class="beat-voice">
+              "Si alquilas tu apartamento en la playa por WhatsApp, seguro ya te pasó: apartaste el fin de semana de palabra y el viernes a las cuatro te cancelaron."
+            </div>
+            <div class="beat-visual">Visual: Toma lenta de terraza costera al atardecer con texto grande en Gold: "Cero reservas de palabra".</div>
+          </div>
+
+          <div class="beat-card">
+            <div class="beat-time">0:08 – 0:24 · Mecanismo (Custodia 20/80 + Concierge)</div>
+            <div class="beat-voice">
+              "En VeneStay cambiamos eso. Nuestro concierge filtra consultas reales, verifica que tu propiedad tiene planta y agua 24/7, y solo bloquea fechas cuando el huésped valida el 20% de anticipo."
+            </div>
+            <div class="beat-visual">Visual: Animación limpia de las 3 tarjetas Navy/Gold (20% Anticipo → Recibo PDF → 80% al Check-in).</div>
+          </div>
+
+          <div class="beat-card">
+            <div class="beat-time">0:24 – 0:35 · Cierre (CTA directo WhatsApp)</div>
+            <div class="beat-voice">
+              "Si tienes un apartamento, villa o posada bien cuidada en Venezuela, respóndeme con la palabra ANFITRION y te mando el resumen de una página."
+            </div>
+            <div class="beat-visual">Visual: Logo oficial VeneStay sobre fondo Navy con CTA dorado.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: WHATSAPP 1-ON-1 SCRIPTS ==================== -->
+    <section id="panel-scripts" class="view-panel" role="tabpanel" aria-labelledby="tab-scripts">
+      <div class="scripts-wrap">
+        <div class="personalize-bar">
+          <div class="field">
+            <label for="input-name">Nombre del propietario (actualiza los 3 mensajes)</label>
+            <input id="input-name" type="text" value="Carlos" placeholder="Ej. Carlos" />
+          </div>
+          <div class="field">
+            <label for="input-zone">Zona / Ciudad de la propiedad</label>
+            <input id="input-zone" type="text" value="Tucacas" placeholder="Ej. Tucacas, Morrocoy, Margarita" />
+          </div>
+        </div>
+
+        <article class="script-card">
+          <div class="script-card-top">
+            <div class="script-meta">
+              <h3>Mensaje 1 · Primer contacto directo (Auditado anti-IA)</h3>
+              <span>Para propietarios con anuncios en Airbnb, Marketplace, MercadoLibre o referidos</span>
+            </div>
+            <button class="copy-btn" type="button" data-copy="msg-1">Copiar para WhatsApp</button>
+          </div>
+          <div class="script-bubble" id="msg-1"></div>
+        </article>
+
+        <article class="script-card">
+          <div class="script-card-top">
+            <div class="script-meta">
+              <h3>Mensaje 2 · Envío del Dossier PDF (cuando responde que sí)</h3>
+              <span>Adjuntar el PDF exportado desde la pestaña 1 de esta misma página</span>
+            </div>
+            <button class="copy-btn" type="button" data-copy="msg-2">Copiar para WhatsApp</button>
+          </div>
+          <div class="script-bubble" id="msg-2"></div>
+        </article>
+
+        <article class="script-card">
+          <div class="script-card-top">
+            <div class="script-meta">
+              <h3>Mensaje 3 · Seguimiento suave a las 48h (sin presión)</h3>
+              <span>Solo si vio el primer mensaje y no respondió</span>
+            </div>
+            <button class="copy-btn" type="button" data-copy="msg-3">Copiar para WhatsApp</button>
+          </div>
+          <div class="script-bubble" id="msg-3"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.view-panel');
+
+    function switchTab(targetId) {
+      tabButtons.forEach((btn) => {
+        const isSelected = btn.dataset.target === targetId;
+        btn.setAttribute('aria-selected', String(isSelected));
+      });
+      panels.forEach((panel) => {
+        panel.classList.toggle('active', panel.id === targetId);
+      });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.target));
+    });
+
+    const inputName = document.getElementById('input-name');
+    const inputZone = document.getElementById('input-zone');
+
+    function renderScripts() {
+      const name = (inputName.value || '[Nombre]').trim();
+      const zone = (inputZone.value || '[Zona]').trim();
+
+      document.getElementById('msg-1').textContent =
+`Hola ${name}. Vi tu apartamento en ${zone} y se nota que lo mantienes impecable.
+
+Una pregunta directa: ¿te pasa que te escriben 20 personas por WhatsApp pidiendo precio y al final no concretan, o te cancelan el fin de semana a última hora?
+
+En VeneStay estamos sumando propiedades verificadas con planta eléctrica y agua 24/7 para familias que reservan con anticipo validado 20/80. Cero reservas de palabra.
+
+Si quieres, te paso el resumen de 1 página por aquí. Son 2 minutos de lectura.`;
+
+      document.getElementById('msg-2').textContent =
+`Perfecto, ${name}. Aquí tienes la hoja de resumen en PDF.
+
+Como verás, no te pedimos exclusividad ni complicarte con trámites: solo verificamos tus comodidades reales (planta, agua, capacidad) y te traemos reservas formalizadas con el 20% validado y el 80% al check-in.
+
+Si te hace sentido probar con tu propiedad en ${zone}, dime qué hora te sirve hoy o mañana para una llamada de 10 minutos y dejarla lista.`;
+
+      document.getElementById('msg-3').textContent =
+`Hola ${name}, te escribo rápido por si se perdió el mensaje anterior entre los chats.
+
+Esta semana estamos cerrando el cupo de propiedades verificadas en ${zone} antes de la próxima temporada. Si quieres que te comparta la hoja de 1 página para evaluarlo con calma, dime "sí" y te la paso por aquí.`;
+    }
+
+    inputName.addEventListener('input', renderScripts);
+    inputZone.addEventListener('input', renderScripts);
+    renderScripts();
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const targetEl = document.getElementById(btn.dataset.copy);
+        if (!targetEl) return;
+        try {
+          await navigator.clipboard.writeText(targetEl.textContent);
+          const original = btn.textContent;
+          btn.textContent = '¡Copiado!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 1800);
+        } catch {
+          btn.textContent = 'Selecciona y copia';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

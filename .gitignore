@@ -22,13 +22,27 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Environment & Secrets (hardened)
 .env
+.env.*
+!.env.example
 *.local
+*.secret
+.secret*
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Firebase Credentials
 src/lib/firebase-applet-config.json
 serviceAccountKey.json
-gen-lang-client-0727178605-firebase-adminsdk-fbsvc-e992033e91.json
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Temporary patch files
+*.patch
+*_local_apply.md
 
 # Local Tools
 /tools/

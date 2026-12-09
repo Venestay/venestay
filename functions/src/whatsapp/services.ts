@@ -6,6 +6,18 @@ import {
   BookingLookupResult,
   PriceRangeConfig,
 } from './types';
+import {
+  diffNights,
+  formatDateRangeLabel,
+  hasDateOverlap,
+  isBlockedDateInRange,
+} from './datePicker';
+
+const OCCUPYING_BOOKING_STATUSES = [
+  'PENDING_PAYMENT',
+  'AWAITING_VERIFICATION',
+  'CONFIRMED',
+];
 
 // NOTA DE ESCALABILIDAD FUTURA: A medida que se incorporen más propiedades en Firestore,
 // los rangos de precio pueden expandirse o computarse dinámicamente según percentiles de inventario.
@@ -119,22 +131,33 @@ function normalizePhone(phone: string): string {
 }
 
 /**
- * Consulta dinámica de propiedades activas en Lechería según fechas, capacidad y precio.
+ * Consulta dinámica de propiedades activas disponibles en Lechería ordenadas por relevancia
+ * (coincidencia exacta primero, luego por capacidad, luego resto disponible).
  */
-export async function searchListingsService(
+export async function searchAvailableListingsService(
   capacityKey: WhatsAppCapacityKey,
   priceRangeId: string,
   _dateRangeKey?: string,
   customDates?: { checkIn: string; checkOut: string }
-): Promise<ListingSearchResult | null> {
-  const range = PRICE_RANGES_CONFIG[priceRangeId] || {
-    id: priceRangeId,
-    capacityKey,
-    label: 'Rango Estándar',
-    minPrice: 40,
-    maxPrice: 300,
-    zone: 'Lechería',
-  };
+): Promise<ListingSearchResult[]> {
+  const isAllPrices = priceRangeId === 'price_all';
+  const range = isAllPrices
+    ? {
+        id: 'price_all',
+        capacityKey,
+        label: 'Todas las opciones',
+        minPrice: 0,
+        maxPrice: 99999,
+        zone: 'Lechería',
+      }
+    : PRICE_RANGES_CONFIG[priceRangeId] || {
+        id: priceRangeId,
+        capacityKey,
+        label: 'Rango Estándar',
+        minPrice: 40,
+        maxPrice: 300,
+        zone: 'Lechería',
+      };
 
   const minGuests = capacityKey === '1-2' ? 1 : capacityKey === '3-4' ? 3 : 5;
 
@@ -144,8 +167,49 @@ export async function searchListingsService(
 
     if (snapshot.empty) {
       functions.logger.warn('La colección listings de Firestore está vacía');
-      return null;
+      return [];
     }
+
+    // 1b. Si hay fechas exactas, consultar reservas activas en Firestore para descartar ocupados
+    const bookedListingIds = new Set<string>();
+    const hasCustomDates = Boolean(customDates?.checkIn && customDates?.checkOut);
+    if (hasCustomDates && customDates) {
+      try {
+        const bookingsSnap = await db
+          .collection('bookings')
+          .where('status', 'in', OCCUPYING_BOOKING_STATUSES)
+          .get();
+
+        bookingsSnap.docs.forEach((bDoc) => {
+          const b = bDoc.data();
+          const bListingId = typeof b.listingId === 'string' ? b.listingId : '';
+          const bStart = String(b.startDate || b.checkIn || '').slice(0, 10);
+          const bEnd = String(b.endDate || b.checkOut || '').slice(0, 10);
+          if (
+            bListingId &&
+            bStart &&
+            bEnd &&
+            hasDateOverlap(customDates.checkIn, customDates.checkOut, bStart, bEnd)
+          ) {
+            bookedListingIds.add(bListingId);
+          }
+        });
+      } catch (bookingErr) {
+        functions.logger.warn('No se pudo consultar bookings para filtro de fechas', {
+          error: bookingErr instanceof Error ? bookingErr.message : String(bookingErr),
+        });
+      }
+    }
+
+    const requestedDates =
+      hasCustomDates && customDates
+        ? {
+            checkIn: customDates.checkIn,
+            checkOut: customDates.checkOut,
+            nights: Math.max(1, diffNights(customDates.checkIn, customDates.checkOut)),
+            label: formatDateRangeLabel(customDates.checkIn, customDates.checkOut),
+          }
+        : undefined;
 
     const allListings = snapshot.docs
       .map((doc) => {
@@ -181,15 +245,14 @@ export async function searchListingsService(
 
         const blockedDates: string[] = Array.isArray(d.blockedDates) ? d.blockedDates : [];
 
-        // Verificar disponibilidad en fechas si se especificaron
+        // Verificar disponibilidad real en [checkIn, checkOut): blockedDates + bookings activas
         let isDateAvailable = true;
-        if (customDates && customDates.checkIn && customDates.checkOut) {
-          const checkIn = new Date(customDates.checkIn);
-          const checkOut = new Date(customDates.checkOut);
-          isDateAvailable = !blockedDates.some((dateStr) => {
-            const bDate = new Date(dateStr);
-            return bDate >= checkIn && bDate <= checkOut;
-          });
+        if (hasCustomDates && customDates) {
+          const hasBlocked = blockedDates.some((dateStr) =>
+            isBlockedDateInRange(String(dateStr), customDates.checkIn, customDates.checkOut)
+          );
+          const hasBookingConflict = bookedListingIds.has(doc.id);
+          isDateAvailable = !hasBlocked && !hasBookingConflict;
         }
 
         return {
@@ -216,59 +279,90 @@ export async function searchListingsService(
 
     if (allListings.length === 0) {
       functions.logger.warn('No se encontraron listings activos tras el filtrado');
-      return null;
+      return [];
     }
 
     // Filtrar prioritariamente por Lechería (si existen), sino usar todo el inventario activo
     const lecheriaListings = allListings.filter((item) => item.isLecheria);
-    const candidateListings = lecheriaListings.length > 0 ? lecheriaListings : allListings;
+    const baseCandidates = lecheriaListings.length > 0 ? lecheriaListings : allListings;
 
-    // 2. Coincidencia exacta de disponibilidad, capacidad y rango de precio
-    const exactMatches = candidateListings.filter(
-      (item) =>
-        item.isDateAvailable &&
-        item.maxGuests >= minGuests &&
-        item.pricePerNight >= range.minPrice &&
-        item.pricePerNight <= range.maxPrice
-    );
+    // Si el usuario pidió fechas exactas, descartar estrictamente los ocupados
+    const candidateListings = hasCustomDates
+      ? baseCandidates.filter((item) => item.isDateAvailable)
+      : baseCandidates;
 
-    if (exactMatches.length > 0) {
-      exactMatches.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-      const bestMatch = exactMatches[0];
-
-      return {
-        ...bestMatch,
-        url: buildDeepLink(bestMatch.id, bestMatch.slug, capacityKey, range.id),
-        isFallback: false,
-      };
+    if (candidateListings.length === 0) {
+      return [];
     }
 
-    // 3. Fallback inteligente: mejor opción para esa capacidad
-    const capacityMatches = candidateListings.filter((item) => item.maxGuests >= minGuests);
-    if (capacityMatches.length > 0) {
-      capacityMatches.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-      const fallbackMatch = capacityMatches[0];
+    const byRatingDesc = (a: { rating?: number }, b: { rating?: number }) =>
+      (b.rating || 0) - (a.rating || 0);
+    const byPriceAscThenRating = (
+      a: { pricePerNight: number; rating?: number },
+      b: { pricePerNight: number; rating?: number }
+    ) => a.pricePerNight - b.pricePerNight || (b.rating || 0) - (a.rating || 0);
+    const exactSorter = isAllPrices ? byPriceAscThenRating : byRatingDesc;
 
-      return {
-        ...fallbackMatch,
-        url: buildDeepLink(fallbackMatch.id, fallbackMatch.slug, capacityKey, range.id),
-        isFallback: true,
-      };
-    }
+    // 2. Ordenar en tiers sin duplicar: exactos -> capacidad -> resto disponible
+    const exactMatches = candidateListings
+      .filter(
+        (item) =>
+          item.isDateAvailable &&
+          item.maxGuests >= minGuests &&
+          item.pricePerNight >= range.minPrice &&
+          item.pricePerNight <= range.maxPrice
+      )
+      .sort(exactSorter);
 
-    // 4. Fallback global: listing con mayor rating general
-    candidateListings.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    const defaultMatch = candidateListings[0];
+    const exactIds = new Set(exactMatches.map((item) => item.id));
 
-    return {
-      ...defaultMatch,
-      url: buildDeepLink(defaultMatch.id, defaultMatch.slug, capacityKey, range.id),
-      isFallback: true,
-    };
+    const capacityMatches = candidateListings
+      .filter((item) => !exactIds.has(item.id) && item.maxGuests >= minGuests)
+      .sort(byRatingDesc);
+
+    const capacityIds = new Set(capacityMatches.map((item) => item.id));
+
+    const otherMatches = candidateListings
+      .filter((item) => !exactIds.has(item.id) && !capacityIds.has(item.id))
+      .sort(byRatingDesc);
+
+    const toResult = (
+      item: (typeof candidateListings)[number],
+      isFallback: boolean
+    ): ListingSearchResult => ({
+      ...item,
+      url: buildDeepLink(item.id, item.slug, capacityKey, range.id),
+      isFallback,
+      requestedDates,
+    });
+
+    return [
+      ...exactMatches.map((item) => toResult(item, false)),
+      ...capacityMatches.map((item) => toResult(item, true)),
+      ...otherMatches.map((item) => toResult(item, true)),
+    ];
   } catch (error) {
     functions.logger.error('Error al consultar listings en Firestore', error);
-    return null;
+    return [];
   }
+}
+
+/**
+ * Consulta dinámica que retorna la mejor propiedad disponible (retrocompatible).
+ */
+export async function searchListingsService(
+  capacityKey: WhatsAppCapacityKey,
+  priceRangeId: string,
+  dateRangeKey?: string,
+  customDates?: { checkIn: string; checkOut: string }
+): Promise<ListingSearchResult | null> {
+  const results = await searchAvailableListingsService(
+    capacityKey,
+    priceRangeId,
+    dateRangeKey,
+    customDates
+  );
+  return results[0] ?? null;
 }
 
 /**

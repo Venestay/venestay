@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import {
+  ImageMessagePayload,
   MediaDownloadResult,
   MediaType,
   NormalizedMessage,
@@ -284,6 +285,42 @@ export class MetaCloudProvider implements WhatsAppProviderAdapter {
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
       throw new Error(`Meta sendText error: HTTP ${response.status} ${errText}`);
+    }
+
+    return true;
+  }
+
+  public async sendImageMessage(
+    toPhoneE164: string,
+    image: ImageMessagePayload
+  ): Promise<boolean> {
+    if (!this.accessToken || !this.phoneNumberId) {
+      throw new Error('Meta sendImageMessage: configuración incompleta');
+    }
+
+    const url = `${GRAPH_API_BASE}/${encodeURIComponent(this.phoneNumberId)}/messages`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.accessToken}`,
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: toMetaRecipient(toPhoneE164),
+        type: 'image',
+        image: {
+          link: image.url,
+          caption: image.caption || '',
+        },
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      throw new Error(`Meta sendImage error: HTTP ${response.status} ${errText}`);
     }
 
     return true;
