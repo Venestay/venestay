@@ -271,7 +271,7 @@ describe('WhatsAppBookingNotifier — Confirmación y Rechazo (SPEC-WHATSAPP-APP
         features: { autoPdfVoucher: true },
       }
     );
-    expect(res).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567' });
+    expect(res).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567', withPdf: false });
     expect(sendTextMessage).toHaveBeenCalledTimes(1);
   });
 
@@ -300,6 +300,54 @@ describe('WhatsAppBookingNotifier — Confirmación y Rechazo (SPEC-WHATSAPP-APP
       }
     );
     expect(res).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567' });
+    expect(sendTextMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('SPEC-AUTO-PDF-005: envía PDF adjunto vía sendDocumentMessage y hace fallback a texto si falla', async () => {
+    const pdfBuffer = Buffer.from('%PDF-1.4 mock stay pdf');
+    const sendDocumentMessage = vi.fn(async () => true);
+    const sendTextMessage = vi.fn(async () => true);
+
+    const okRes = await notifyWhatsAppBookingConfirmed(
+      {
+        bookingId: 'bk_pdf_01',
+        bookingCode: 'VEN-PDF99',
+        guestPhone: '+584141234567',
+        pdfBuffer,
+      },
+      {
+        adapter: { name: 'waha', sendTextMessage, sendDocumentMessage },
+        features: { autoPdfVoucher: true },
+      }
+    );
+    expect(okRes).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567', withPdf: true });
+    expect(sendDocumentMessage).toHaveBeenCalledWith(
+      '+584141234567',
+      expect.objectContaining({
+        filename: 'VeneStay-Reserva-VEN-PDF99.pdf',
+        mimetype: 'application/pdf',
+        base64: pdfBuffer.toString('base64'),
+        caption: expect.stringContaining('REF: VEN-PDF99'),
+      })
+    );
+    expect(sendTextMessage).not.toHaveBeenCalled();
+
+    const failingDoc = vi.fn(async () => {
+      throw new Error('WAHA sendFile timeout');
+    });
+    const fbRes = await notifyWhatsAppBookingConfirmed(
+      {
+        bookingId: 'bk_pdf_02',
+        bookingCode: 'VEN-PDF99',
+        guestPhone: '+584141234567',
+        pdfBuffer,
+      },
+      {
+        adapter: { name: 'waha', sendTextMessage, sendDocumentMessage: failingDoc },
+        features: { autoPdfVoucher: true },
+      }
+    );
+    expect(fbRes).toEqual({ sent: true, provider: 'waha', toPhone: '+584141234567', withPdf: false });
     expect(sendTextMessage).toHaveBeenCalledTimes(1);
   });
 });

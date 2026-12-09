@@ -233,10 +233,16 @@ export const buildBookingConfirmationPDF = async (
          .font('Helvetica-Bold')
          .text('REFERENCIA DE TRANSACCIÓN', 70, currentY + 15);
          
+      const displayRef =
+        booking.bookingCode ||
+        (booking.paymentReference && booking.paymentReference !== 'OCR_PENDIENTE'
+          ? booking.paymentReference
+          : (booking.id || '').slice(0, 8).toUpperCase()) ||
+        'VERIFICADA';
       doc.fillColor(colors.navy)
          .fontSize(14)
          .font('Courier-Bold')
-         .text(booking.paymentReference || 'NO ESPECIFICADA', 70, currentY + 30);
+         .text(displayRef, 70, currentY + 30);
          
       doc.fillColor('#10B981')
          .fontSize(9)

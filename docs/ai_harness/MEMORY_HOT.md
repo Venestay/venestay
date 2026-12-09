@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-12-05 · Turno desde último re-anclaje: 4_
+_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-12-07 · Turno desde último re-anclaje: 5_
 
 ---
 
@@ -8,9 +8,15 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 > **El agente en cada ventana DEBE leer esta sección e iniciar con la firma de turno obligatoria de SDD v4.0.**
 
-### 1. Último Hito Completado en S05 (2026-12-02):
+### 1. Último Hito Completado en S05 (2026-12-06 / 2026-12-07):
 
-- **Cierre Flujo WhatsApp ↔ Dashboard (3 Specs completadas en local, QA Gate 100% PASS, pendientes de commit/push autorizado y deploy Cloud):**
+- **Circuito 100% Cloud ↔ WAHA Validado en Vivo + Auto-PDF (`SPEC-WHATSAPP-AUTO-PDF-005`):**
+  - **Cloud Functions desplegadas (`gen-lang-client-0727178605`, `us-central1`):** `handleWahaWebhook` (con HMAC), `onBookingCreated`, `onBookingStateChanged` y `onChatMessageCreated`, conectadas vía túnel HTTPS `cloudflared` a WAHA local (`:3002`, sesión `Default` en `WORKING`). Secretos cargados en Secret Manager (`WAHA_BASE_URL`, `WAHA_API_KEY`, `WAHA_WEBHOOK_HMAC_KEY`, `GEMINI_API_KEY`).
+  - **Fix `downloadMedia` en Cloud (`WahaProvider.ts`):** reescritura automática de URLs internas `http://localhost:3002/api/files/...` hacia `WAHA_BASE_URL` público para descargar comprobantes desde Google Cloud.
+  - **Envío Automático de PDF de Estadía (`SPEC-WHATSAPP-AUTO-PDF-005`, validado en vivo):** agregado `sendDocumentMessage` (`POST /api/sendFile`, HTTP 201 en WAHA Core `2026.10.1`), desacoplado `buildBookingConfirmationPDF` del email en `booking.functions.ts` para reservas nacidas por WhatsApp, y fallback automático a texto en `WhatsAppBookingNotifier.ts`. **QA Gate PASS:** Build `0`, ESLint `0`, Vitest **60/60 PASS**.
+  - **Alertas Operativas Multi-Destinatario:** `WA_OPS_ALERT_PHONES` actualizado en `functions/.env` y `.env.local` y desplegado en `onBookingCreated` + `onChatMessageCreated` para 3 números: `+5493487346268` (personal), `+5491158753735` (socio Luiz Zabala) y `+584248680233` (VeneStay original; remover cuando pase a ser el número del bot).
+  - **Pendiente de Git:** cambios de `SPEC-WHATSAPP-AUTO-PDF-005` + fix `localhost` media están en working tree local de `qa` (sin commit/push aún; Specs #1–#4 y `README.md` ya fueron subidos a `cerz30/qa` en `09eba23`).
+- **Cierre Flujo WhatsApp ↔ Dashboard (2026-12-02 — ya integrado en `cerz30/qa`):**
   - **`SPEC-WHATSAPP-STEP4-CTA-COPY-001`:** Copy CRO en `sendList` de `STEP_4_RESULT_AND_URL` (`WhatsAppService.ts`): `🔒 ¿Aseguramos estas fechas?`, propuesta 20% Custodia Segura / 80% al llegar, botón `Reservar / Opciones` (≤20 chars) + fallback Poll + unit test en `whatsapp-bot.test.ts`.
   - **`SPEC-BOOKING-WA-DASHBOARD-DATA-001`:** Persistido `guests` numérico (`capacityKeyToGuests`) y `agreedPercentage: 20` en `bookingFlow.ts`; corregido `REF` (`bookingCode`), conteo `guests`, fechas sin corrimiento UTC (`parseISO`) y enlace accesible `Ver Comprobante` (`proofUrl`) en `BookingList.tsx`.
   - **`SPEC-WHATSAPP-APPROVAL-NOTIFY-002` (Opción 2 Híbrida):** Refinado `WhatsAppBookingNotifier.ts` (Confirmación sin URL 404 + Rechazo con motivo + `resolveActiveWhatsAppAdapter`), cableado con idempotencia (`whatsappConfirmedSentAt`/`whatsappRejectedSentAt`) en `booking.functions.ts` y botón 1-clic `Notificar por WhatsApp` (`wa.me`) en `BookingList.tsx` para reservas `CONFIRMED`/`REJECTED` con `guestPhone`.
@@ -71,9 +77,10 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 ### 2. Backlog Inmediato S05 (Pendientes de Cierre):
 
 - **Próximo Foco (Siguiente Conversación):**
-  1. Verificar visualmente en Dashboard (`BookingList.tsx`) los cambios de `SPEC-BOOKING-WA-DASHBOARD-DATA-001` y `SPEC-WHATSAPP-APPROVAL-NOTIFY-002` (`REF: VEN-XXXXXX`, `guests`, fechas sin desfase UTC, botón `Ver Comprobante` y botón `Notificar por WhatsApp`), y hacer commit/push a `cerz30/qa` cuando el usuario autorice.
-  2. **Salida a Producción 24/7 (vuelta automática Cloud → WhatsApp):** desplegar WAHA en VPS con HTTPS (`docs/runbooks/WAHA_VPS_SETUP.md`) o túnel HTTPS temporal + deploy de `handleWahaWebhook` y `onBookingStatusChange` con `WA_BOT_AUTO_PDF=true` (o migrar a `MetaCloudProvider`).
-  3. Integrar **FAQs conciliadas + respaldo opcional con Gemini** (`WHATSAPP_ENABLE_AI_FAQ`) para preguntas libres fuera del menú.
+  1. Hacer **commit + push** a `cerz30/qa` de los cambios pendientes de `SPEC-WHATSAPP-AUTO-PDF-005` + fix `WahaProvider.downloadMedia` (y PR/merge `qa → main` cuando el usuario autorice).
+  2. **Seed real de `config/venestay_payments`** (Pago Móvil tasa USDT, Binance Pay email/ID, Zelle) + panel rápido en Admin Dashboard para editar cuentas y tasa USDT sin tocar Firestore manualmente.
+  3. **Salida a Producción 24/7:** migrar WAHA del túnel temporal `trycloudflare.com` a **VPS con HTTPS fijo** (`docs/runbooks/WAHA_VPS_SETUP.md`) y pasar el número `+584248680233` como número oficial del bot (quitándolo de `WA_OPS_ALERT_PHONES`); a mediano plazo migrar a `MetaCloudProvider` al completar registro mercantil.
+  4. Integrar **FAQs conciliadas + respaldo opcional con Gemini** (`WHATSAPP_ENABLE_AI_FAQ`) para preguntas libres fuera del menú.
 - **WAHA / OCR:** Recargar créditos/billing en AI Studio (`GEMINI_API_KEY`) si se quiere activar lectura OCR real o AI FAQ; `booking.functions.ts:263` tiene un `admin.firestore.FieldValue.serverTimestamp()` heredado pendiente de migrar a import modular.
 - **Flujo de Cobro 20/80 (`SPEC-CHECKOUT-PAY-001`):** Frontend OK; falta seed `config/venestay_payments` y sección 80% en `functions/src/templates/booking-pdf.ts`.
 - **Evolución Conversacional Post-Aprobación:** Subida asistida de comprobante y envío de PDF por email.
@@ -85,9 +92,9 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 ```text
 SPRINT    : S05 (Asistente Inteligente WhatsApp WAHA & Conversión)
-QA_GATE   : PASS | Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp 59/59 | 2026-12-05
-BLOQUEANTE: ninguno (Cloud deploy pendiente de Secret Manager + URL pública WAHA/VPS + seed config/venestay_payments)
-RAMA_LOCAL: qa (sincronizada con cerz30/qa)
+QA_GATE   : PASS | Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp 60/60 | 2026-12-07
+BLOQUEANTE: ninguno (túnel temporal trycloudflare activo para pruebas; falta VPS HTTPS 24/7 + seed real config/venestay_payments)
+RAMA_LOCAL: qa (Spec #5 Auto-PDF + fix media URL pendientes de commit/push a cerz30/qa; ya desplegados en Cloud)
 TURNO_REANCLA: 19
 ```
 
@@ -136,6 +143,8 @@ TURNO_REANCLA: 19
 
 | Fecha      | Tarea / Spec                                                                                 | Estado     | QA   | Resumen                                                                                                                                                                                                                                   |
 | :--------- | :------------------------------------------------------------------------------------------- | :--------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Alertas Ops Multi-Destinatario (`WA_OPS_ALERT_PHONES`)                                       | COMPLETADO | PASS | Agregados `+5491158753735` (Luiz Zabala) y `+584248680233` (VeneStay) junto a `+5493487346268` en `.env`/`.env.local` y desplegados `onBookingCreated` + `onChatMessageCreated` en Cloud. |
+| 2026-12-06 | Auto-PDF de Estadía vía WAHA & Circuito Cloud (`SPEC-WHATSAPP-AUTO-PDF-005`)                 | COMPLETADO | PASS | Desplegados `handleWahaWebhook`, `onBookingCreated`, `onBookingStateChanged`, `onChatMessageCreated` con Secret Manager + túnel `cloudflared`, fix `localhost` en `downloadMedia`, y `sendDocumentMessage` (`POST /api/sendFile`) con fallback a texto. Validado en vivo. Vitest 60/60. |
 | 2026-12-04 | Selector Progresivo de Método de Pago WA (`SPEC-WHATSAPP-PAYMENT-SELECTOR-004`)              | COMPLETADO | PASS | Selector tocable `sendList` (Pago Móvil tasa USDT con cálculo en Bs, Binance Pay USDT, Zelle USD) leyendo `config/venestay_payments` con flags `enabled` + comando `CAMBIAR`. Build 0, ESLint 0, Vitest 59/59. |
 | 2026-12-04 | Endurecimiento Validaciones Bot WA (`SPEC-WHATSAPP-VALIDATIONS-003`)                         | COMPLETADO | PASS | Mini-KYC estricto por defecto (`WA_BOT_KYC_STRICT=true`, limpieza `DNI`), exigencia de fechas exactas en flexible, bloqueo `PENDING_PAYMENT` duplicado, doble envío comprobante sin 500 + límite 10MB, >8 personas y anti-bucle (3 intentos). Build 0, Vitest 58/58. |
 | 2026-12-04 | Flujo Acortado WhatsApp 18 Propiedades (`SPEC-WHATSAPP-UX-SHORT-FLOW-002`)                   | COMPLETADO | PASS | Fechas directo en 1er menú (`MAIN_MENU` fusionado con `STEP_1_DATES` + Asesor), salto adaptativo de `STEP_3_PRICE` si hay 1–5 libres y 4ª opción `price_all` (`Ver todas`). Build 0, Vitest 57/57. |

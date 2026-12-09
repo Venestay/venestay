@@ -58,6 +58,13 @@ export interface ImageMessagePayload {
   mimetype?: string;
 }
 
+export interface DocumentMessagePayload {
+  base64: string;
+  filename: string;
+  mimetype?: string;
+  caption?: string;
+}
+
 export interface WebhookRequest {
   headers: Record<string, string | string[] | undefined>;
   rawBody: Buffer;
@@ -91,6 +98,7 @@ export interface WhatsAppProviderAdapter {
   sendPollMessage?(toPhoneE164: string, poll: PollMessagePayload): Promise<boolean>;
   sendListMessage?(toPhoneE164: string, list: ListMessagePayload): Promise<boolean>;
   sendImageMessage?(toPhoneE164: string, image: ImageMessagePayload): Promise<boolean>;
+  sendDocumentMessage?(toPhoneE164: string, doc: DocumentMessagePayload): Promise<boolean>;
 }
 
 export type PaymentMethodOCR =

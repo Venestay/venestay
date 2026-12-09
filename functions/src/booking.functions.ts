@@ -345,24 +345,39 @@ export const onBookingStateChanged = onDocumentUpdated(
 
     // Correo automático al confirmar con guard de idempotencia
     if (after.status === 'CONFIRMED' && before.status !== 'CONFIRMED') {
+      let sharedPdfBuffer: Buffer | undefined;
+      let sharedListing: Record<string, unknown> | undefined;
+      let sharedGuest: Record<string, unknown> | undefined;
+
       if (!after.confirmationEmailSentAt) {
         try {
           // Obtener datos del huésped
-          const guestSnap = await db.collection('users').doc(after.guestId).get();
-          const guest = guestSnap.data();
+          const guestSnap = after.guestId
+            ? await db.collection('users').doc(after.guestId).get()
+            : null;
+          sharedGuest = guestSnap?.data() as Record<string, unknown> | undefined;
 
-          if (guest && guest.email) {
+          if (sharedGuest && sharedGuest.email) {
             // Obtener datos del listing
-            const listingSnap = await db.collection('listings').doc(after.listingId).get();
-            const listing = listingSnap.data();
+            const listingSnap = after.listingId
+              ? await db.collection('listings').doc(after.listingId).get()
+              : null;
+            sharedListing = listingSnap?.data() as Record<string, unknown> | undefined;
 
             // Generar PDF
             const attachments = [];
             try {
-              const pdfBuffer = await buildBookingConfirmationPDF(after, guest, listing || {});
+              sharedPdfBuffer = await buildBookingConfirmationPDF(
+                { id: bookingId, ...after },
+                sharedGuest,
+                sharedListing || {}
+              );
+              const refForPdf =
+                (typeof after.bookingCode === 'string' && after.bookingCode) ||
+                (bookingId || '').slice(0, 8).toUpperCase();
               attachments.push({
-                filename: `VeneStay-Reserva-${(bookingId || '').slice(0, 8).toUpperCase()}.pdf`,
-                content: pdfBuffer.toString('base64'),
+                filename: `VeneStay-Reserva-${refForPdf}.pdf`,
+                content: sharedPdfBuffer.toString('base64'),
                 encoding: 'base64',
                 contentType: 'application/pdf',
               });
@@ -373,10 +388,10 @@ export const onBookingStateChanged = onDocumentUpdated(
 
             // Escribir en la colección mail
             await db.collection('mail').add({
-              to: guest.email,
+              to: sharedGuest.email,
               message: {
-                subject: `Confirmación de tu estadía en ${listing?.title || 'VeneStay'} — VeneStay`,
-                html: buildConfirmationEmailHTML(after, guest, listing || {}),
+                subject: `Confirmación de tu estadía en ${(sharedListing?.title as string) || 'VeneStay'} — VeneStay`,
+                html: buildConfirmationEmailHTML(after, sharedGuest, sharedListing || {}),
                 attachments: attachments.length > 0 ? attachments : undefined,
               },
             });
@@ -391,7 +406,7 @@ export const onBookingStateChanged = onDocumentUpdated(
         }
       }
 
-      // Notificación automática por WhatsApp (no bloqueante, con guard de idempotencia)
+      // Notificación automática por WhatsApp con PDF adjunto (no bloqueante, con guard de idempotencia)
       if (!after.whatsappConfirmedSentAt && typeof after.guestPhone === 'string' && after.guestPhone.trim()) {
         try {
           const totalNum = typeof after.totalAmount === 'number' ? after.totalAmount : 0;
@@ -404,6 +419,32 @@ export const onBookingStateChanged = onDocumentUpdated(
               ? after.remainingAmount
               : Math.round((totalNum - depositNum) * 100) / 100;
 
+          // Si la reserva nació por WhatsApp (sin email), generar el PDF ahora para adjuntarlo vía WAHA
+          if (!sharedPdfBuffer) {
+            try {
+              if (!sharedListing && after.listingId) {
+                const listingSnap = await db.collection('listings').doc(after.listingId).get();
+                sharedListing = listingSnap.data() as Record<string, unknown> | undefined;
+              }
+              const guestForPdf = sharedGuest || {
+                displayName: after.guestName || 'Huésped VeneStay',
+                phoneNumber: after.guestPhone,
+              };
+              sharedPdfBuffer = await buildBookingConfirmationPDF(
+                { id: bookingId, ...after },
+                guestForPdf,
+                sharedListing || { title: after.listingTitle || 'Alojamiento VeneStay Lechería' }
+              );
+            } catch (pdfWaErr) {
+              console.warn('Error generando PDF para WhatsApp (continúa con texto):', pdfWaErr);
+            }
+          }
+
+          const refCode =
+            typeof after.bookingCode === 'string' && after.bookingCode
+              ? after.bookingCode
+              : bookingId.slice(0, 8).toUpperCase();
+
           const waRes = await notifyWhatsAppBookingConfirmed({
             bookingId,
             bookingCode: typeof after.bookingCode === 'string' ? after.bookingCode : undefined,
@@ -414,6 +455,8 @@ export const onBookingStateChanged = onDocumentUpdated(
             endDate: typeof after.endDate === 'string' ? after.endDate.slice(0, 10) : undefined,
             depositAmount: depositNum,
             remainingAmount: remainingNum,
+            pdfBuffer: sharedPdfBuffer,
+            pdfFilename: `VeneStay-Reserva-${refCode}.pdf`,
           });
           if (waRes.sent) {
             await db.collection('bookings').doc(bookingId).update({

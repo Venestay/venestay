@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import {
+  DocumentMessagePayload,
   ImageMessagePayload,
   ListMessagePayload,
   MediaDownloadResult,
@@ -278,9 +279,15 @@ export class WahaProvider implements WhatsAppProviderAdapter {
       throw new Error('WAHA downloadMedia: mediaRef vacío');
     }
 
-    const resolvedUrl = mediaRef.startsWith('/')
+    let resolvedUrl = mediaRef.startsWith('/')
       ? `${this.baseUrl}${mediaRef}`
       : mediaRef;
+
+    // Si WAHA emite URLs internas (http://localhost:3002/api/files/...), reescribir el origen al WAHA_BASE_URL público
+    if (/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?\//i.test(resolvedUrl) && this.baseUrl) {
+      const parsed = new URL(resolvedUrl);
+      resolvedUrl = `${this.baseUrl}${parsed.pathname}${parsed.search}`;
+    }
 
     const response = await fetch(resolvedUrl, {
       method: 'GET',
@@ -450,6 +457,45 @@ export class WahaProvider implements WhatsAppProviderAdapter {
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
       throw new Error(`WAHA sendImage error: HTTP ${response.status} ${errText}`);
+    }
+
+    return true;
+  }
+
+  public async sendDocumentMessage(
+    toPhoneE164: string,
+    doc: DocumentMessagePayload
+  ): Promise<boolean> {
+    if (!this.baseUrl || !this.apiKey) {
+      throw new Error('WAHA sendDocumentMessage: configuración incompleta');
+    }
+    if (!doc.base64) {
+      throw new Error('WAHA sendDocumentMessage: base64 vacío');
+    }
+
+    const url = `${this.baseUrl}/api/sendFile`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Api-Key': this.apiKey,
+      },
+      body: JSON.stringify({
+        session: this.session,
+        chatId: toWahaChatId(toPhoneE164),
+        file: {
+          mimetype: doc.mimetype ?? 'application/pdf',
+          filename: doc.filename || 'VeneStay-Reserva.pdf',
+          data: doc.base64,
+        },
+        caption: doc.caption ?? '',
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      throw new Error(`WAHA sendFile error: HTTP ${response.status} ${errText}`);
     }
 
     return true;

@@ -14,6 +14,8 @@ export interface ConfirmedBookingNotificationData {
   endDate?: string;
   depositAmount?: number;
   remainingAmount?: number;
+  pdfBuffer?: Buffer;
+  pdfFilename?: string;
 }
 
 export interface RejectedBookingNotificationData {
@@ -25,12 +27,12 @@ export interface RejectedBookingNotificationData {
 }
 
 export interface BookingNotifierDeps {
-  adapter?: Pick<WhatsAppProviderAdapter, 'name' | 'sendTextMessage'>;
+  adapter?: Pick<WhatsAppProviderAdapter, 'name' | 'sendTextMessage' | 'sendDocumentMessage'>;
   features?: Partial<WhatsAppBotFeatures>;
 }
 
 export type BookingNotificationResult =
-  | { sent: true; provider: string; toPhone: string }
+  | { sent: true; provider: string; toPhone: string; withPdf?: boolean }
   | { sent: false; reason: 'FEATURE_DISABLED' | 'MISSING_PHONE' | 'MISSING_ADAPTER' | 'SEND_FAILED' };
 
 /**
@@ -142,9 +144,33 @@ export async function notifyWhatsAppBookingConfirmed(
 
   const text = buildBookingConfirmedWhatsAppMessage(booking);
 
+  if (booking.pdfBuffer && booking.pdfBuffer.length > 0 && adapter.sendDocumentMessage) {
+    const refCode = booking.bookingCode || booking.bookingId.slice(0, 8).toUpperCase();
+    const filename = booking.pdfFilename || `VeneStay-Reserva-${refCode}.pdf`;
+    try {
+      await adapter.sendDocumentMessage(toPhone, {
+        base64: booking.pdfBuffer.toString('base64'),
+        filename,
+        mimetype: 'application/pdf',
+        caption: text,
+      });
+      return { sent: true, provider: adapter.name, toPhone, withPdf: true };
+    } catch (pdfErr) {
+      functions.logger.warn(
+        'WhatsAppBookingNotifier: fallo al enviar PDF, activando fallback a texto (no bloqueante)',
+        {
+          bookingId: booking.bookingId,
+          toPhone,
+          provider: adapter.name,
+          error: pdfErr instanceof Error ? pdfErr.message : String(pdfErr),
+        }
+      );
+    }
+  }
+
   try {
     await adapter.sendTextMessage(toPhone, text);
-    return { sent: true, provider: adapter.name, toPhone };
+    return { sent: true, provider: adapter.name, toPhone, withPdf: false };
   } catch (err) {
     functions.logger.warn('WhatsAppBookingNotifier: fallo al enviar confirmación (no bloqueante)', {
       bookingId: booking.bookingId,
