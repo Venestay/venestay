@@ -4,6 +4,8 @@ import {
   query,
   doc,
   getDoc,
+  getDocs,
+  limit,
   where,
   updateDoc,
 } from 'firebase/firestore';
@@ -38,6 +40,66 @@ export const getListingById = async (id: string): Promise<Listing | null> => {
     return { ...docSnap.data(), id: docSnap.id } as Listing;
   }
   return null;
+};
+
+export const getListingBySlug = async (slug: string): Promise<Listing | null> => {
+  const normalized = slug.trim().toLowerCase();
+  if (!normalized) return null;
+
+  const q = query(
+    collection(db, 'listings'),
+    where('slug', '==', normalized),
+    limit(1)
+  );
+  const snap = await getDocs(q);
+  if (!snap.empty) {
+    const first = snap.docs[0];
+    return { ...first.data(), id: first.id } as Listing;
+  }
+  return null;
+};
+
+/**
+ * Resolución dual para URLs públicas: busca primero por slug amigable
+ * y cae al Document ID técnico para mantener 100% de retrocompatibilidad.
+ */
+export const getListingByIdOrSlug = async (identifier: string): Promise<Listing | null> => {
+  const trimmed = identifier.trim();
+  if (!trimmed) return null;
+
+  const bySlug = await getListingBySlug(trimmed);
+  if (bySlug) return bySlug;
+
+  return getListingById(trimmed);
+};
+
+/**
+ * Garantiza un slug único en la colección `listings` añadiendo sufijos -2, -3... en caso de colisión.
+ */
+export const ensureUniqueSlug = async (
+  baseSlug: string,
+  excludeId?: string
+): Promise<string> => {
+  const cleanBase = baseSlug
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'propiedad';
+
+  let candidate = cleanBase;
+  let suffix = 2;
+
+  while (suffix <= 50) {
+    const existing = await getListingBySlug(candidate);
+    if (!existing || (excludeId && existing.id === excludeId)) {
+      return candidate;
+    }
+    candidate = `${cleanBase}-${suffix}`;
+    suffix += 1;
+  }
+
+  return `${cleanBase}-${Date.now().toString().slice(-4)}`;
 };
 
 /**

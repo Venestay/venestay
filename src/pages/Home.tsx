@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { normalizeString } from '@/utils/string-utils';
+import { getListingPath } from '@/features/listings/utils/listingSlug';
 
 
 const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
@@ -153,7 +154,7 @@ const Home: React.FC = () => {
   }, [location.state]);
 
   const handleListingClick = (listing: Listing) => {
-    navigate(`/listing/${listing.id}`);
+    navigate(getListingPath(listing));
   };
 
   const openInfo = (tab: InfoKey) => {

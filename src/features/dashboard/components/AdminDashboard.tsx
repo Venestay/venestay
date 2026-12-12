@@ -33,6 +33,8 @@ import { useAuth } from '@/features/auth/hooks/AuthContext';
 import Skeleton from '@/components/ui/Skeleton';
 import UserProfileSetup from '@/features/auth/components/UserProfileSetup';
 import { cleanupExpiredBookings } from '@/services/booking-service';
+import { ensureUniqueSlug } from '@/services/listing-service';
+import { slugifyListingTitle } from '@/features/listings/utils/listingSlug';
 
 // v2.2 Refactored Components
 import DashboardHeader, { DashboardTab } from './DashboardHeader';
@@ -418,8 +420,14 @@ const AdminDashboard: React.FC = () => {
       // Asegurar que las imágenes estén ordenadas correctamente con Habitación Principal en el índice 0
       const finalImages = reorderImagesWithPrimary(data.images);
 
+      // Preservar slug estable si ya existe; autogenerar slug único si falta
+      const resolvedSlug = data.slug?.trim()
+        ? data.slug.trim()
+        : await ensureUniqueSlug(slugifyListingTitle(data.title || id), id);
+
       const payload: Partial<Listing> & { isPublishedFromDashboard: boolean } = { 
         ...data, 
+        slug: resolvedSlug,
         images: finalImages,
         updatedAt: new Date().toISOString(),
         isPublishedFromDashboard: true 

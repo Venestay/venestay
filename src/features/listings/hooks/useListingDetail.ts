@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { format, differenceInDays, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import * as bookingService from '@/services/booking-service';
@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/hooks/AuthContext';
 import { Listing, BookingDetails, UserProfile } from '@/types';
 import * as reviewService from '@/services/review-service';
 import * as listingService from '@/services/listing-service';
+import { getListingPath } from '@/features/listings/utils/listingSlug';
 import { useBookingPanelCollapse } from './useBookingPanelCollapse';
 import { trackEvent } from '@/shared/hooks/useAnalytics';
 
@@ -32,6 +33,7 @@ export function useListingDetail({
 }: UseListingDetailProps) {
   const { id: routeId } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Cascada de resolución de ID:
@@ -68,19 +70,29 @@ export function useListingDetail({
     currentListing?.id ?? 'default'
   );
 
-  // Fetch listing data if not passed in props
+  // Fetch listing data if not passed in props (dual resolution: slug -> ID + canonical redirect)
   useEffect(() => {
     let isMounted = true;
     async function fetchListing() {
       if (!listing && id) {
         setIsLoadingListing(true);
         try {
-          const data = await listingService.getListingById(id);
+          const data = await listingService.getListingByIdOrSlug(id);
           if (isMounted) {
             setCurrentListing(data);
+            if (data?.slug) {
+              const canonicalPath = getListingPath(data);
+              const nextParams = new URLSearchParams(location.search);
+              nextParams.delete('id');
+              const qs = nextParams.toString();
+              const targetUrl = qs ? `${canonicalPath}?${qs}` : canonicalPath;
+              if (location.pathname !== canonicalPath || Boolean(queryId)) {
+                navigate(targetUrl, { replace: true });
+              }
+            }
           }
         } catch (error) {
-          console.error('Error fetching listing by ID:', error);
+          console.error('Error fetching listing by slug or ID:', error);
         } finally {
           if (isMounted) {
             setIsLoadingListing(false);
@@ -92,7 +104,7 @@ export function useListingDetail({
     return () => {
       isMounted = false;
     };
-  }, [id, queryId, routeId, listing]);
+  }, [id, queryId, routeId, listing, location.pathname, location.search, navigate]);
 
   // Set initial active image when listing changes & log GA view_item
   useEffect(() => {

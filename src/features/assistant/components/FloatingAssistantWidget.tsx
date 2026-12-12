@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Listing } from '@/features/listings/types';
+import { getListingPath } from '@/features/listings/utils/listingSlug';
 import { CONTACT_CONFIG } from '@/shared/config/contact';
 import { trackEvent } from '@/shared/hooks/useAnalytics';
 import { cn } from '@/lib/utils';
@@ -258,7 +259,7 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
                           <div className="mt-3 pt-3 border-t border-slate-700/60 rounded-xl overflow-hidden">
                             <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-slate-700 mb-2.5">
                               <a
-                                href={`/listing/${msg.listingRecommendation.id}`}
+                                href={getListingPath(msg.listingRecommendation)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() =>
@@ -282,7 +283,7 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
 
                             <div className="space-y-1.5">
                               <a
-                                href={`/listing/${msg.listingRecommendation.id}`}
+                                href={getListingPath(msg.listingRecommendation)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() =>
@@ -325,7 +326,7 @@ export const FloatingAssistantWidget: React.FC<FloatingAssistantWidgetProps> = (
 
                               {/* Botón Primario para Ir a la Ficha en Nueva Pestaña */}
                               <a
-                                href={`/listing/${msg.listingRecommendation.id}`}
+                                href={getListingPath(msg.listingRecommendation)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() =>

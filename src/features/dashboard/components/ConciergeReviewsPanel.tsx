@@ -19,6 +19,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { Listing } from '@/features/listings/types';
+import { getListingPath } from '@/features/listings/utils/listingSlug';
 import {
   Review,
   getListingReviews,
@@ -256,7 +257,7 @@ const ConciergeReviewsPanel: React.FC<ConciergeReviewsPanelProps> = ({
             </button>
 
             <a
-              href={`/listing/${selectedListing.id}`}
+              href={getListingPath(selectedListing)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-xs font-black tracking-widest text-white uppercase transition-all hover:border-[#c5a059] hover:bg-[#c5a059] hover:text-[#0b1120]"

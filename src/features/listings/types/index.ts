@@ -15,6 +15,7 @@ export type CancellationPolicyType = 'flexible' | 'moderate' | 'strict' | 'non_r
 
 export interface Listing {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   city: City;

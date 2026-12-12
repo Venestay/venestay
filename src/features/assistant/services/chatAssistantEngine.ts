@@ -24,6 +24,7 @@ export interface QuickReplyOption {
 
 export interface RecommendedListingSnippet {
   id: string;
+  slug?: string;
   title: string;
   location: string;
   pricePerNight: number;
@@ -179,6 +180,7 @@ export function extractAmenityHighlights(listing: Listing): string[] {
 export function toRecommendedSnippet(listing: Listing): RecommendedListingSnippet {
   return {
     id: listing.id,
+    slug: listing.slug,
     title: listing.title,
     location: listing.location || `${listing.city}, Lechería`,
     pricePerNight: listing.pricePerNight,

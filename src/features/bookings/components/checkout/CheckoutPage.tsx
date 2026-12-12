@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { getListingPath } from '@/features/listings/utils/listingSlug';
 import { motion, AnimatePresence } from 'motion/react';
 import { format, differenceInDays, isWithinInterval, startOfDay } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -1043,7 +1044,7 @@ const CheckoutPage: React.FC = () => {
               <button
                 onClick={() => {
                   if (booking.isDraft) {
-                    navigate(`/listing/${listing.id}`);
+                    navigate(getListingPath(listing));
                   } else {
                     navigate('/mis-viajes');
                   }

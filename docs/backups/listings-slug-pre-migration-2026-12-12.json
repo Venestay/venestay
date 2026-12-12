@@ -1,0 +1,116 @@
+{
+  "createdAt": "2026-12-12T15:43:00.000Z",
+  "databaseId": "ai-studio-58b68c99-e33b-41f2-9d14-cb5d47474d97",
+  "projectId": "gen-lang-client-0727178605",
+  "totalListings": 18,
+  "items": [
+    {
+      "id": "listing-1778769400229",
+      "title": "Exclusivo apartamento en Lechería ubicado a 1 min caminando hasta la playa ",
+      "previousSlug": null,
+      "nextSlug": "exclusivo-apartamento-en-lecheria-ubicado-a-1-min-caminando-hasta-la-playa"
+    },
+    {
+      "id": "listing-1779549166840",
+      "title": "Confortable apartamento con vista y acceso al mar en Lechería",
+      "previousSlug": null,
+      "nextSlug": "confortable-apartamento-con-vista-y-acceso-al-mar-en-lecheria"
+    },
+    {
+      "id": "listing-1780275845612",
+      "title": "Casa Bote Exclusiva en Lechería",
+      "previousSlug": null,
+      "nextSlug": "casa-bote-exclusiva-en-lecheria"
+    },
+    {
+      "id": "listing-1780872174378",
+      "title": "Tu Refugio Perfecto en Lechería! Moderno Apartamento Vacacional",
+      "previousSlug": null,
+      "nextSlug": "tu-refugio-perfecto-en-lecheria-moderno-apartamento-vacacional"
+    },
+    {
+      "id": "listing-1780978264836",
+      "title": "Exclusivo apartamento en Lechería.",
+      "previousSlug": null,
+      "nextSlug": "exclusivo-apartamento-en-lecheria"
+    },
+    {
+      "id": "listing-1781044306892",
+      "title": "Acogedor Apartamento con Vista al Mar en El Doral Beach, Lechería",
+      "previousSlug": null,
+      "nextSlug": "acogedor-apartamento-con-vista-al-mar-en-el-doral-beach-lecheria"
+    },
+    {
+      "id": "listing-1781216437367",
+      "title": "Apartamento con Vista Espectacular al Mar",
+      "previousSlug": null,
+      "nextSlug": "apartamento-con-vista-espectacular-al-mar"
+    },
+    {
+      "id": "listing-1781438231223",
+      "title": "Hermoso Apartamento Duplex cerca de la playa",
+      "previousSlug": null,
+      "nextSlug": "hermoso-apartamento-duplex-cerca-de-la-playa"
+    },
+    {
+      "id": "listing-1781480465137",
+      "title": "Exclusiva Quinta en Villas Martinique",
+      "previousSlug": null,
+      "nextSlug": "exclusiva-quinta-en-villas-martinique"
+    },
+    {
+      "id": "listing-1781885537196",
+      "title": "Apartamento en Residencia Playa Guaica Lechería",
+      "previousSlug": null,
+      "nextSlug": "apartamento-en-residencia-playa-guaica-lecheria"
+    },
+    {
+      "id": "listing-1781889477683",
+      "title": "Apartamento Marina el Rey Lechería",
+      "previousSlug": null,
+      "nextSlug": "apartamento-marina-el-rey-lecheria"
+    },
+    {
+      "id": "listing-1787571536552",
+      "title": "Apartamento Vacacional en Marina del Rey, Lechería",
+      "previousSlug": null,
+      "nextSlug": "apartamento-vacacional-en-marina-del-rey-lecheria"
+    },
+    {
+      "id": "listing-1787782838575",
+      "title": "Exclusivo Townhouse con Vista a la Playa",
+      "previousSlug": null,
+      "nextSlug": "exclusivo-townhouse-con-vista-a-la-playa"
+    },
+    {
+      "id": "listing-1788532406466",
+      "title": "Apartamento Doral Frente a la Playa",
+      "previousSlug": null,
+      "nextSlug": "apartamento-doral-frente-a-la-playa"
+    },
+    {
+      "id": "listing-1788533268134",
+      "title": "Villa en Urbanización Pueblo Viejo ",
+      "previousSlug": null,
+      "nextSlug": "villa-en-urbanizacion-pueblo-viejo"
+    },
+    {
+      "id": "listing-1790045715575",
+      "title": "Apartamento Frente al Mar en Res. Costa Dorada",
+      "previousSlug": null,
+      "nextSlug": "apartamento-frente-al-mar-en-res-costa-dorada"
+    },
+    {
+      "id": "listing-1790057834483",
+      "title": "Penthouse Vista Bahía — Terraza Rooftop Privada con BBQ & Vista al Atardecer",
+      "previousSlug": null,
+      "nextSlug": "penthouse-vista-bahia-terraza-rooftop-privada-con-bbq-vista-al-atardecer"
+    },
+    {
+      "id": "listing-1791642756177",
+      "title": "Apartamento en Residencia Playa Guaica Lechería",
+      "previousSlug": null,
+      "nextSlug": "apartamento-en-residencia-playa-guaica-lecheria-2"
+    }
+  ]
+}

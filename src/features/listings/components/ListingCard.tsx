@@ -3,6 +3,7 @@ import { Listing } from '@/types';
 import { Star, Heart, CheckCircle2, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getListingReviewSummary } from '../utils/reviews';
+import { getListingPath } from '../utils/listingSlug';
 
 interface ListingCardProps {
   listing: Listing;
@@ -66,7 +67,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onClick }) => {
 
   return (
     <Link
-      to={`/listing/${listing.id}`}
+      to={getListingPath(listing)}
       target="_blank"
       rel="noopener noreferrer"
       className="group animate-fade-in block flex cursor-pointer flex-col space-y-3"
@@ -118,7 +119,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onClick }) => {
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              window.open(`/listing/${listing.id}`, '_blank');
+              window.open(getListingPath(listing), '_blank');
             }}
             className="text-brand-navy w-full rounded-xl bg-white py-3 text-[10px] font-black tracking-[0.2em] uppercase shadow-2xl transition-transform active:scale-95"
           >
