@@ -9,6 +9,7 @@ import {
 import { MapPin, Globe, ShieldAlert, ExternalLink } from 'lucide-react';
 import * as listingService from '@/services/listing-service';
 import { Listing } from '@/types';
+import { getListingPath } from '../utils/listingSlug';
 
 interface ListingMapProps {
   latitude?: number;
@@ -213,7 +214,7 @@ export const ListingMap: React.FC<ListingMapProps> = ({
             >
               <div className="p-1 max-w-[210px] font-sans text-brand-navy">
                 <a
-                  href={`/listing/${selectedListing.id}`}
+                  href={getListingPath(selectedListing)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group block focus:outline-none"

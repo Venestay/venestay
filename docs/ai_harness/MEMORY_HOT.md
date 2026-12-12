@@ -1,6 +1,6 @@
 # MEMORY_HOT — VeneStay Agent
 
-_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-12-07 · Turno desde último re-anclaje: 5_
+_Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actualizado: 2026-12-12 · Turno desde último re-anclaje: 0_
 
 ---
 
@@ -92,10 +92,10 @@ _Sprint: S05 — Asistente Inteligente, Onboarding 20/80 & Conversión · Actual
 
 ```text
 SPRINT    : S05 (Asistente Inteligente WhatsApp WAHA & Conversión)
-QA_GATE   : PASS | Functions build 0, Root tsc 0, ESLint 0, Vitest WhatsApp 60/60 | 2026-12-07
+QA_GATE   : PASS | Functions build 0, Root tsc 0, ESLint 0, Vitest 93/93, Playwright Slug E2E 3/3 (estricto) | 2026-12-12
 BLOQUEANTE: ninguno (túnel temporal trycloudflare activo para pruebas; falta VPS HTTPS 24/7 + seed real config/venestay_payments)
-RAMA_LOCAL: qa (Spec #5 Auto-PDF + fix media URL pendientes de commit/push a cerz30/qa; ya desplegados en Cloud)
-TURNO_REANCLA: 19
+RAMA_LOCAL: qa (URLs amigables /listing/:slug Fases 1-3 + backup/pre-listing-slug-20261212; pendientes de commit/push autorizado)
+TURNO_REANCLA: 24
 ```
 
 ---
@@ -143,6 +143,7 @@ TURNO_REANCLA: 19
 
 | Fecha      | Tarea / Spec                                                                                 | Estado     | QA   | Resumen                                                                                                                                                                                                                                   |
 | :--------- | :------------------------------------------------------------------------------------------- | :--------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | URLs Amigables `/listing/:slug` Fases 1–3 (`SPEC-LISTINGS-SLUG-CORE-001` / `MIGRATION-002` / `WHATSAPP-003`) | COMPLETADO | PASS | Campo `slug` único en 18/18 listings de Firestore (snapshot rollback en `docs/backups/listings-slug-pre-migration-2026-12-12.json` + rama git `backup/pre-listing-slug-20261212`), resolución dual + redirect canónico en `useListingDetail`, navegación web con `getListingPath`, autogeneración en `AdminDashboard`, y `buildDeepLink` con slug en WhatsApp. Build 0, TSC 0, ESLint 0, Vitest 93/93, Playwright 3/3 estricto. |
 | 2026-12-07 | Alertas Ops Multi-Destinatario (`WA_OPS_ALERT_PHONES`)                                       | COMPLETADO | PASS | Agregados `+5491158753735` (Luiz Zabala) y `+584248680233` (VeneStay) junto a `+5493487346268` en `.env`/`.env.local` y desplegados `onBookingCreated` + `onChatMessageCreated` en Cloud. |
 | 2026-12-06 | Auto-PDF de Estadía vía WAHA & Circuito Cloud (`SPEC-WHATSAPP-AUTO-PDF-005`)                 | COMPLETADO | PASS | Desplegados `handleWahaWebhook`, `onBookingCreated`, `onBookingStateChanged`, `onChatMessageCreated` con Secret Manager + túnel `cloudflared`, fix `localhost` en `downloadMedia`, y `sendDocumentMessage` (`POST /api/sendFile`) con fallback a texto. Validado en vivo. Vitest 60/60. |
 | 2026-12-04 | Selector Progresivo de Método de Pago WA (`SPEC-WHATSAPP-PAYMENT-SELECTOR-004`)              | COMPLETADO | PASS | Selector tocable `sendList` (Pago Móvil tasa USDT con cálculo en Bs, Binance Pay USDT, Zelle USD) leyendo `config/venestay_payments` con flags `enabled` + comando `CAMBIAR`. Build 0, ESLint 0, Vitest 59/59. |

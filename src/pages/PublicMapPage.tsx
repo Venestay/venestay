@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import * as listingService from '@/services/listing-service';
 import { Listing } from '@/types';
+import { getListingPath } from '@/features/listings/utils/listingSlug';
 import { toast } from 'sonner';
 import FloatingAssistantWidget from '@/features/assistant/components/FloatingAssistantWidget';
 
@@ -236,7 +237,7 @@ export const PublicMapPage: React.FC = () => {
             >
               <div className="p-1 max-w-[220px] font-sans text-brand-navy">
                 <a
-                  href={`/listing/${selectedListing.id}`}
+                  href={getListingPath(selectedListing)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group block focus:outline-none"

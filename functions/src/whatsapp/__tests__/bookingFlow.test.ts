@@ -8,6 +8,7 @@ import {
   type CustodyPaymentAccounts,
 } from '../bookingFlow';
 import { processWhatsAppMessage, type ProcessWhatsAppMessageDeps } from '../handler';
+import { buildDeepLink } from '../services';
 import type { SanitizedIncomingMessage, WhatsAppSessionDoc, WhatsAppStep } from '../types';
 
 const FIXED_NOW = new Date('2026-11-20T12:00:00Z'); // Viernes 20 Nov 2026
@@ -501,5 +502,26 @@ describe('Flujo E2E de Reserva In-Chat (CA-4 y CA-5)', () => {
     expect(bn.textMessage).toContain('20.00 USDT');
     expect(bn.textMessage).toContain('pagos@venestay.com');
     expect(bn.textMessage).toContain('987654321');
+  });
+});
+
+describe('buildDeepLink (SPEC-LISTINGS-SLUG-WHATSAPP-003)', () => {
+  it('usa el slug legible cuando está disponible preservando UTMs', () => {
+    const url = buildDeepLink(
+      'listing-1779549166840',
+      'confortable-apartamento-con-vista-y-acceso-al-mar-en-lecheria',
+      'cap_1_2',
+      'price_60_100'
+    );
+    expect(url).toBe(
+      'https://www.venestay.com/listing/confortable-apartamento-con-vista-y-acceso-al-mar-en-lecheria?utm_source=whatsapp&utm_medium=bot&utm_campaign=lecheria-bot&utm_content=cap_1_2-price_60_100'
+    );
+  });
+
+  it('cae al listingId técnico cuando el slug viene vacío', () => {
+    const url = buildDeepLink('listing-1779549166840', '', 'cap_3_4', 'price_all');
+    expect(url).toBe(
+      'https://www.venestay.com/listing/listing-1779549166840?utm_source=whatsapp&utm_medium=bot&utm_campaign=lecheria-bot&utm_content=cap_3_4-price_all'
+    );
   });
 });

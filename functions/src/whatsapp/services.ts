@@ -109,15 +109,34 @@ export const PRICE_RANGES_CONFIG: Record<string, PriceRangeConfig> = {
 };
 
 /**
+ * Normaliza un título a slug URL-safe removiendo acentos/diacríticos en español.
+ */
+function slugifyListingTitle(title: string, fallback: string): string {
+  const normalized = (title || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-')
+    .slice(0, 96)
+    .replace(/-+$/g, '');
+
+  return normalized || fallback;
+}
+
+/**
  * Genera un enlace deep link con todos los parámetros UTM para atribución en GA4.
+ * Prioriza el slug legible de la propiedad y cae al listingId técnico si falta.
  */
 export function buildDeepLink(
   listingId: string,
-  _slug: string,
+  slug: string,
   capacityKey: string,
   priceRangeId: string
 ): string {
-  return `https://www.venestay.com/listing/${encodeURIComponent(listingId)}?utm_source=whatsapp&utm_medium=bot&utm_campaign=lecheria-bot&utm_content=${encodeURIComponent(
+  const pathSegment = slug && slug.trim() ? slug.trim() : listingId;
+  return `https://www.venestay.com/listing/${encodeURIComponent(pathSegment)}?utm_source=whatsapp&utm_medium=bot&utm_campaign=lecheria-bot&utm_content=${encodeURIComponent(
     capacityKey
   )}-${encodeURIComponent(priceRangeId)}`;
 }
@@ -257,7 +276,10 @@ export async function searchAvailableListingsService(
 
         return {
           id: doc.id,
-          slug: (d.slug || d.title || doc.id).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          slug:
+            typeof d.slug === 'string' && d.slug.trim()
+              ? d.slug.trim()
+              : slugifyListingTitle(d.title || '', doc.id),
           title: d.title || 'Alojamiento Exclusivo en Lechería',
           description: d.description || '',
           pricePerNight: typeof d.pricePerNight === 'number' ? d.pricePerNight : 50,
